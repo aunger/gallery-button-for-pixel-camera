@@ -36,4 +36,4 @@
 # 3.11; check first that no install site still runs the version being dropped.
 defusedxml==0.7.1
 requests==2.34.2
-PyYAML==6.0.3
+PyYAML==6.0.4
