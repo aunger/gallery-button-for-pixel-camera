@@ -21,20 +21,21 @@ ______________________________________________________________________
 
 The orchestrate development cycle, the `deep-planner` agent, the `PostToolUse` hooks, the GitHub REST helpers and the code-edit, PR-creation and writing skills come from [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde)'s `orchestrate`, `github-supplement`, `bag-o-agents` and `agent-citizenship` plugins.
 `.claude/gb4pc-tools/.claude-plugin/marketplace.json` pins each of them to one dot-and-tilde commit, and `.claude/install-plugins.sh` installs them at that commit.
-The hook's Step 0a runs that script in cloud sessions; elsewhere, run it by hand.
+That file keeps no install logic: it fetches dot-and-tilde's own `.claude/install-plugins.sh` at the pinned commit and runs it with the marketplace directory, as "Installing from a `SessionStart` hook" in the orchestrate plugin's `README.md` describes; the comment at the top of dot-and-tilde's script says what it does and prints.
+A pin bump therefore brings a new install script with it, and `scripts/test_install_plugins.sh` tests only the fetch-and-run wiring here.
+The hook's Step 0a runs `.claude/install-plugins.sh` in cloud sessions; elsewhere, or to retry, run it by hand.
 
 - **Scope.** The installs are at local scope, recorded in this checkout's gitignored `.claude/settings.local.json`, so the plugins and their hooks are enabled in this repository only.
   A cloud session with more than one repository attached has their parent directory as its project, so neither this repository's `.claude/settings.json` (and the hook) nor its local-scope plugins load there; the plugins need a session with only this repository attached.
-- **Network.** A run that installs or moves a plugin fetches the pinned commit of `aunger/dot-and-tilde` from GitHub.
-  A run that finds every plugin already at the pin makes one `claude plugin list --json` call and nothing else.
+- **Network.** Every run makes a shallow `git fetch` of the pinned commit of `aunger/dot-and-tilde` from `github.com` (with a 120-second timeout), to get the install script; with git rather than from `raw.githubusercontent.com`, because a cloud environment may allow only `github.com`, which the plugins' own installs need anyway.
+  A run that installs or moves a plugin then fetches that commit again for the plugins.
 - **Loading.** Claude Code loads plugins when it starts, and the hook runs after that, so a plugin the hook installs is missing from the session until the user runs `/reload-skills`.
   A plugin moved to a new pin keeps running its earlier version until Claude Code restarts.
-  Until then, the github-supplement hooks (the read-back of GitHub writes, the fetch after a sub-agent, and the scratchpad check) do not run.
-  A plugin turned off for this checkout (set to false in `.claude/settings.local.json`) is left off, so its hooks and skills stay off until the user turns it back on; the script's output names it with the command that does.
-  Installing `orchestrate` turns a turned-off `github-supplement` back on, so the script then turns both off, and names both as left off; they are on in between.
-  The script's one line of output, which reaches the session's context, names the plugins it installed and moved, and those it left off, and says when it ignored a malformed `.claude/settings.local.json`.
-  Its advice to ask for `/reload-skills` or a restart is given only inside Claude Code, which sets `CLAUDECODE=1` in its Bash tool and hooks; run elsewhere, such as from the environment's Setup script before Claude Code launches, the line says Claude Code loads the plugins when it next starts in the checkout.
-- **Failure.** The hook reports a failed run on its Step 0a line and goes on with the Android setup; run `.claude/install-plugins.sh` from the Bash tool to see the error.
+  Until then, the github-supplement hooks (the scratchpad rule given to each agent, the read-back of GitHub writes, the fetch after a sub-agent, and the scratchpad check) do not run.
+  When `.claude/settings.local.json` turns off any plugin the marketplace lists, the script changes nothing, so a pin bump does not reach this checkout until the plugin is turned back on; its output names the plugins with the `claude plugin enable` command for each.
+  The script's one line of output, which reaches the session's context, names the plugins it installed or moved, or says they were already installed.
+  Its advice to ask for `/reload-skills` or a restart is given only inside Claude Code, which sets `CLAUDECODE=1` in its Bash tool and hooks.
+- **Failure.** The hook reports a failed run, including a failed fetch or an unreadable `.claude/settings.local.json`, on its Step 0a line and goes on with the Android setup; run `.claude/install-plugins.sh` from the Bash tool to see the error.
 
 ______________________________________________________________________
 

@@ -2,9 +2,9 @@
 
 - The development cycle for a GitHub issue or PR (Orchestrator, Programmer, Reviewer, Verification Planner, Verifier) is the `orchestrate` plugin from [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde); its `README.md` there describes it.
   The user starts it with `/orchestrate <issue-number>`.
-  The plugins come from `.claude/install-plugins.sh`, which installs `orchestrate`, `github-supplement`, `bag-o-agents` and `agent-citizenship` at the dot-and-tilde commit `.claude/gb4pc-tools/.claude-plugin/marketplace.json` pins; the session-start hook runs it in cloud sessions.
+  The plugins come from `.claude/install-plugins.sh`, which fetches dot-and-tilde's install script at the commit `.claude/gb4pc-tools/.claude-plugin/marketplace.json` pins and runs it to install `orchestrate`, `github-supplement`, `bag-o-agents` and `agent-citizenship` at that commit; the session-start hook runs it in cloud sessions.
   If `/orchestrate` or an `agent-citizenship` skill is missing and your primary working directory is outside this repository (a parent holding several checkouts), the plugins cannot load in this session; ask the user for one with only this repository attached.
-  Otherwise, run `.claude/install-plugins.sh`, then ask the user to run `/reload-skills`.
+  Otherwise, run `.claude/install-plugins.sh` (it needs `github.com`), then ask the user for what its one line of output names: `/reload-skills`, a restart, or turning a plugin back on.
   An agent that cannot load Claude Code plugins finds the agent-citizenship skills' text in [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde)'s `plugins/agent-citizenship/skills/`, at the commit the marketplace pins.
   If you are asked to address an issue or PR without a specific assigned role, say that the cycle is started with `/orchestrate` rather than entering a role yourself.
   Its project-specific settings (the repository, the named CI checks, the verification-plan marker, the CI Monitor's regexes) are in `.claude/orchestrate.json`; `scripts/test_orchestrate_config.py` checks that file.
@@ -17,17 +17,6 @@
 - If reading a PR's or commit's check-runs, run the orchestrate plugin's CI Monitor rather than listing them by hand: `python3 <path>/scripts/ci_monitor/ci_monitor.py --once --pr <N> --repo aunger/gallery-button-for-pixel-camera --config .claude/orchestrate.json` (or `--sha <SHA>`), where `<path>` is the `installPath` that `claude plugin list --json` gives for `orchestrate@gb4pc-tools`.
   See "One read, no polling" in the `README.md` beside it.
 - If bumping the Gradle, AGP, KGP, or Compose-plugin version, or working on a Dependabot PR or the `gradle/verification-metadata.xml` regeneration workflows, read `./gradle/README.md`.
-
-## Scratchpad files
-
-Every agent in a session, including each worktree sub-agent, is given the same scratchpad directory.
-A helper left at its top level can be overwritten or run by another agent, which then reports results from a tree it never touched.
-
-- Keep scratch files in a subdirectory of the scratchpad named after your worktree directory (`agent-<id>`), or for the top-level agent, the checkout directory, never at its top level.
-- A helper that reports a test result prints the worktree path and `HEAD` it ran against, and you check both before reporting.
-
-The second point is what catches a crossed result; the first only makes one rarer.
-github-supplement's scratchpad hook warns a worktree agent whose `Bash` command, or `Write`, `Edit` or `NotebookEdit` path, reaches the scratchpad outside its subdirectory.
 
 ## Prose style and typographical standards
 
