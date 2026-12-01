@@ -52,18 +52,19 @@ fi
 # ───────────────────────────────────────────────────────────────────────────────
 # STEP 0a: Claude Code plugins.
 #
-# .claude/install-plugins.sh installs the plugins .claude/gb4pc-tools lists, or
-# moves them to a new pin, except any turned off for this checkout; see that
-# script and "Claude Code plugins" in .claude/environment.md.  Its one line of
-# stdout reaches the session's context, says whether the user has to run
-# /reload-skills or restart, and names any plugin it left off.
+# .claude/install-plugins.sh fetches aunger/dot-and-tilde's install script at the
+# commit .claude/gb4pc-tools pins and runs it, which installs the plugins that
+# marketplace lists, or moves them to a new pin; see that file and "Claude Code
+# plugins" in .claude/environment.md.  Its one line of stdout reaches the session's
+# context and says whether the user has to run /reload-skills or restart, or names
+# the plugins turned off for this checkout, in which case it changes nothing.
 #
-# Its failure is reported rather than left to end the hook under set -e, which
-# would skip the Android and lint setup below.  It runs ahead of those steps so
-# that a failure of theirs cannot skip it either.
+# Its failure, including a failed fetch, is reported rather than left to end the
+# hook under set -e, which would skip the Android and lint setup below.  It runs
+# ahead of those steps so that a failure of theirs cannot skip it either.
 # ───────────────────────────────────────────────────────────────────────────────
 "$(dirname "${BASH_SOURCE[0]}")/../install-plugins.sh" \
-    || echo "[session-start] Step 0a: warning: .claude/install-plugins.sh failed (exit $?), so the plugins it installs are missing or not at their pinned commit. Run it again from the Bash tool to see why, then ask the user to run /reload-skills."
+    || echo "[session-start] Step 0a: warning: .claude/install-plugins.sh failed (exit $?), so the plugins it installs may be missing or not at their pinned commit. Run it again from the Bash tool to see why; any plugin it installs loads after /reload-skills, and any it moves after a restart."
 
 # ───────────────────────────────────────────────────────────────────────────────
 # STEP 0b: Use the environment's Temurin 17, when it provisioned one.
