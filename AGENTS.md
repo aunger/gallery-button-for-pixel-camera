@@ -18,17 +18,6 @@
   See "One read, no polling" in the `README.md` beside it.
 - If bumping the Gradle, AGP, KGP, or Compose-plugin version, or working on a Dependabot PR or the `gradle/verification-metadata.xml` regeneration workflows, read `./gradle/README.md`.
 
-## Scratchpad files
-
-Every agent in a session, including each worktree sub-agent, is given the same scratchpad directory.
-A helper left at its top level can be overwritten or run by another agent, which then reports results from a tree it never touched.
-
-- Keep scratch files in a subdirectory of the scratchpad named after your worktree directory (`agent-<id>`), or for the top-level agent, the checkout directory, never at its top level.
-- A helper that reports a test result prints the worktree path and `HEAD` it ran against, and you check both before reporting.
-
-The second point is what catches a crossed result; the first only makes one rarer.
-github-supplement's scratchpad hook warns a worktree agent whose `Bash` command, or `Write`, `Edit` or `NotebookEdit` path, reaches the scratchpad outside its subdirectory.
-
 ## Prose style and typographical standards
 
 The following rules apply to prose in documents, code comments, and text output.

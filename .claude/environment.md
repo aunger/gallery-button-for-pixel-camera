@@ -31,7 +31,7 @@ The hook's Step 0a runs `.claude/install-plugins.sh` in cloud sessions; elsewher
   A run that installs or moves a plugin then fetches that commit again for the plugins.
 - **Loading.** Claude Code loads plugins when it starts, and the hook runs after that, so a plugin the hook installs is missing from the session until the user runs `/reload-skills`.
   A plugin moved to a new pin keeps running its earlier version until Claude Code restarts.
-  Until then, the github-supplement hooks (the read-back of GitHub writes, the fetch after a sub-agent, and the scratchpad check) do not run.
+  Until then, the github-supplement hooks (the scratchpad rule given to each agent, the read-back of GitHub writes, the fetch after a sub-agent, and the scratchpad check) do not run.
   When `.claude/settings.local.json` turns off any plugin the marketplace lists, the script changes nothing, so a pin bump does not reach this checkout until the plugin is turned back on; its output names the plugins with the `claude plugin enable` command for each.
   The script's one line of output, which reaches the session's context, names the plugins it installed or moved, or says they were already installed.
   Its advice to ask for `/reload-skills` or a restart is given only inside Claude Code, which sets `CLAUDECODE=1` in its Bash tool and hooks.
