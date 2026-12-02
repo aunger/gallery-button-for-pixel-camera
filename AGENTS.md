@@ -6,8 +6,7 @@
   If `/orchestrate` or an `agent-citizenship` skill is missing and your primary working directory is outside this repository (a parent holding several checkouts), the plugins cannot load in this session; ask the user for one with only this repository attached.
   Otherwise, run `.claude/install-plugins.sh` (it needs `github.com`), then ask the user for what its one line of output names: `/reload-skills`, a restart, or turning a plugin back on.
   An agent that cannot load Claude Code plugins finds the agent-citizenship skills' text in [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde)'s `plugins/agent-citizenship/skills/`, at the commit the marketplace pins.
-  If you are asked to address an issue or PR without a specific assigned role, say that the cycle is started with `/orchestrate` rather than entering a role yourself.
-  Its project-specific settings (the repository, the named CI checks, the verification-plan marker, the CI Monitor's regexes) are in `.claude/orchestrate.json`; `scripts/test_orchestrate_config.py` checks that file.
+  The cycle's project-specific settings (the repository, the named CI checks, the verification-plan marker, the CI Monitor's regexes) are in `.claude/orchestrate.json`; `scripts/test_orchestrate_config.py` checks that file.
 - If creating a PR, use the `agent-citizenship:pr-creation` skill.
 - If editing code, use the `agent-citizenship:code-edit` skill.
   Here, the linters its "Finish well" asks for are `scripts/lint/lint.sh`, given the files you changed or `--all`, and Android Lint (`./gradlew :app:lintDebug`).
