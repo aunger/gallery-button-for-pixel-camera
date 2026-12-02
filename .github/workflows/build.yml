@@ -1343,6 +1343,13 @@ jobs:
             # the margin is printed. The test logs each picker wait under GB4PC_E2E, so surface
             # those lines on green runs too, and let a shrinking margin be seen before it becomes
             # the next flake rather than after.
+            #
+            # Keep this filter wide enough for two lines at once: awaitAndTap's "the dialog's
+            # partial-access option found and tapped after Nms" and awaitPickerWindow's "picker
+            # window appeared after Nms ..., after N re-tap(s)". The timing signal is their
+            # pairing (how long the option took to appear, against how often its tap was
+            # dropped); PR #958's 25-run table was read off both, and either alone loses it.
+            # Narrowing this to `picker window` would keep one and silently drop the other.
             echo "=== PartialAccessPhotoPickerE2ETest: system photo picker wait margins ==="
             "$ADB" logcat -d -T "$LOGCAT_SINCE" | grep -E 'GB4PC_E2E.*picker ' \
               || echo "(no picker timing lines found in the logcat buffer)"
