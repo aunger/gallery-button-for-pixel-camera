@@ -620,6 +620,11 @@ class PartialAccessPhotoPickerE2ETest {
      * each CI run states its own margin instead of leaving the next reader to reconstruct it from
      * log timestamps (issue #925). A green run whose margin is thin is a flake about to happen, and
      * that is worth seeing before it does.
+     *
+     * The partial-access suite's step in `.github/workflows/build.yml` also prints these lines on
+     * green runs, by matching `picker ` in them, alongside [awaitPickerWindow]'s re-tap count. Keep
+     * the `picker flow:` prefix on both: the option-tap margin and the re-tap count are read as a
+     * pair (issue #961), and a reworded message here would drop out of that step without notice.
      */
     private fun awaitAndTap(
         what: String,
