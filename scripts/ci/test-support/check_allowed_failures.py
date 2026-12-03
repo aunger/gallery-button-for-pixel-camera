@@ -35,13 +35,11 @@ a suite that ran on the emulator.  When a step's outcome is ``failure`` but
 it yielded no blocking test failure, the gate treats that as an infrastructure
 failure and fails the build--this is what ``continue-on-error`` used to hide.
 
-``--logcat`` names the emulator-stall recording. When ``emulator_stalls.py``
-finds a system or launcher ANR anywhere in it, the run is stalled, and every
-failure of an ``--on-emulator`` suite is a stall failure (issues #1334 and
-#1454); a non-allowlisted one is an infrastructure failure. Failures of other
-suites (unit tests on the JVM) are judged as usual. ``--stall-list`` writes the
-stall failures, allowlisted ones included, one ``class#method`` per line, for
-the issue filer to skip.
+``--logcat`` names the emulator-stall recording. If ``emulator_stalls.py`` finds
+a system or launcher ANR in it, every failure of an ``--on-emulator`` suite is a
+stall failure (issues #1334 and #1454), and a non-allowlisted one is an
+infrastructure failure. ``--stall-list`` writes the stall failures, allowlisted
+ones included, one ``class#method`` per line, for the issue filer to skip.
 
 Exit codes:
     0  no failures, or every failure is allowlisted

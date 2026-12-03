@@ -28,21 +28,19 @@ The allowlist does that narrowly:
    - Any failing test fails the build, unless that test is named in `.github/allowed-test-failures.txt`.
    - Each test step's recorded outcome is passed via `--outcome`.
      A step that reported `failure` without writing any failing test result is treated as an infrastructure failure and still fails the build.
-   - `--logcat` reports the failures of a run the emulator stalled in as infrastructure failures (see below).
+   - `--logcat` reports a stalled run's emulator failures as infrastructure failures (see below).
 4. **Issue filing** (`file-issues` job) files and re-opens issues for failed tests, except emulator-stall failures.
 
 ### Emulator-stall failures
 
-A system or launcher ANR raises a dialog that can fail the tests running under it (issue #1334).
+A system or launcher ANR raises a dialog that can fail the tests running under it (issues #1334 and #1454).
 
 - `Start emulator-stall logcat recorder` streams ActivityManager errors and TestRunner lines to `results/stall-logcat.txt`.
-  The gate reads only the ANRs; the TestRunner lines show where in the run each fell, and whether the recording covers every suite.
-- `scripts/ci/test-support/emulator_stalls.py` finds each ANR in the system server, SystemUI, or a launcher.
-  A run whose recording holds one is stalled (issue #1454).
+  The gate reads only the ANRs; the TestRunner lines show where each fell.
+- A run is stalled when `scripts/ci/test-support/emulator_stalls.py` finds an ANR in the system server, SystemUI, or a launcher.
   ANRs in this repository's own packages never count.
-- In a stalled run, every failure of a suite the gate's command line marks `--on-emulator` (the instrumented and E2E suites) is a stall failure.
-  Unit tests run on the JVM, so their failures stay test failures.
-  The run still fails; a real failure that coincided with the stall reproduces on the re-run, where it is ticketed.
+- In a stalled run, every failure of an `--on-emulator` suite (instrumented and E2E) is a stall failure; unit-test failures are not.
+  The run still fails, and a real failure reproduces on the re-run, where it is ticketed.
 - The gate writes the stall failures to `results/stall-failures.txt`; `file-issues` reads it through `STALL_FAILURES_FILE` and files no ticket for them.
 
 ### Allowing a test to fail temporarily
@@ -65,7 +63,7 @@ An empty allowlist means no failure is tolerated, which is the steady state.
 - `.github/workflows/build.yml`: the CI configuration, including the `Gate on test failures` step.
 - `.github/allowed-test-failures.txt`: the red-to-green allowlist.
 - `scripts/ci/test-support/check_allowed_failures.py`: the gate script (unit-tested in `scripts/ci/test-support/test_check_allowed_failures.py`).
-- `scripts/ci/test-support/emulator_stalls.py`: finds emulator-stall failures (unit-tested in `scripts/ci/test-support/test_emulator_stalls.py`).
+- `scripts/ci/test-support/emulator_stalls.py`: finds the ANRs that make a run stalled (unit-tested in `scripts/ci/test-support/test_emulator_stalls.py`).
 - `scripts/ci/prs-and-issues/file_test_failure_issues.py`: auto-files issues for failed tests.
 - `.github/workflows/archive-stale-test-failures.yml`: archives test failure issues when tests pass.
 

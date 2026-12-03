@@ -532,8 +532,8 @@ jobs:
           retention-days: 14
 
       - name: Start emulator-stall logcat recorder
-        # Issue #1334: records ANRs for the gate (emulator_stalls.py), and TestRunner lines that
-        # show where in the run each fell and whether the recording covers every suite.
+        # Issues #1334 and #1454: records ANRs for the gate (emulator_stalls.py), and TestRunner
+        # lines that show where each fell.
         # Starts after the pre-flight, before the setup step's install (the #194 ANR trigger).
         # A stream, unlike `logcat -d`, survives the ring buffer wrapping. Ends at "Kill emulator".
         if: needs.check-diff.outputs.needs_full_build == 'true'
@@ -1528,7 +1528,7 @@ jobs:
       # (a temporary red-to-green allowlist). The --outcome flags carry each test
       # step's real exit status, so a step that broke without writing a failing
       # test result (e.g. the `date` breakage in #307) is reported as an
-      # infrastructure failure and still fails the build. --logcat, --stall-list
+      # infrastructure failure and still fails the build. --logcat, --stall-list,
       # and --on-emulator handle emulator-stall failures (issues #1334 and #1454).
       # This runs last, except for the upload of that list, so it cannot suppress
       # artifact upload, the summary, or issue filing.
