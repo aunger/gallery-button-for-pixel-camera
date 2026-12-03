@@ -1,20 +1,30 @@
-*.iml
-.gradle
-/local.properties
-/.idea
+# OS
 .DS_Store
-/build
-/app/build
-/e2e-mock-camera/build
-/e2e-mock-gallery/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-e2e/pixel-camera.apk
-e2e/pixel-camera.apkm
-.kotlin/
-.claude/worktrees/
-.claude/settings.local.json
+
+# Editors and IDEs
+.idea/
+*.iml
+
+# Python
 __pycache__/
-/.github/claude-code/node_modules/
+
+# Node
+node_modules/
+
+# Gradle, Android, and Kotlin
+.gradle/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+build/
+local.properties
+/captures/
+
+# Android packages (for example, the Pixel Camera APK fetched for e2e tests)
+*.apk
+*.apkm
+
+# Claude Code and orchestrate (per-user settings, worktrees, and per-session hook state)
+.claude/settings.local.json
+.claude/worktrees/
+.state/
