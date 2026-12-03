@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.gb4pc.e2e.GalleryButtonVisualE2ETest" tests="8" failures="8" errors="0">
+  <testcase name="test0_smokeGreenFeedVisible" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test0_smokeGreenFeedVisible: GREEN coverage in central 60% of screen is 0.0%--expected &gt; 70%. Check that the mock-camera APK is installed under com.google.android.GoogleCamer">
+java.lang.AssertionError: test0_smokeGreenFeedVisible: GREEN coverage in central 60% of screen is 0.0%--expected &gt; 70%. Check that the mock-camera APK is installed under com.google.android.GoogleCamera and MockCameraActivity is in the foreground.
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test0_smokeGreenFeedVisible(GalleryButtonVisualE2ETest.kt:113)
+
+    </failure>
+  </testcase>
+  <testcase name="test1a_overlayShowsBlueAtConfiguredPosition" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test1a_overlayShowsBlueAtConfiguredPosition: GREEN coverage is 0.0%--expected &gt;= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out,">
+java.lang.AssertionError: test1a_overlayShowsBlueAtConfiguredPosition: GREEN coverage is 0.0%--expected &gt;= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay cannot be measured. Check the 1a-screen.png artifact.
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.requireCameraFeed(GalleryButtonVisualE2ETest.kt:606)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test1a_overlayShowsBlueAtConfiguredPosition(GalleryButtonVisualE2ETest.kt:146)
+
+    </failure>
+  </testcase>
+  <testcase name="test1b_overlayBlueIsSquare" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test1b_overlayBlueIsSquare: GREEN coverage is 0.0%--expected &gt;= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay c">
+java.lang.AssertionError: test1b_overlayBlueIsSquare: GREEN coverage is 0.0%--expected &gt;= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay cannot be measured. Check the 1b-screen.png artifact.
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.requireCameraFeed(GalleryButtonVisualE2ETest.kt:606)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test1b_overlayBlueIsSquare(GalleryButtonVisualE2ETest.kt:191)
+
+    </failure>
+  </testcase>
+  <testcase name="test1c_overlayOuterIsSquircle" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test1c_overlayOuterIsSquircle: GREEN coverage is 0.0%--expected &gt;= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overla">
+java.lang.AssertionError: test1c_overlayOuterIsSquircle: GREEN coverage is 0.0%--expected &gt;= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay cannot be measured. Check the 1c-screen.png artifact.
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.requireCameraFeed(GalleryButtonVisualE2ETest.kt:606)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test1c_overlayOuterIsSquircle(GalleryButtonVisualE2ETest.kt:221)
+
+    </failure>
+  </testcase>
+  <testcase name="test2a_emptyGalleryNoGreenAfterTap" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test2a_emptyGalleryNoGreenAfterTap: pre-tap GREEN coverage is 0.0%--expected &gt;= 50%. The green camera feed is not on screen, so the overlay tap cannot be exercised.">
+java.lang.AssertionError: test2a_emptyGalleryNoGreenAfterTap: pre-tap GREEN coverage is 0.0%--expected &gt;= 50%. The green camera feed is not on screen, so the overlay tap cannot be exercised.
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test2a_emptyGalleryNoGreenAfterTap(GalleryButtonVisualE2ETest.kt:247)
+
+    </failure>
+  </testcase>
+  <testcase name="test3a_populatedGalleryShowsGreenAfterTap" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test3a_populatedGalleryShowsGreenAfterTap: GREEN coverage after tap is 0.0%--expected &gt; 40% (the gallery did not open, or the captured photo is not green)">
+java.lang.AssertionError: test3a_populatedGalleryShowsGreenAfterTap: GREEN coverage after tap is 0.0%--expected &gt; 40% (the gallery did not open, or the captured photo is not green)
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.reportPostTapFailures(GalleryButtonVisualE2ETest.kt:628)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test3a_populatedGalleryShowsGreenAfterTap(GalleryButtonVisualE2ETest.kt:348)
+
+    </failure>
+  </testcase>
+  <testcase name="test4a_secureCameraLockedEmptyGalleryNoGreen" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: lockScreen(): KeyguardManager.isKeyguardLocked did not become true within 5 s">
+java.lang.AssertionError: lockScreen(): KeyguardManager.isKeyguardLocked did not become true within 5 s
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.E2EFixture.lockScreen(E2EFixture.kt:684)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test4a_secureCameraLockedEmptyGalleryNoGreen(GalleryButtonVisualE2ETest.kt:413)
+
+    </failure>
+  </testcase>
+  <testcase name="test5a_secureCameraLockedPopulatedGalleryShowsGreen" classname="com.gb4pc.e2e.GalleryButtonVisualE2ETest">
+    <failure message="java.lang.AssertionError: test5a_secureCameraLockedPopulatedGalleryShowsGreen: the locked tap should open SecureViewerActivity showing the GREEN photo captured during the secure session as a letterbox">
+java.lang.AssertionError: test5a_secureCameraLockedPopulatedGalleryShowsGreen: the locked tap should open SecureViewerActivity showing the GREEN photo captured during the secure session as a letterboxed band over a black background, but the displayed green region is not a solid, full-width, letterboxed band. Measured: band spans 0.0% of screen width (expected &gt; 80%), green coverage within its bounding box is 0.0% (expected &gt; 80%), band height is 0.0% of the screen (expected &lt; 70%, i.e. a letterbox not a full-screen fill), and the top strip is 0.0% green (expected &lt; 10%, i.e. a black letterbox bar, not leftover mock-camera green); green pixels=0, bbox=Rect(0, 0 - 0, 0), screen=1080x2400. A full-height green band with no black bar above it means the locked tap was a no-op and the secure camera is still in front (overlay not composited / not tappable over the keyguard). Check the 5a-s1/5a-s2 artifacts and the GB4PC_Overlay / Logic: logcat: the session may be empty (capture did not land in-session) or the overlay was not tappable.
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test5a_secureCameraLockedPopulatedGalleryShowsGreen(GalleryButtonVisualE2ETest.kt:565)
+
+    </failure>
+  </testcase>
+</testsuite>

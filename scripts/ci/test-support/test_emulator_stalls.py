@@ -57,174 +57,67 @@ class IsStallProcessTests(unittest.TestCase):
         self.assertFalse(es.is_stall_process("com.android.systemuix"))
 
 
-class FindStallsTests(unittest.TestCase):
+class FindStallAnrsTests(unittest.TestCase):
     def test_no_anr_means_no_stall(self):
         lines = [_runner("started", "a"), _runner("failed", "a"), _runner("finished", "a")]
-        self.assertEqual(es.find_stalls(lines), {})
+        self.assertEqual(es.find_stall_anrs(lines), [])
 
     def test_mock_camera_anr_alone_is_not_a_stall(self):
         # A focused GB4PC overlay would produce this same record.
         lines = [_runner("started", "a"), MOCK_CAMERA_ANR, _runner("failed", "a")]
-        self.assertEqual(es.find_stalls(lines), {})
+        self.assertEqual(es.find_stall_anrs(lines), [])
 
-    def test_covers_only_the_test_in_progress(self):
-        lines = [
-            _runner("started", "before"),
-            _runner("finished", "before"),
-            _runner("started", "during"),
-            LAUNCHER_ANR,
-            ANR_DETAIL,
-            _runner("failed", "during"),
-            _runner("finished", "during"),
-            _runner("started", "after"),
-            _runner("failed", "after"),
-            _runner("finished", "after"),
-        ]
-        self.assertEqual(
-            es.find_stalls(lines), {"com.gb4pc.ui.MainSettingsScreenTest#during": LAUNCHER_ANR}
-        )
-
-    def test_record_between_failed_and_finished_still_covers_that_test(self):
-        lines = [_runner("started", "a"), _runner("failed", "a"), LAUNCHER_ANR]
-        lines += [_runner("finished", "a"), _runner("started", "b")]
-        self.assertEqual(set(es.find_stalls(lines)), {"com.gb4pc.ui.MainSettingsScreenTest#a"})
-
-    def test_record_while_no_test_runs_covers_only_the_next_test(self):
-        # e.g. an install between test steps (the #194 trigger).
-        lines = [
+    def test_qualifying_record_anywhere_in_the_run_is_a_stall(self):
+        # Before the first test, during one, between two, and after the last.
+        tests = [
             _runner("started", "a"),
-            _runner("finished", "a"),
-            LAUNCHER_ANR,
-            _runner("started", "b"),
-            _runner("failed", "b"),
-            _runner("finished", "b"),
-            _runner("started", "c"),
-            _runner("failed", "c"),
-        ]
-        self.assertEqual(set(es.find_stalls(lines)), {"com.gb4pc.ui.MainSettingsScreenTest#b"})
-
-    def test_record_after_a_test_that_died_covers_the_next_test(self):
-        # A dead test writes no `finished:` line; it keeps its ticket.
-        lines = [
-            _runner("started", "crashes"),
-            LAUNCHER_ANR,
-            "10-17 13:46:20.000  5799  5815 I TestRunner: run started: 3 tests",
-            _runner("started", "next"),
-            _runner("finished", "next"),
-        ]
-        self.assertEqual(
-            es.find_stalls(lines), {"com.gb4pc.ui.MainSettingsScreenTest#next": LAUNCHER_ANR}
-        )
-
-    def test_record_held_for_a_test_that_writes_nothing_more_covers_nothing(self):
-        lines = [_runner("started", "a"), LAUNCHER_ANR]
-        self.assertEqual(es.find_stalls(lines), {})
-
-    def test_record_after_the_last_test_covers_nothing(self):
-        lines = [_runner("started", "a"), _runner("failed", "a"), _runner("finished", "a")]
-        self.assertEqual(es.find_stalls([*lines, LAUNCHER_ANR]), {})
-
-    def test_each_qualifying_record_covers_its_own_test(self):
-        second = LAUNCHER_ANR.replace("13:46:05.120", "13:48:00.000")
-        lines = [
-            _runner("started", "a"),
-            LAUNCHER_ANR,
+            _runner("failed", "a"),
             _runner("finished", "a"),
             _runner("started", "b"),
             _runner("finished", "b"),
-            _runner("started", "c"),
-            second,
-            _runner("finished", "c"),
         ]
-        self.assertEqual(
-            es.find_stalls(lines),
-            {
-                "com.gb4pc.ui.MainSettingsScreenTest#a": LAUNCHER_ANR,
-                "com.gb4pc.ui.MainSettingsScreenTest#c": second,
-            },
-        )
+        for at in range(len(tests) + 1):
+            lines = [*tests[:at], LAUNCHER_ANR, ANR_DETAIL, *tests[at:]]
+            with self.subTest(at=at):
+                self.assertEqual(es.find_stall_anrs(lines), [LAUNCHER_ANR])
 
-    def test_run_summary_lines_are_not_tests(self):
-        lines = [
-            LAUNCHER_ANR,
-            "10-17 13:46:10.000  4982  4998 I TestRunner: run started: 4 tests",
-            "10-17 13:46:50.000  4982  4998 I TestRunner: run finished: 4 tests, 1 failed, 0 ignored",
-        ]
-        self.assertEqual(es.find_stalls(lines), {})
-
-    def test_parameterized_method_name_is_kept_whole(self):
-        lines = [LAUNCHER_ANR, _runner("started", "check[1: dark](x)", cls="com.example.FooTest")]
-        self.assertEqual(set(es.find_stalls(lines)), {"com.example.FooTest#check[1: dark](x)"})
+    def test_returns_every_qualifying_record_in_order(self):
+        system = LAUNCHER_ANR.replace("com.google.android.apps.nexuslauncher", "system")
+        lines = [f"  {LAUNCHER_ANR}  ", MOCK_CAMERA_ANR, _runner("started", "a"), system]
+        self.assertEqual(es.find_stall_anrs(lines), [LAUNCHER_ANR, system])
 
 
 FIXTURES = Path(__file__).parent / "fixtures" / "emulator_stalls"
-GALLERY = "com.gb4pc.e2e.GalleryButtonVisualE2ETest"
-SETTINGS = "com.gb4pc.ui.MainSettingsScreenTest"
-STALL_RUN_FAILURES = {
-    f"{SETTINGS}#mainScreen_tappingMediaMissingBanner_whenPermanentlyDenied_opensAppDetailsSettings",
-    f"{SETTINGS}#mainScreen_tappingNotificationBanner_whenPermanentlyDenied_opensAppDetailsSettings",
-    f"{GALLERY}#test0_smokeGreenFeedVisible",
-    f"{GALLERY}#test2a_emptyGalleryNoGreenAfterTap",
-    f"{GALLERY}#test3a_populatedGalleryShowsGreenAfterTap",
-    f"{GALLERY}#test4a_secureCameraLockedEmptyGalleryNoGreen",
-}
 
 
 class RecordedRunTests(unittest.TestCase):
-    """Real excerpts from CI runs, saved before their artifacts expired (issue #1334)."""
+    """Real CI recordings, saved before their artifacts expired (issues #1334 and #1454)."""
 
     def _lines(self, name: str) -> list[str]:
         return (FIXTURES / name).read_text(encoding="utf-8").splitlines()
 
-    def _with_launcher_anr_at(self, needle: str, timestamp: str) -> list[str]:
-        lines = self._lines("run-39037527808-stall.txt")
-        at = next(i for i, line in enumerate(lines) if needle in line)
-        lines.insert(at, LAUNCHER_ANR.replace("13:46:05.120", timestamp))
-        return lines
-
-    def test_stall_fixture_holds_every_failure_of_the_stall_run(self):
-        failed = {
-            f"{m['cls']}#{m['method']}"
-            for line in self._lines("run-39037527808-stall.txt")
-            if "TestRunner: failed:" in line and (m := es._TEST.search(line))
-        }
-        self.assertEqual(failed, STALL_RUN_FAILURES)
-
-    def test_test5a_passed_after_the_launcher_dialog_showed_in_test4a(self):
-        # Grounds for the one-test window: test5a needs green coverage and passed.
-        lines = self._lines("run-39037527808-stall.txt")
-        test5a = [line for line in lines if "test5a_secureCameraLockedPopulatedGallery" in line]
-        self.assertEqual(
-            [es._TEST.search(line)["event"] for line in test5a], ["started", "finished"]
-        )
-
-    def test_stall_run_as_kept_holds_no_qualifying_anr(self):
+    def test_older_stall_run_as_kept_holds_no_qualifying_anr(self):
         # All seven ANRs are in mock packages, so all six failures stay filed.
         lines = self._lines("run-39037527808-stall.txt")
         self.assertEqual(sum("ActivityManager: ANR in" in line for line in lines), 7)
-        self.assertEqual(es.find_stalls(lines), {})
+        self.assertEqual(es.find_stall_anrs(lines), [])
 
     def test_passing_run_holds_no_qualifying_anr(self):
-        self.assertEqual(es.find_stalls(self._lines("run-39273048305-passing.txt")), {})
+        self.assertEqual(es.find_stall_anrs(self._lines("run-39273048305-passing.txt")), [])
 
-    def test_launcher_anr_during_test4a_covers_test4a_and_not_test5a(self):
-        # test4a's screenshots show the launcher dialog.
-        lines = self._with_launcher_anr_at("failed: test4a_secureCamera", "13:50:30.000")
-        self.assertEqual(
-            set(es.find_stalls(lines)), {f"{GALLERY}#test4a_secureCameraLockedEmptyGalleryNoGreen"}
-        )
-
-    def test_launcher_anr_before_the_first_test_covers_only_the_first_test(self):
-        lines = self._with_launcher_anr_at("started: ", "13:45:40.000")
-        self.assertEqual(
-            set(es.find_stalls(lines)),
-            {"com.gb4pc.ui.MainActivityRedirectTest#whenSetupNotCompleted_launchesSetupActivity"},
-        )
+    def test_stall_run_is_stalled_by_its_three_pixel_launcher_anrs(self):
+        # Its six mock-camera ANRs and one mock-gallery ANR do not count.
+        lines = self._lines("run-46238747912-stall.txt")
+        self.assertEqual(sum("ActivityManager: ANR in" in line for line in lines), 10)
+        anrs = es.find_stall_anrs(lines)
+        self.assertEqual([record[6:14] for record in anrs], ["07:42:09", "07:42:36", "07:45:19"])
+        for record in anrs:
+            self.assertIn("ANR in com.google.android.apps.nexuslauncher ", record)
 
 
-class ReadStallsTests(unittest.TestCase):
+class ReadStallAnrsTests(unittest.TestCase):
     def test_missing_recording_is_no_stall(self):
-        self.assertEqual(es.read_stalls(Path("/no/such/recording.txt")), {})
+        self.assertEqual(es.read_stall_anrs(Path("/no/such/recording.txt")), [])
 
     def test_reads_a_recording_file(self):
         with tempfile.TemporaryDirectory() as d:
@@ -234,8 +127,8 @@ class ReadStallsTests(unittest.TestCase):
                 + "\n",
                 encoding="utf-8",
             )
-            stalls = es.read_stalls(path)
-        self.assertEqual(stalls, {"com.gb4pc.ui.MainSettingsScreenTest#a": LAUNCHER_ANR})
+            anrs = es.read_stall_anrs(path)
+        self.assertEqual(anrs, [LAUNCHER_ANR])
 
 
 if __name__ == "__main__":

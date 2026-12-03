@@ -25,24 +25,26 @@ Usage:
         --logcat results/stall-logcat.txt \\
         --stall-list results/stall-failures.txt \\
         path/to/unit-results          --suite-label "Unit Tests" \\
-        path/to/instrumented-results  --suite-label "Instrumented Tests" --outcome failure \\
-        path/to/e2e-results           --suite-label "E2E Tests"        --outcome success
+        path/to/instrumented-results  --suite-label "Instrumented Tests" --outcome failure --on-emulator \\
+        path/to/e2e-results           --suite-label "E2E Tests"        --outcome success --on-emulator
 
 Each directory path must be immediately followed by --suite-label <name>, with
 an optional ``--outcome <value>`` carrying the GitHub Actions step outcome for
-the step that produced those results.  When a step's outcome is ``failure`` but
+the step that produced those results, and an optional ``--on-emulator`` marking
+a suite that ran on the emulator.  When a step's outcome is ``failure`` but
 it yielded no blocking test failure, the gate treats that as an infrastructure
 failure and fails the build--this is what ``continue-on-error`` used to hide.
 
-``--logcat`` names the emulator-stall recording; a non-allowlisted failure that
-``emulator_stalls.py`` attributes to a stall is an infrastructure failure
-(issue #1334). ``--stall-list`` writes those tests, allowlisted ones included,
-one ``class#method`` per line, for the issue filer to skip.
+``--logcat`` names the emulator-stall recording. If ``emulator_stalls.py`` finds
+a system or launcher ANR in it, every failure of an ``--on-emulator`` suite is a
+stall failure (issues #1334 and #1454), and a non-allowlisted one is an
+infrastructure failure. ``--stall-list`` writes the stall failures, allowlisted
+ones included, one ``class#method`` per line, for the issue filer to skip.
 
 Exit codes:
     0  no failures, or every failure is allowlisted
     1  at least one non-allowlisted test failed, or an infrastructure failure
-       (including a test failure an emulator stall explains)
+       (including a test failure in a stalled run's emulator suites)
 """
 
 import re
@@ -51,7 +53,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import defusedxml.ElementTree as ET
-from emulator_stalls import read_stalls
+from emulator_stalls import read_stall_anrs
 
 # An inline comment is a `#` that follows whitespace (or starts the line).
 # A bare `#` glued to the preceding token is the class/method separator
@@ -96,6 +98,9 @@ class SuiteSpec:
     # JUnit XML was written (the ``date`` breakage in issue #307). Empty means
     # "outcome unknown--judge on XML alone".
     outcome: str = ""
+    # True when the suite ran on the emulator, so an emulator stall can explain
+    # its failures (``--on-emulator``).
+    on_emulator: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -174,8 +179,8 @@ def parse_failures(directory: Path, suite_label: str) -> list[FailedTest]:
 _USAGE = (
     "usage: check_allowed_failures.py [--allowlist <file>] "
     "[--logcat <file>] [--stall-list <file>] "
-    "<dir> --suite-label <name> [--outcome <value>] "
-    "[<dir> --suite-label <name> [--outcome <value>] ...]"
+    "<dir> --suite-label <name> [--outcome <value>] [--on-emulator] "
+    "[<dir> --suite-label <name> [--outcome <value>] [--on-emulator] ...]"
 )
 
 
@@ -191,9 +196,9 @@ _LEADING_OPTIONS = {
 def parse_args(argv: list[str]) -> tuple[GateOptions, list[SuiteSpec]]:
     """Parse argv into (GateOptions, [SuiteSpec, ...]).
 
-    Each suite is ``<dir> --suite-label <name>`` with an optional trailing
-    ``--outcome <value>``. Raises SystemExit(2) on bad input (matching the
-    argparse convention).
+    Each suite is ``<dir> --suite-label <name>`` followed, in either order, by an
+    optional ``--outcome <value>`` and an optional ``--on-emulator``. Raises
+    SystemExit(2) on bad input (matching the argparse convention).
     """
     if argv and argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -226,18 +231,32 @@ def parse_args(argv: list[str]) -> tuple[GateOptions, list[SuiteSpec]]:
         label = tokens[i + 2]
         i += 3
 
-        outcome = ""
-        if i + 1 < len(tokens) and tokens[i] == "--outcome":
+        outcome: str | None = None
+        on_emulator = False
+        while i < len(tokens) and tokens[i] in ("--outcome", "--on-emulator"):
+            option = tokens[i]
+            if (option == "--outcome" and outcome is not None) or (
+                option == "--on-emulator" and on_emulator
+            ):
+                print(
+                    f"error: {option} given more than once (suite '{label}')\n{_USAGE}",
+                    file=sys.stderr,
+                )
+                raise SystemExit(2)
+            if option == "--on-emulator":
+                on_emulator = True
+                i += 1
+                continue
+            if i + 1 >= len(tokens):
+                print(
+                    f"error: --outcome requires a value (suite '{label}')\n{_USAGE}",
+                    file=sys.stderr,
+                )
+                raise SystemExit(2)
             outcome = tokens[i + 1]
             i += 2
-        elif i < len(tokens) and tokens[i] == "--outcome":
-            print(
-                f"error: --outcome requires a value (suite '{label}')\n{_USAGE}",
-                file=sys.stderr,
-            )
-            raise SystemExit(2)
 
-        specs.append(SuiteSpec(Path(directory), label, outcome))
+        specs.append(SuiteSpec(Path(directory), label, outcome or "", on_emulator))
 
     if not specs:
         print(
@@ -262,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     allowlist = load_allowlist(options.allowlist)
 
     all_failures: list[FailedTest] = []
+    emulator_failures: list[FailedTest] = []
     infra_failures: list[str] = []
 
     for spec in specs:
@@ -274,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             suite_failures = parse_failures(spec.directory, spec.label)
             all_failures.extend(suite_failures)
+            if spec.on_emulator:
+                emulator_failures.extend(suite_failures)
 
         # A step that reported `failure` but produced no failing test at all
         # failed for a *non-test* reason (e.g. the broken `date` invocation in
@@ -284,8 +306,8 @@ def main(argv: list[str] | None = None) -> int:
         if spec.outcome == "failure" and not suite_failures:
             infra_failures.append(spec.label)
 
-    stalls = read_stalls(options.logcat) if options.logcat else {}
-    stalled = [f for f in all_failures if f.qualified in stalls]
+    stall_anrs = read_stall_anrs(options.logcat) if options.logcat else []
+    stalled = emulator_failures if stall_anrs else []
     if options.stall_list:
         options.stall_list.parent.mkdir(parents=True, exist_ok=True)
         options.stall_list.write_text(
@@ -311,11 +333,15 @@ def main(argv: list[str] | None = None) -> int:
         for label in infra_failures:
             print(f"  - [{label}] step failed without a corresponding test failure")
 
+    if stalled:
+        print("The emulator stalled; system or launcher ANR(s) in the recording:")
+        for record in stall_anrs:
+            print(f"  {record}")
+
     if stall_failures:
         print("Infrastructure failures from an emulator stall (no ticket is filed):")
         for f in stall_failures:
             print(f"  - [{f.suite_label}] {f.qualified}")
-            print(f"      system or launcher ANR: {stalls[f.qualified]}")
 
     if blocked or infra_failures or stall_failures:
         stall_note = f" ({len(stall_failures)} from an emulator stall)" if stall_failures else ""
