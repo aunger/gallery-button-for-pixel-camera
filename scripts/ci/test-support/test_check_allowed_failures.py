@@ -512,6 +512,44 @@ class ParseArgsTests(unittest.TestCase):
             caf.parse_args(["dir1", "--suite-label", "Unit Tests", "--outcome"])
         self.assertEqual(cm.exception.code, 2)
 
+    def test_parses_on_emulator_before_or_after_outcome(self):
+        _, specs = caf.parse_args(
+            [
+                "dir1",
+                "--suite-label",
+                "Unit Tests",
+                "dir2",
+                "--suite-label",
+                "Instrumented Tests",
+                "--on-emulator",
+                "--outcome",
+                "failure",
+                "dir3",
+                "--suite-label",
+                "E2E Tests",
+                "--outcome",
+                "success",
+                "--on-emulator",
+            ]
+        )
+        self.assertEqual(
+            specs,
+            [
+                caf.SuiteSpec(Path("dir1"), "Unit Tests", "", on_emulator=False),
+                caf.SuiteSpec(Path("dir2"), "Instrumented Tests", "failure", on_emulator=True),
+                caf.SuiteSpec(Path("dir3"), "E2E Tests", "success", on_emulator=True),
+            ],
+        )
+
+    def test_repeated_suite_option_is_rejected(self):
+        for repeated in (
+            ["--on-emulator", "--on-emulator"],
+            ["--outcome", "success", "--outcome", "failure"],
+        ):
+            with self.subTest(repeated=repeated), self.assertRaises(SystemExit) as cm:
+                caf.parse_args(["dir1", "--suite-label", "E2E Tests", *repeated])
+            self.assertEqual(cm.exception.code, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

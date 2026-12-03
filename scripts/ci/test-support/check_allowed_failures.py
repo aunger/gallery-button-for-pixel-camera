@@ -25,12 +25,13 @@ Usage:
         --logcat results/stall-logcat.txt \\
         --stall-list results/stall-failures.txt \\
         path/to/unit-results          --suite-label "Unit Tests" \\
-        path/to/instrumented-results  --suite-label "Instrumented Tests" --outcome failure \\
-        path/to/e2e-results           --suite-label "E2E Tests"        --outcome success
+        path/to/instrumented-results  --suite-label "Instrumented Tests" --outcome failure --on-emulator \\
+        path/to/e2e-results           --suite-label "E2E Tests"        --outcome success --on-emulator
 
 Each directory path must be immediately followed by --suite-label <name>, with
 an optional ``--outcome <value>`` carrying the GitHub Actions step outcome for
-the step that produced those results.  When a step's outcome is ``failure`` but
+the step that produced those results, and an optional ``--on-emulator`` marking
+a suite that ran on the emulator.  When a step's outcome is ``failure`` but
 it yielded no blocking test failure, the gate treats that as an infrastructure
 failure and fails the build--this is what ``continue-on-error`` used to hide.
 
@@ -96,6 +97,9 @@ class SuiteSpec:
     # JUnit XML was written (the ``date`` breakage in issue #307). Empty means
     # "outcome unknown--judge on XML alone".
     outcome: str = ""
+    # True when the suite ran on the emulator, so an emulator stall can explain
+    # its failures (``--on-emulator``).
+    on_emulator: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -174,8 +178,8 @@ def parse_failures(directory: Path, suite_label: str) -> list[FailedTest]:
 _USAGE = (
     "usage: check_allowed_failures.py [--allowlist <file>] "
     "[--logcat <file>] [--stall-list <file>] "
-    "<dir> --suite-label <name> [--outcome <value>] "
-    "[<dir> --suite-label <name> [--outcome <value>] ...]"
+    "<dir> --suite-label <name> [--outcome <value>] [--on-emulator] "
+    "[<dir> --suite-label <name> [--outcome <value>] [--on-emulator] ...]"
 )
 
 
@@ -191,9 +195,9 @@ _LEADING_OPTIONS = {
 def parse_args(argv: list[str]) -> tuple[GateOptions, list[SuiteSpec]]:
     """Parse argv into (GateOptions, [SuiteSpec, ...]).
 
-    Each suite is ``<dir> --suite-label <name>`` with an optional trailing
-    ``--outcome <value>``. Raises SystemExit(2) on bad input (matching the
-    argparse convention).
+    Each suite is ``<dir> --suite-label <name>`` followed, in either order, by an
+    optional ``--outcome <value>`` and an optional ``--on-emulator``. Raises
+    SystemExit(2) on bad input (matching the argparse convention).
     """
     if argv and argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -226,18 +230,32 @@ def parse_args(argv: list[str]) -> tuple[GateOptions, list[SuiteSpec]]:
         label = tokens[i + 2]
         i += 3
 
-        outcome = ""
-        if i + 1 < len(tokens) and tokens[i] == "--outcome":
+        outcome: str | None = None
+        on_emulator = False
+        while i < len(tokens) and tokens[i] in ("--outcome", "--on-emulator"):
+            option = tokens[i]
+            if (option == "--outcome" and outcome is not None) or (
+                option == "--on-emulator" and on_emulator
+            ):
+                print(
+                    f"error: {option} given more than once (suite '{label}')\n{_USAGE}",
+                    file=sys.stderr,
+                )
+                raise SystemExit(2)
+            if option == "--on-emulator":
+                on_emulator = True
+                i += 1
+                continue
+            if i + 1 >= len(tokens):
+                print(
+                    f"error: --outcome requires a value (suite '{label}')\n{_USAGE}",
+                    file=sys.stderr,
+                )
+                raise SystemExit(2)
             outcome = tokens[i + 1]
             i += 2
-        elif i < len(tokens) and tokens[i] == "--outcome":
-            print(
-                f"error: --outcome requires a value (suite '{label}')\n{_USAGE}",
-                file=sys.stderr,
-            )
-            raise SystemExit(2)
 
-        specs.append(SuiteSpec(Path(directory), label, outcome))
+        specs.append(SuiteSpec(Path(directory), label, outcome or "", on_emulator))
 
     if not specs:
         print(
