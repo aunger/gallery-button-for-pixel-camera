@@ -500,6 +500,7 @@ class RecordedStallRunTests(unittest.TestCase):
         # The three Pixel Launcher records, named once each; no mock-app record.
         self.assertEqual(out.count("ANR in com.google.android.apps.nexuslauncher"), 3)
         self.assertNotIn("ANR in com.google.android.GoogleCamera", out)
+        self.assertNotIn("ANR in com.gb4pc.mockgallery", out)
 
 
 class ParseArgsTests(unittest.TestCase):
