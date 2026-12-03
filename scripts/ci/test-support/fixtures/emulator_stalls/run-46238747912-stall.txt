@@ -1,0 +1,1010 @@
+--------- beginning of system
+11-29 07:40:37.366   562   619 E ActivityManager: Unable to freeze binder for 2530: -11
+11-29 07:40:39.390   562   619 E ActivityManager: Unable to freeze binder for 3220: -11
+--------- beginning of main
+11-29 07:40:59.642  3959  4019 I TestRunner: run started: 25 tests
+11-29 07:40:59.644  3959  4019 I TestRunner: started: whenSetupNotCompleted_launchesSetupActivity(com.gb4pc.ui.MainActivityRedirectTest)
+11-29 07:41:03.192  3959  4019 I TestRunner: finished: whenSetupNotCompleted_launchesSetupActivity(com.gb4pc.ui.MainActivityRedirectTest)
+11-29 07:41:03.893  3959  4019 I TestRunner: started: mainScreen_showsAppName(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:07.425  3959  4019 I TestRunner: finished: mainScreen_showsAppName(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:07.606  3959  4019 I TestRunner: started: mainScreen_showsMediaMissingBanner_matchingPermissionState(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:12.331  3959  4019 I TestRunner: finished: mainScreen_showsMediaMissingBanner_matchingPermissionState(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:12.353  3959  4019 I TestRunner: started: mainScreen_tappingMediaMissingBanner_whenPermanentlyDenied_opensAppDetailsSettings(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:15.844  3959  4019 I TestRunner: finished: mainScreen_tappingMediaMissingBanner_whenPermanentlyDenied_opensAppDetailsSettings(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:15.845  3959  4019 I TestRunner: started: mainScreen_mediaMissingBanner_routesToTheDialogWhenNeverAsked(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:18.826  3959  4019 I TestRunner: finished: mainScreen_mediaMissingBanner_routesToTheDialogWhenNeverAsked(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:18.848  3959  4019 I TestRunner: started: mainScreen_showsPixelCameraMissingCard_matchingInstalledState(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:22.417  3959  4019 I TestRunner: finished: mainScreen_showsPixelCameraMissingCard_matchingInstalledState(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:22.430  3959  4019 I TestRunner: started: mainScreen_tappingNotificationBanner_whenPermanentlyDenied_opensAppDetailsSettings(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:25.148  3959  4019 I TestRunner: finished: mainScreen_tappingNotificationBanner_whenPermanentlyDenied_opensAppDetailsSettings(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:25.151  3959  4019 I TestRunner: started: mainScreen_showsNotificationMissingBanner_matchingPermissionState(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:26.777  3959  4019 I TestRunner: finished: mainScreen_showsNotificationMissingBanner_matchingPermissionState(com.gb4pc.ui.MainSettingsScreenTest)
+11-29 07:41:27.225  3959  4019 I TestRunner: started: setupScreen_showsSkipButton(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:29.264  3959  4019 I TestRunner: finished: setupScreen_showsSkipButton(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:29.300  3959  4019 I TestRunner: started: setupScreen_showsSetupTitle(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:30.801  3959  4019 I TestRunner: finished: setupScreen_showsSetupTitle(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:30.817  3959  4019 I TestRunner: started: setupScreen_showsActionButton(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:32.743  3959  4019 I TestRunner: finished: setupScreen_showsActionButton(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:32.753  3959  4019 I TestRunner: started: setupScreen_skipThroughAllSteps_completesSetup(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:35.248  3959  4019 I TestRunner: finished: setupScreen_skipThroughAllSteps_completesSetup(com.gb4pc.ui.SetupActivityTest)
+11-29 07:41:35.302  3959  4019 I TestRunner: started: pickerScreen_showsTitle(com.gb4pc.ui.picker.PickerActivityTest)
+11-29 07:41:37.722  3959  4019 I TestRunner: finished: pickerScreen_showsTitle(com.gb4pc.ui.picker.PickerActivityTest)
+11-29 07:41:37.730  3959  4019 I TestRunner: started: pickerScreen_loadsApps_andShowsSettingsApp(com.gb4pc.ui.picker.PickerActivityTest)
+11-29 07:41:40.435  3959  4019 I TestRunner: finished: pickerScreen_loadsApps_andShowsSettingsApp(com.gb4pc.ui.picker.PickerActivityTest)
+11-29 07:41:40.442  3959  4019 I TestRunner: started: pickerScreen_showsSearchBar(com.gb4pc.ui.picker.PickerActivityTest)
+11-29 07:41:42.297  3959  4019 I TestRunner: finished: pickerScreen_showsSearchBar(com.gb4pc.ui.picker.PickerActivityTest)
+11-29 07:41:42.353  3959  4019 I TestRunner: started: gb4pcTheme_lightMode_usesLightColorScheme(com.gb4pc.ui.theme.ThemeTest)
+11-29 07:41:43.957  3959  4019 I TestRunner: finished: gb4pcTheme_lightMode_usesLightColorScheme(com.gb4pc.ui.theme.ThemeTest)
+11-29 07:41:43.962  3959  4019 I TestRunner: started: gb4pcTheme_rendersContent(com.gb4pc.ui.theme.ThemeTest)
+11-29 07:41:45.879  3959  4019 I TestRunner: finished: gb4pcTheme_rendersContent(com.gb4pc.ui.theme.ThemeTest)
+11-29 07:41:45.898  3959  4019 I TestRunner: started: gb4pcTheme_darkMode_usesDarkColorScheme(com.gb4pc.ui.theme.ThemeTest)
+11-29 07:41:47.275  3959  4019 I TestRunner: finished: gb4pcTheme_darkMode_usesDarkColorScheme(com.gb4pc.ui.theme.ThemeTest)
+11-29 07:41:47.285  3959  4019 I TestRunner: started: endSession_clearsAllMedia(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.311  3959  4019 I TestRunner: finished: endSession_clearsAllMedia(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.322  3959  4019 I TestRunner: started: addMedia_itemAppearsInSession(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.338  3959  4019 I TestRunner: finished: addMedia_itemAppearsInSession(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.341  3959  4019 I TestRunner: started: removeMedia_removesItemFromSession(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.430  3959  4019 I TestRunner: finished: removeMedia_removesItemFromSession(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.446  3959  4019 I TestRunner: started: getSessionMedia_returnsMostRecentFirst(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.449  3959  4019 I TestRunner: finished: getSessionMedia_returnsMostRecentFirst(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.476  3959  4019 I TestRunner: started: addMedia_whenSessionNotActive_isIgnored(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.491  3959  4019 I TestRunner: finished: addMedia_whenSessionNotActive_isIgnored(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.513  3959  4019 I TestRunner: started: addMedia_duplicateUri_isDeduped(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.519  3959  4019 I TestRunner: finished: addMedia_duplicateUri_isDeduped(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.523  3959  4019 I TestRunner: started: concurrentAddMedia_noDuplicates(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.563  3959  4019 I TestRunner: finished: concurrentAddMedia_noDuplicates(com.gb4pc.viewer.SessionTrackerIntegrationTest)
+11-29 07:41:47.567  3959  4019 I TestRunner: run finished: 25 tests, 0 failed, 0 ignored
+11-29 07:41:47.657   562  1971 E ActivityManager: Unable to freeze binder for 3959: -11
+11-29 07:41:52.938   562   619 E ActivityManager: Unable to freeze binder for 3363: -11
+11-29 07:42:03.208  4864  4892 I TestRunner: run started: 3 tests
+11-29 07:42:03.209  4864  4892 I TestRunner: started: overlayAppearsWhenViewfinderOpens(com.gb4pc.e2e.PixelCameraOverlayE2ETest)
+11-29 07:42:09.528   562  5056 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+11-29 07:42:09.528   562  5056 E ActivityManager: PID: 1180
+11-29 07:42:09.528   562  5056 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:42:09.528   562  5056 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+11-29 07:42:09.528   562  5056 E ActivityManager: ErrorId: 22f70615-2c86-4b24-860b-9cb881138d30
+11-29 07:42:09.528   562  5056 E ActivityManager: Frozen: false
+11-29 07:42:09.528   562  5056 E ActivityManager: Load: 32.74 / 13.82 / 5.13
+11-29 07:42:09.528   562  5056 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:42:09.528   562  5056 E ActivityManager: some avg10=13.52 avg60=16.56 avg300=7.04 total=26187330
+11-29 07:42:09.528   562  5056 E ActivityManager: full avg10=1.64 avg60=1.65 avg300=0.69 total=3104617
+11-29 07:42:09.528   562  5056 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:42:09.528   562  5056 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:42:09.528   562  5056 E ActivityManager: some avg10=86.09 avg60=78.79 avg300=31.98 total=117614915
+11-29 07:42:09.528   562  5056 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:42:09.528   562  5056 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:42:09.528   562  5056 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:42:09.528   562  5056 E ActivityManager: some avg10=11.22 avg60=15.04 avg300=6.50 total=24599893
+11-29 07:42:09.528   562  5056 E ActivityManager: full avg10=0.23 avg60=0.14 avg300=0.07 total=823327
+11-29 07:42:09.528   562  5056 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:42:09.528   562  5056 E ActivityManager:
+11-29 07:42:09.528   562  5056 E ActivityManager: CPU usage from 118158ms to -5ms ago (2026-11-29 07:40:10.997 to 2026-11-29 07:42:09.160):
+11-29 07:42:09.528   562  5056 E ActivityManager:   30% 562/system_server: 21% user + 9% kernel / faults: 409185 minor 3674 major
+11-29 07:42:09.528   562  5056 E ActivityManager:   15% 409/android.hardware.graphics.composer3-service.ranchu: 1.4% user + 14% kernel / faults: 28 minor 284 major
+11-29 07:42:09.528   562  5056 E ActivityManager:   5.7% 433/surfaceflinger: 1.1% user + 4.5% kernel / faults: 4992 minor 748 major
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.8% 475/logcat: 0.2% user + 3.6% kernel / faults: 2 minor 1 major
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.8% 43/kswapd0: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   1.7% 145/logd: 0.5% user + 1.2% kernel / faults: 5566 minor 139 major
+11-29 07:42:09.528   562  5056 E ActivityManager:   1.5% 148/kworker/1:2-kdmflush/254:46: 0% user + 1.5% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   1.3% 41/kworker/1:1-virtio_vsock: 0% user + 1.3% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   0.9% 378/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 0.9% kernel / faults: 3 minor 288 major
+11-29 07:42:09.528   562  5056 E ActivityManager:   0.8% 502/media.swcodec: 0.5% user + 0.2% kernel / faults: 15617 minor 546 major
+11-29 07:42:09.528   562  5056 E ActivityManager: 97% TOTAL: 50% user + 45% kernel + 0.5% iowait + 1.7% softirq
+11-29 07:42:09.528   562  5056 E ActivityManager: CPU usage from 66ms to 336ms later (2026-11-29 07:42:09.221 to 2026-11-29 07:42:09.491):
+11-29 07:42:09.528   562  5056 E ActivityManager:   30% 562/system_server: 15% user + 15% kernel / faults: 1052 minor 10 major
+11-29 07:42:09.528   562  5056 E ActivityManager:     7.6% 644/binder:562_4: 3.8% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     7.6% 5058/AnrAuxiliaryTas: 0% user + 7.6% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 575/ReferenceQueueD: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 576/FinalizerDaemon: 3.8% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 619/PackageManager: 3.8% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 1989/binder:562_1B: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   30% 1247/com.google.android.gms.persistent: 26% user + 3.8% kernel / faults: 1074 minor 4 major
+11-29 07:42:09.528   562  5056 E ActivityManager:     11% 1254/HeapTaskDaemon: 11% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     7.6% 1758/GoogleApiHandle: 3.8% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 2432/binder:1247_C: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 4562/highpool[12]: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 4842/henotype.UPDATE: 3.8% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   20% 1946/com.google.android.as.oss: 12% user + 8% kernel / faults: 605 minor 1 major
+11-29 07:42:09.528   562  5056 E ActivityManager:     8% 3279/.googleapis.com: 0% user + 8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     4% 1960/HeapTaskDaemon: 4% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:     4% 5034/pool-2-thread-2: 4% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   15% 502/media.swcodec: 15% user + 0% kernel / faults: 7 minor
+11-29 07:42:09.528   562  5056 E ActivityManager:     7.6% 4654/oid.avc.encoder: 7.6% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   11% 26/ksoftirqd/1: 0% user + 11% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   11% 354/dhcpclient: 0% user + 11% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   7.6% 41/kworker/1:1-events: 0% user + 7.6% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   7.6% 148/kworker/1:2-virtio_vsock: 0% user + 7.6% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   7.7% 904/com.android.systemui: 3.8% user + 3.8% kernel / faults: 304 minor 9 major
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.8% 908/Jit thread pool: 3.8% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.8% 15/ksoftirqd/0: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.8% 409/android.hardware.graphics.composer3-service.ranchu: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.8% 475/logcat: 0% user + 3.8% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.7% 1066/com.android.phone: 0% user + 3.7% kernel / faults: 20 minor
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.9% 1496/com.google.android.as: 3.9% user + 0% kernel / faults: 21 minor
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.9% 2923/aiai-dl-0: 3.9% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   3.9% 1519/com.google.android.gms: 3.9% user + 0% kernel / faults: 90 minor 2 major
+11-29 07:42:09.528   562  5056 E ActivityManager:     3.9% 4931/-Executor] idle: 3.9% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:   4.3% 4644/screenrecord: 0% user + 4.3% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:  +0% 5068/sh: 0% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager:  +0% 5075/cmd: 0% user + 0% kernel
+11-29 07:42:09.528   562  5056 E ActivityManager: 96% TOTAL: 49% user + 43% kernel + 3.9% softirq
+11-29 07:42:13.493  4864  4892 I TestRunner: finished: overlayAppearsWhenViewfinderOpens(com.gb4pc.e2e.PixelCameraOverlayE2ETest)
+11-29 07:42:13.510  4864  4892 I TestRunner: started: overlayAppearsAfterUsageStatsLag(com.gb4pc.e2e.PixelCameraOverlayE2ETest)
+11-29 07:42:22.793  4864  4892 I TestRunner: finished: overlayAppearsAfterUsageStatsLag(com.gb4pc.e2e.PixelCameraOverlayE2ETest)
+11-29 07:42:22.959  4864  4892 I TestRunner: started: overlayDisappearsWhenViewfinderCloses(com.gb4pc.e2e.PixelCameraOverlayE2ETest)
+11-29 07:42:29.176   562  5506 E ActivityManager: ANR in com.google.android.GoogleCamera (com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity)
+11-29 07:42:29.176   562  5506 E ActivityManager: PID: 5370
+11-29 07:42:29.176   562  5506 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:42:29.176   562  5506 E ActivityManager: Parent: com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity
+11-29 07:42:29.176   562  5506 E ActivityManager: ErrorId: f3aafd72-d8f3-4a6f-b67c-b90ceabda3b6
+11-29 07:42:29.176   562  5506 E ActivityManager: Frozen: false
+11-29 07:42:29.176   562  5506 E ActivityManager: Load: 28.77 / 14.15 / 5.43
+11-29 07:42:29.176   562  5506 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:42:29.176   562  5506 E ActivityManager: some avg10=12.02 avg60=15.44 avg300=7.41 total=28637779
+11-29 07:42:29.176   562  5506 E ActivityManager: full avg10=1.38 avg60=1.55 avg300=0.74 total=3421766
+11-29 07:42:29.176   562  5506 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:42:29.176   562  5506 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:42:29.176   562  5506 E ActivityManager: some avg10=84.00 avg60=80.74 avg300=35.56 total=134407893
+11-29 07:42:29.176   562  5506 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:42:29.176   562  5506 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:42:29.176   562  5506 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:42:29.176   562  5506 E ActivityManager: some avg10=6.79 avg60=12.55 avg300=6.48 total=25914946
+11-29 07:42:29.176   562  5506 E ActivityManager: full avg10=0.24 avg60=0.15 avg300=0.08 total=911004
+11-29 07:42:29.176   562  5506 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:42:29.176   562  5506 E ActivityManager:
+11-29 07:42:29.176   562  5506 E ActivityManager: CPU usage from 19756ms to 0ms ago (2026-11-29 07:42:09.160 to 2026-11-29 07:42:28.916):
+11-29 07:42:29.176   562  5506 E ActivityManager:   31% 502/media.swcodec: 20% user + 10% kernel / faults: 745 minor 3 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   19% 1247/com.google.android.gms.persistent: 14% user + 4.6% kernel / faults: 87896 minor 386 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   18% 562/system_server: 11% user + 7.7% kernel / faults: 32725 minor 862 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   11% 433/surfaceflinger: 1.4% user + 10% kernel / faults: 230 minor 48 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   10% 409/android.hardware.graphics.composer3-service.ranchu: 1.5% user + 9% kernel / faults: 3 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   6.1% 1496/com.google.android.as: 4.1% user + 2% kernel / faults: 6291 minor 120 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   5.2% 1519/com.google.android.gms: 3.8% user + 1.4% kernel / faults: 12677 minor 326 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   3.6% 4864/com.gb4pc: 1.8% user + 1.7% kernel / faults: 6519 minor 6 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   3.6% 1946/com.google.android.as.oss: 1.9% user + 1.6% kernel / faults: 18172 minor 8 major
+11-29 07:42:29.176   562  5506 E ActivityManager:   3.3% 41/kworker/1:1-virtio_vsock: 0% user + 3.3% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager: 96% TOTAL: 47% user + 46% kernel + 0.5% iowait + 2.1% softirq
+11-29 07:42:29.176   562  5506 E ActivityManager: CPU usage from 11ms to 250ms later (2026-11-29 07:42:28.927 to 2026-11-29 07:42:29.166):
+11-29 07:42:29.176   562  5506 E ActivityManager:   61% 1247/com.google.android.gms.persistent: 48% user + 13% kernel / faults: 5918 minor 21 major
+11-29 07:42:29.176   562  5506 E ActivityManager:     8.8% 1253/Jit thread pool: 8.8% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     8.8% 5369/lowpool[29]: 4.4% user + 4.4% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 1758/GoogleApiHandle: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 4235/henotype.UPDATE: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 4315/-Executor] idle: 0% user + 4.4% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 4330/highpool[11]: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 4562/highpool[12]: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 5150/-Executor] idle: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 5367/lowpool[27]: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 5368/lowpool[28]: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 5482/d.gms.COMMITTED: 4.4% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   30% 562/system_server: 13% user + 17% kernel / faults: 1157 minor 12 major
+11-29 07:42:29.176   562  5506 E ActivityManager:     8.6% 5507/AnrAuxiliaryTas: 0% user + 8.6% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.3% 594/android.bg: 0% user + 4.3% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.3% 644/binder:562_4: 4.3% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.3% 657/SettingsProvide: 4.3% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:    +0% 5508/AsyncTask #6: 0% user + 0% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   17% 1496/com.google.android.as: 17% user + 0% kernel / faults: 641 minor
+11-29 07:42:29.176   562  5506 E ActivityManager:     13% 1507/HeapTaskDaemon: 8.8% user + 4.4% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.4% 1702/aiai-min-shared: 0% user + 4.4% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   14% 5370/com.google.android.GoogleCamera: 9.5% user + 4.7% kernel / faults: 972 minor 29 major
+11-29 07:42:29.176   562  5506 E ActivityManager:     14% 5376/Signal Catcher: 9.5% user + 4.7% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   4.1% 10/kworker/u4:0-ext4-rsv-conversion: 0% user + 4.1% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   4.2% 82/kworker/1:8H-kblockd: 0% user + 4.2% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   4.2% 145/logd: 0% user + 4.2% kernel / faults: 6 minor
+11-29 07:42:29.176   562  5506 E ActivityManager:     8.4% 3036/logd.reader.per: 4.2% user + 4.2% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:     4.2% 160/logd.writer: 0% user + 4.2% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   4.2% 206/jbd2/dm-46-8: 0% user + 4.2% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   4.3% 475/logcat: 0% user + 4.3% kernel
+11-29 07:42:29.176   562  5506 E ActivityManager:   4.3% 904/com.android.systemui: 4.3% user + 0% kernel / faults: 228 minor
+11-29 07:42:29.176   562  5506 E ActivityManager: 78% TOTAL: 46% user + 29% kernel + 2.1% iowait
+11-29 07:42:32.737  4864  4892 I TestRunner: finished: overlayDisappearsWhenViewfinderCloses(com.gb4pc.e2e.PixelCameraOverlayE2ETest)
+11-29 07:42:32.809  4864  4892 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+11-29 07:42:33.039   562  1959 E ActivityManager: Unable to freeze binder for 4864: -11
+11-29 07:42:36.960   562  5638 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+11-29 07:42:36.960   562  5638 E ActivityManager: PID: 5200
+11-29 07:42:36.960   562  5638 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:42:36.960   562  5638 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+11-29 07:42:36.960   562  5638 E ActivityManager: ErrorId: 0f3e8d32-964e-40b8-93a5-568f6ef6a21d
+11-29 07:42:36.960   562  5638 E ActivityManager: Frozen: false
+11-29 07:42:36.960   562  5638 E ActivityManager: Load: 28.07 / 14.25 / 5.51
+11-29 07:42:36.960   562  5638 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:42:36.960   562  5638 E ActivityManager: some avg10=6.03 avg60=13.67 avg300=7.25 total=28775100
+11-29 07:42:36.960   562  5638 E ActivityManager: full avg10=0.62 avg60=1.36 avg300=0.71 total=3430758
+11-29 07:42:36.960   562  5638 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:42:36.960   562  5638 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:42:36.960   562  5638 E ActivityManager: some avg10=71.72 avg60=78.84 avg300=36.39 total=139312397
+11-29 07:42:36.960   562  5638 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:42:36.960   562  5638 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:42:36.960   562  5638 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:42:36.960   562  5638 E ActivityManager: some avg10=5.93 avg60=11.69 avg300=6.46 total=26318429
+11-29 07:42:36.960   562  5638 E ActivityManager: full avg10=0.30 avg60=0.19 avg300=0.09 total=928965
+11-29 07:42:36.960   562  5638 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:42:36.960   562  5638 E ActivityManager:
+11-29 07:42:36.960   562  5638 E ActivityManager: CPU usage from 7793ms to -3ms ago (2026-11-29 07:42:28.916 to 2026-11-29 07:42:36.712):
+11-29 07:42:36.960   562  5638 E ActivityManager:   17% 562/system_server: 10% user + 6.6% kernel / faults: 26980 minor 314 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   13% 1247/com.google.android.gms.persistent: 9.8% user + 3.3% kernel / faults: 27611 minor 28 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   13% 409/android.hardware.graphics.composer3-service.ranchu: 1.2% user + 11% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   13% 502/media.swcodec: 7.8% user + 5.2% kernel / faults: 114 minor 2 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   8.8% 433/surfaceflinger: 1.5% user + 7.3% kernel / faults: 139 minor 37 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   6% 904/com.android.systemui: 3.7% user + 2.3% kernel / faults: 2691 minor 1460 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   4.3% 5200/com.google.android.apps.nexuslauncher: 2.1% user + 2.1% kernel / faults: 3687 minor 1 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   1.9% 475/logcat: 0.1% user + 1.7% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   1.7% 1519/com.google.android.gms: 1.5% user + 0.2% kernel / faults: 978 minor 50 major
+11-29 07:42:36.960   562  5638 E ActivityManager:   1.5% 1595/com.google.android.googlequicksearchbox:search: 1.2% user + 0.2% kernel / faults: 1317 minor 157 major
+11-29 07:42:36.960   562  5638 E ActivityManager: 67% TOTAL: 32% user + 34% kernel + 0.2% iowait + 0.3% softirq
+11-29 07:42:36.960   562  5638 E ActivityManager: CPU usage from 13ms to 242ms later (2026-11-29 07:42:36.722 to 2026-11-29 07:42:36.951):
+11-29 07:42:36.960   562  5638 E ActivityManager:   23% 2337/com.google.android.gms.unstable: 14% user + 9.3% kernel / faults: 486 minor 1925 major
+11-29 07:42:36.960   562  5638 E ActivityManager:     4.6% 2337/id.gms.unstable: 0% user + 4.6% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:     4.6% 2383/Profile Saver: 0% user + 4.6% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:     4.6% 2571/ChromiumNet: 4.6% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:    +0% 5639/binder:2337_6: 0% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:    +0% 5640/binder:2337_7: 0% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:    +0% 5641/IntentService[D: 0% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:    +0% 5642/binder:2337_8: 0% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:    +0% 5643/SharedPreferenc: 0% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   13% 562/system_server: 9% user + 4.5% kernel / faults: 629 minor 1 major
+11-29 07:42:36.960   562  5638 E ActivityManager:     9% 5507/AnrAuxiliaryTas: 0% user + 9% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   4.4% 409/android.hardware.graphics.composer3-service.ranchu: 4.4% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   4.4% 475/logcat: 0% user + 4.4% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   4.5% 1247/com.google.android.gms.persistent: 0% user + 4.5% kernel / faults: 362 minor
+11-29 07:42:36.960   562  5638 E ActivityManager:     4.5% 2207/binder:1247_9: 0% user + 4.5% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:     4.5% 5369/lowpool[29]: 4.5% user + 0% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager:   4.6% 1595/com.google.android.googlequicksearchbox:search: 0% user + 4.6% kernel
+11-29 07:42:36.960   562  5638 E ActivityManager: 30% TOTAL: 15% user + 13% kernel + 2.1% softirq
+11-29 07:42:43.713  5809  5824 I TestRunner: run started: 8 tests
+11-29 07:42:43.713  5809  5824 I TestRunner: started: test0_smokeGreenFeedVisible(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:22.035  5809  5824 E TestRunner: failed: test0_smokeGreenFeedVisible(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:22.036  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:43:22.036  5809  5824 E TestRunner: java.lang.AssertionError: test0_smokeGreenFeedVisible: GREEN coverage in central 60% of screen is 0.0%--expected > 70%. Check that the mock-camera APK is installed under com.google.android.GoogleCamera and MockCameraActivity is in the foreground.
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test0_smokeGreenFeedVisible(GalleryButtonVisualE2ETest.kt:113)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:43:22.036  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:43:22.036  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:43:22.038  5809  5824 I TestRunner: finished: test0_smokeGreenFeedVisible(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:22.044  5809  5824 I TestRunner: started: test1a_overlayShowsBlueAtConfiguredPosition(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:28.079   562  6154 E ActivityManager: ANR in com.google.android.GoogleCamera (com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity)
+11-29 07:43:28.079   562  6154 E ActivityManager: PID: 6013
+11-29 07:43:28.079   562  6154 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:43:28.079   562  6154 E ActivityManager: Parent: com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity
+11-29 07:43:28.079   562  6154 E ActivityManager: ErrorId: a8f7d8c7-c6a7-4913-b401-578a639f4afb
+11-29 07:43:28.079   562  6154 E ActivityManager: Frozen: false
+11-29 07:43:28.079   562  6154 E ActivityManager: Load: 13.67 / 12.53 / 5.39
+11-29 07:43:28.079   562  6154 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:43:28.079   562  6154 E ActivityManager: some avg10=0.12 avg60=6.21 avg300=6.19 total=29201267
+11-29 07:43:28.079   562  6154 E ActivityManager: full avg10=0.01 avg60=0.63 avg300=0.62 total=3579416
+11-29 07:43:28.079   562  6154 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:43:28.079   562  6154 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:43:28.079   562  6154 E ActivityManager: some avg10=5.50 avg60=44.12 avg300=33.92 total=150117178
+11-29 07:43:28.079   562  6154 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:43:28.079   562  6154 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:43:28.079   562  6154 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:43:28.079   562  6154 E ActivityManager: some avg10=0.09 avg60=5.40 avg300=5.56 total=26875118
+11-29 07:43:28.079   562  6154 E ActivityManager: full avg10=0.00 avg60=0.12 avg300=0.08 total=1082318
+11-29 07:43:28.079   562  6154 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:43:28.079   562  6154 E ActivityManager:
+11-29 07:43:28.079   562  6154 E ActivityManager: CPU usage from 50956ms to 0ms ago (2026-11-29 07:42:36.712 to 2026-11-29 07:43:27.668):
+11-29 07:43:28.079   562  6154 E ActivityManager:   11% 502/media.swcodec: 6.3% user + 5.1% kernel / faults: 12689 minor 7 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   5.9% 562/system_server: 3.4% user + 2.5% kernel / faults: 19606 minor 522 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   3.9% 433/surfaceflinger: 0.5% user + 3.3% kernel / faults: 278 minor 114 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   2.8% 409/android.hardware.graphics.composer3-service.ranchu: 2% user + 0.7% kernel / faults: 1 minor 2 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   1.4% 904/com.android.systemui: 0.7% user + 0.6% kernel / faults: 4847 minor 128 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   1.1% 1519/com.google.android.gms: 0.9% user + 0.1% kernel / faults: 4999 minor 220 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   0.5% 2337/com.google.android.gms.unstable: 0.2% user + 0.2% kernel / faults: 6089 minor 4231 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   0.7% 388/android.hardware.sensors-service.multihal: 0.3% user + 0.4% kernel / faults: 1 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   0.7% 1247/com.google.android.gms.persistent: 0.6% user + 0.1% kernel / faults: 5085 minor 69 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   0.6% 1595/com.google.android.googlequicksearchbox:search: 0.4% user + 0.1% kernel / faults: 2221 minor 228 major
+11-29 07:43:28.079   562  6154 E ActivityManager: 30% TOTAL: 14% user + 15% kernel + 0.3% iowait + 0.1% softirq
+11-29 07:43:28.079   562  6154 E ActivityManager: CPU usage from 11ms to 279ms later (2026-11-29 07:43:27.679 to 2026-11-29 07:43:27.947):
+11-29 07:43:28.079   562  6154 E ActivityManager:   59% 562/system_server: 44% user + 14% kernel / faults: 1846 minor 10 major
+11-29 07:43:28.079   562  6154 E ActivityManager:     32% 574/HeapTaskDaemon: 29% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     5.9% 6155/AnrAuxiliaryTas: 0% user + 5.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 562/system_server: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 575/ReferenceQueueD: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 576/FinalizerDaemon: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 586/android.display: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 619/PackageManager: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 649/SensorService: 0% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 977/binder:562_6: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 1959/binder:562_13: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 2484/hidl_ssvc_poll: 0% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   22% 34/kcompactd0: 0% user + 22% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   14% 409/android.hardware.graphics.composer3-service.ranchu: 2.9% user + 11% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     17% 409/binder:409_2: 2.9% user + 14% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   11% 3602/com.google.android.apps.messaging: 8.9% user + 2.9% kernel / faults: 250 minor 14 major
+11-29 07:43:28.079   562  6154 E ActivityManager:     8.9% 3609/HeapTaskDaemon: 5.9% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 3733/BG Thread #3: 0% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   8.9% 502/media.swcodec: 5.9% user + 2.9% kernel / faults: 2 minor
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 5661/oid.avc.encoder: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:    +0% 6173/oid.avc.encoder: 0% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   9.2% 5860/com.google.android.apps.nexuslauncher: 6.1% user + 3% kernel / faults: 202 minor
+11-29 07:43:28.079   562  6154 E ActivityManager:     6.1% 5873/RenderThread: 3% user + 3% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:    +0% 6171/grpc-timer-0: 0% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   5.9% 433/surfaceflinger: 2.9% user + 2.9% kernel / faults: 2 minor
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 455/RenderEngine: 0% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   3.7% 82/kworker/1:8H-kblockd: 0% user + 3.7% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   3.7% 148/kworker/1:2-virtio_vsock: 0% user + 3.7% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   2.9% 361/statsd: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   2.9% 388/android.hardware.sensors-service.multihal: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   2.9% 487/cameraserver: 0% user + 2.9% kernel / faults: 2 minor
+11-29 07:43:28.079   562  6154 E ActivityManager:   2.9% 904/com.android.systemui: 2.9% user + 0% kernel / faults: 764 minor 1 major
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 943/wmshell.main: 0% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:     2.9% 1717/binder:904_A: 2.9% user + 0% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   3% 1066/com.android.phone: 0% user + 3% kernel / faults: 3 minor
+11-29 07:43:28.079   562  6154 E ActivityManager:   3% 1391/com.google.android.apps.wellbeing: 3% user + 0% kernel / faults: 143 minor 36 major
+11-29 07:43:28.079   562  6154 E ActivityManager:     6% 1402/HeapTaskDaemon: 3% user + 3% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager:   3.1% 1595/com.google.android.googlequicksearchbox:search: 0% user + 3.1% kernel / faults: 3 minor 657 major
+11-29 07:43:28.079   562  6154 E ActivityManager:   2.9% 3252/kworker/0:15-mm_percpu_wq: 0% user + 2.9% kernel
+11-29 07:43:28.079   562  6154 E ActivityManager: 84% TOTAL: 43% user + 41% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager: ANR in com.google.android.GoogleCamera (com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity)
+11-29 07:43:36.466   562  6294 E ActivityManager: PID: 6227
+11-29 07:43:36.466   562  6294 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:43:36.466   562  6294 E ActivityManager: Parent: com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity
+11-29 07:43:36.466   562  6294 E ActivityManager: ErrorId: ed3fb8a4-9b3b-4547-b948-d73cce9a3a26
+11-29 07:43:36.466   562  6294 E ActivityManager: Frozen: false
+11-29 07:43:36.466   562  6294 E ActivityManager: Load: 13.11 / 12.46 / 5.44
+11-29 07:43:36.466   562  6294 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:43:36.466   562  6294 E ActivityManager: some avg10=1.91 avg60=5.80 avg300=6.10 total=29599992
+11-29 07:43:36.466   562  6294 E ActivityManager: full avg10=0.08 avg60=0.56 avg300=0.60 total=3622317
+11-29 07:43:36.466   562  6294 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:43:36.466   562  6294 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:43:36.466   562  6294 E ActivityManager: some avg10=21.65 avg60=42.33 avg300=33.87 total=153350395
+11-29 07:43:36.466   562  6294 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:43:36.466   562  6294 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:43:36.466   562  6294 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:43:36.466   562  6294 E ActivityManager: some avg10=0.72 avg60=4.78 avg300=5.42 total=27059650
+11-29 07:43:36.466   562  6294 E ActivityManager: full avg10=0.00 avg60=0.10 avg300=0.08 total=1084373
+11-29 07:43:36.466   562  6294 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:43:36.466   562  6294 E ActivityManager:
+11-29 07:43:36.466   562  6294 E ActivityManager: CPU usage from 8482ms to 0ms ago (2026-11-29 07:43:27.668 to 2026-11-29 07:43:36.150):
+11-29 07:43:36.466   562  6294 E ActivityManager:   24% 502/media.swcodec: 19% user + 5.2% kernel / faults: 295 minor
+11-29 07:43:36.466   562  6294 E ActivityManager:   10% 5809/com.gb4pc: 5.1% user + 5.6% kernel / faults: 82847 minor
+11-29 07:43:36.466   562  6294 E ActivityManager:   8.2% 433/surfaceflinger: 1.6% user + 6.5% kernel / faults: 111 minor 5 major
+11-29 07:43:36.466   562  6294 E ActivityManager:   8.2% 562/system_server: 5% user + 3.1% kernel / faults: 9938 minor 22 major
+11-29 07:43:36.466   562  6294 E ActivityManager:   6.1% 409/android.hardware.graphics.composer3-service.ranchu: 1.6% user + 4.4% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   2.7% 5860/com.google.android.apps.nexuslauncher: 1% user + 1.6% kernel / faults: 1315 minor
+11-29 07:43:36.466   562  6294 E ActivityManager:   2.3% 904/com.android.systemui: 1.4% user + 0.9% kernel / faults: 1733 minor 9 major
+11-29 07:43:36.466   562  6294 E ActivityManager:   0.2% 34/kcompactd0: 0% user + 0.2% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   1.1% 475/logcat: 0% user + 1.1% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   1% 3602/com.google.android.apps.messaging: 0.5% user + 0.4% kernel / faults: 1823 minor 25 major
+11-29 07:43:36.466   562  6294 E ActivityManager: 49% TOTAL: 26% user + 23% kernel + 0.1% softirq
+11-29 07:43:36.466   562  6294 E ActivityManager: CPU usage from 32ms to 311ms later (2026-11-29 07:43:36.182 to 2026-11-29 07:43:36.460):
+11-29 07:43:36.466   562  6294 E ActivityManager:   29% 5809/com.gb4pc: 14% user + 14% kernel / faults: 5115 minor
+11-29 07:43:36.466   562  6294 E ActivityManager:     14% 5824/roidJUnitRunner: 9.7% user + 4.8% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:     9.7% 6047/RenderThread: 0% user + 9.7% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:     4.8% 5814/HeapTaskDaemon: 4.8% user + 0% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:     4.8% 5815/ReferenceQueueD: 0% user + 4.8% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   21% 502/media.swcodec: 21% user + 0% kernel / faults: 7 minor
+11-29 07:43:36.466   562  6294 E ActivityManager:     12% 5661/oid.avc.encoder: 12% user + 0% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   12% 562/system_server: 4.2% user + 8.4% kernel / faults: 500 minor 1 major
+11-29 07:43:36.466   562  6294 E ActivityManager:     12% 6155/AnrAuxiliaryTas: 0% user + 12% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   4.1% 378/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 4.1% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager:   4.2% 433/surfaceflinger: 0% user + 4.2% kernel
+11-29 07:43:36.466   562  6294 E ActivityManager: 43% TOTAL: 21% user + 21% kernel
+11-29 07:43:40.350  5809  5824 E TestRunner: failed: test1a_overlayShowsBlueAtConfiguredPosition(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:40.350  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:43:40.350  5809  5824 E TestRunner: java.lang.AssertionError: test1a_overlayShowsBlueAtConfiguredPosition: GREEN coverage is 0.0%--expected >= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay cannot be measured. Check the 1a-screen.png artifact.
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.requireCameraFeed(GalleryButtonVisualE2ETest.kt:606)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test1a_overlayShowsBlueAtConfiguredPosition(GalleryButtonVisualE2ETest.kt:146)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:43:40.350  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:43:40.350  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:43:40.351  5809  5824 I TestRunner: finished: test1a_overlayShowsBlueAtConfiguredPosition(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:40.352  5809  5824 I TestRunner: started: test1b_overlayBlueIsSquare(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:58.466  5809  5824 E TestRunner: failed: test1b_overlayBlueIsSquare(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:58.467  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:43:58.467  5809  5824 E TestRunner: java.lang.AssertionError: test1b_overlayBlueIsSquare: GREEN coverage is 0.0%--expected >= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay cannot be measured. Check the 1b-screen.png artifact.
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.requireCameraFeed(GalleryButtonVisualE2ETest.kt:606)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test1b_overlayBlueIsSquare(GalleryButtonVisualE2ETest.kt:191)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:43:58.467  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:43:58.467  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:43:58.467  5809  5824 I TestRunner: finished: test1b_overlayBlueIsSquare(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:43:58.470  5809  5824 I TestRunner: started: test1c_overlayOuterIsSquircle(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:04.384   562  6549 E ActivityManager: ANR in com.google.android.GoogleCamera (com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity)
+11-29 07:44:04.384   562  6549 E ActivityManager: PID: 6435
+11-29 07:44:04.384   562  6549 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:44:04.384   562  6549 E ActivityManager: Parent: com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity
+11-29 07:44:04.384   562  6549 E ActivityManager: ErrorId: 44f40c80-1653-4e77-9ccc-4b6f9ee52767
+11-29 07:44:04.384   562  6549 E ActivityManager: Frozen: false
+11-29 07:44:04.384   562  6549 E ActivityManager: Load: 8.8 / 11.49 / 5.34
+11-29 07:44:04.384   562  6549 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:44:04.384   562  6549 E ActivityManager: some avg10=0.28 avg60=3.80 avg300=5.58 total=29764629
+11-29 07:44:04.384   562  6549 E ActivityManager: full avg10=0.00 avg60=0.35 avg300=0.54 total=3633139
+11-29 07:44:04.384   562  6549 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:44:04.384   562  6549 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:44:04.384   562  6549 E ActivityManager: some avg10=11.78 avg60=32.78 avg300=32.37 total=158478012
+11-29 07:44:04.384   562  6549 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:44:04.384   562  6549 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:44:04.384   562  6549 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:44:04.384   562  6549 E ActivityManager: some avg10=0.04 avg60=3.00 avg300=4.92 total=27091414
+11-29 07:44:04.384   562  6549 E ActivityManager: full avg10=0.00 avg60=0.06 avg300=0.07 total=1088274
+11-29 07:44:04.384   562  6549 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:44:04.384   562  6549 E ActivityManager:
+11-29 07:44:04.384   562  6549 E ActivityManager: CPU usage from 27941ms to -3ms ago (2026-11-29 07:43:36.150 to 2026-11-29 07:44:04.094):
+11-29 07:44:04.384   562  6549 E ActivityManager:   13% 5809/com.gb4pc: 9.5% user + 4% kernel / faults: 235792 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:   13% 502/media.swcodec: 9.9% user + 3.6% kernel / faults: 569 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.9% 562/system_server: 2.4% user + 2.5% kernel / faults: 12252 minor 77 major
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.8% 433/surfaceflinger: 0.7% user + 4% kernel / faults: 159 minor 7 major
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.7% 409/android.hardware.graphics.composer3-service.ranchu: 1.2% user + 3.4% kernel / faults: 1 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:   1.2% 904/com.android.systemui: 0.7% user + 0.5% kernel / faults: 2397 minor 5 major
+11-29 07:44:04.384   562  6549 E ActivityManager:   0.6% 5860/com.google.android.apps.nexuslauncher: 0.3% user + 0.2% kernel / faults: 3123 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:   0.4% 5651/screenrecord: 0.2% user + 0.1% kernel / faults: 195 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:   0.3% 148/kworker/1:2-kdmflush/254:46: 0% user + 0.3% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:   0.3% 378/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 0.3% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager: 29% TOTAL: 15% user + 13% kernel + 0% iowait + 0% softirq
+11-29 07:44:04.384   562  6549 E ActivityManager: CPU usage from 16ms to 250ms later (2026-11-29 07:44:04.107 to 2026-11-29 07:44:04.341):
+11-29 07:44:04.384   562  6549 E ActivityManager:   24% 562/system_server: 12% user + 12% kernel / faults: 581 minor 3 major
+11-29 07:44:04.384   562  6549 E ActivityManager:     8.1% 580/binder:562_3: 4% user + 4% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:     8.1% 6550/AnrAuxiliaryTas: 0% user + 8.1% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:   8.6% 6435/com.google.android.GoogleCamera: 4.3% user + 4.3% kernel / faults: 572 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.3% 409/android.hardware.graphics.composer3-service.ranchu: 0% user + 4.3% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:     8.7% 409/binder:409_2: 0% user + 8.7% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.4% 428/audioserver: 4.4% user + 0% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.2% 3252/kworker/0:15-virtio_vsock: 0% user + 4.2% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:   4.3% 5860/com.google.android.apps.nexuslauncher: 0% user + 4.3% kernel / faults: 117 minor
+11-29 07:44:04.384   562  6549 E ActivityManager:    +0% 6563/binder:5860_6: 0% user + 0% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager:    +0% 6565/RenderThread: 0% user + 0% kernel
+11-29 07:44:04.384   562  6549 E ActivityManager: 40% TOTAL: 21% user + 19% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager: ANR in com.google.android.GoogleCamera (com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity)
+11-29 07:44:12.639   562  6685 E ActivityManager: PID: 6623
+11-29 07:44:12.639   562  6685 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:44:12.639   562  6685 E ActivityManager: Parent: com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity
+11-29 07:44:12.639   562  6685 E ActivityManager: ErrorId: a090e60e-6b8d-4977-96e8-8615b933e3d9
+11-29 07:44:12.639   562  6685 E ActivityManager: Frozen: false
+11-29 07:44:12.639   562  6685 E ActivityManager: Load: 8.65 / 11.41 / 5.35
+11-29 07:44:12.639   562  6685 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:44:12.639   562  6685 E ActivityManager: some avg10=0.67 avg60=3.47 avg300=5.46 total=29885591
+11-29 07:44:12.639   562  6685 E ActivityManager: full avg10=0.00 avg60=0.30 avg300=0.53 total=3640914
+11-29 07:44:12.639   562  6685 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:44:12.639   562  6685 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:44:12.639   562  6685 E ActivityManager: some avg10=24.14 avg60=33.36 avg300=32.52 total=161603425
+11-29 07:44:12.639   562  6685 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:44:12.639   562  6685 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:44:12.639   562  6685 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:44:12.639   562  6685 E ActivityManager: some avg10=0.70 avg60=2.80 avg300=4.82 total=27235461
+11-29 07:44:12.639   562  6685 E ActivityManager: full avg10=0.00 avg60=0.05 avg300=0.06 total=1089470
+11-29 07:44:12.639   562  6685 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:44:12.639   562  6685 E ActivityManager:
+11-29 07:44:12.639   562  6685 E ActivityManager: CPU usage from 8291ms to 0ms ago (2026-11-29 07:44:04.094 to 2026-11-29 07:44:12.384):
+11-29 07:44:12.639   562  6685 E ActivityManager:   25% 502/media.swcodec: 18% user + 6.8% kernel / faults: 288 minor
+11-29 07:44:12.639   562  6685 E ActivityManager:   10% 5809/com.gb4pc: 5.4% user + 5.5% kernel / faults: 81646 minor
+11-29 07:44:12.639   562  6685 E ActivityManager:   8.4% 562/system_server: 5.6% user + 2.7% kernel / faults: 9895 minor 8 major
+11-29 07:44:12.639   562  6685 E ActivityManager:   8% 433/surfaceflinger: 1% user + 6.9% kernel / faults: 97 minor 5 major
+11-29 07:44:12.639   562  6685 E ActivityManager:   5.6% 409/android.hardware.graphics.composer3-service.ranchu: 1.3% user + 4.3% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager:   2.5% 904/com.android.systemui: 1.4% user + 1% kernel / faults: 950 minor 12 major
+11-29 07:44:12.639   562  6685 E ActivityManager:   2.1% 5860/com.google.android.apps.nexuslauncher: 1% user + 1% kernel / faults: 2416 minor
+11-29 07:44:12.639   562  6685 E ActivityManager:   1% 475/logcat: 0% user + 1% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager:   0.9% 1247/com.google.android.gms.persistent: 0.8% user + 0.1% kernel / faults: 446 minor 5 major
+11-29 07:44:12.639   562  6685 E ActivityManager:   0.7% 5651/screenrecord: 0.1% user + 0.6% kernel / faults: 117 minor
+11-29 07:44:12.639   562  6685 E ActivityManager: 48% TOTAL: 26% user + 21% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager: CPU usage from 16ms to 248ms later (2026-11-29 07:44:12.401 to 2026-11-29 07:44:12.633):
+11-29 07:44:12.639   562  6685 E ActivityManager:   29% 5809/com.gb4pc: 14% user + 14% kernel / faults: 5116 minor
+11-29 07:44:12.639   562  6685 E ActivityManager:     14% 5824/roidJUnitRunner: 9.7% user + 4.8% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager:     9.7% 6047/RenderThread: 0% user + 9.7% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager:   13% 562/system_server: 0% user + 13% kernel / faults: 499 minor
+11-29 07:44:12.639   562  6685 E ActivityManager:     13% 6550/AnrAuxiliaryTas: 0% user + 13% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager:   14% 6623/com.google.android.GoogleCamera: 9.7% user + 4.8% kernel / faults: 455 minor
+11-29 07:44:12.639   562  6685 E ActivityManager:     14% 6625/Signal Catcher: 9.7% user + 4.8% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager:   4.4% 433/surfaceflinger: 4.4% user + 0% kernel
+11-29 07:44:12.639   562  6685 E ActivityManager: 34% TOTAL: 19% user + 14% kernel
+11-29 07:44:16.580  5809  5824 E TestRunner: failed: test1c_overlayOuterIsSquircle(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:16.580  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:44:16.580  5809  5824 E TestRunner: java.lang.AssertionError: test1c_overlayOuterIsSquircle: GREEN coverage is 0.0%--expected >= 50.0%. The mock camera feed was not on screen when the wait for BLUE with the feed timed out, so the overlay cannot be measured. Check the 1c-screen.png artifact.
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.requireCameraFeed(GalleryButtonVisualE2ETest.kt:606)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test1c_overlayOuterIsSquircle(GalleryButtonVisualE2ETest.kt:221)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:44:16.580  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:44:16.580  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:44:16.581  5809  5824 I TestRunner: finished: test1c_overlayOuterIsSquircle(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:16.582  5809  5824 I TestRunner: started: test2a_emptyGalleryNoGreenAfterTap(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:40.757  5809  5824 E TestRunner: failed: test2a_emptyGalleryNoGreenAfterTap(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:40.758  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:44:40.758  5809  5824 E TestRunner: java.lang.AssertionError: test2a_emptyGalleryNoGreenAfterTap: pre-tap GREEN coverage is 0.0%--expected >= 50%. The green camera feed is not on screen, so the overlay tap cannot be exercised.
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test2a_emptyGalleryNoGreenAfterTap(GalleryButtonVisualE2ETest.kt:247)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:44:40.758  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:44:40.758  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:44:40.758  5809  5824 I TestRunner: finished: test2a_emptyGalleryNoGreenAfterTap(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:40.760  5809  5824 I TestRunner: started: test3a_populatedGalleryShowsGreenAfterTap(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:44:46.907   562  6949 E ActivityManager: ANR in com.google.android.GoogleCamera (com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity)
+11-29 07:44:46.907   562  6949 E ActivityManager: PID: 6827
+11-29 07:44:46.907   562  6949 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:44:46.907   562  6949 E ActivityManager: Parent: com.google.android.GoogleCamera/com.gb4pc.mockcamera.MockCameraActivity
+11-29 07:44:46.907   562  6949 E ActivityManager: ErrorId: ed47c7db-3282-4d67-bcce-c88891d1f1b9
+11-29 07:44:46.907   562  6949 E ActivityManager: Frozen: false
+11-29 07:44:46.907   562  6949 E ActivityManager: Load: 5.4 / 10.32 / 5.21
+11-29 07:44:46.907   562  6949 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:44:46.907   562  6949 E ActivityManager: some avg10=0.02 avg60=1.97 avg300=4.86 total=29924517
+11-29 07:44:46.907   562  6949 E ActivityManager: full avg10=0.00 avg60=0.17 avg300=0.46 total=3648971
+11-29 07:44:46.907   562  6949 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:44:46.907   562  6949 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:44:46.907   562  6949 E ActivityManager: some avg10=7.80 avg60=25.19 avg300=30.68 total=167273824
+11-29 07:44:46.907   562  6949 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:44:46.907   562  6949 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:44:46.907   562  6949 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:44:46.907   562  6949 E ActivityManager: some avg10=0.07 avg60=1.65 avg300=4.31 total=27333942
+11-29 07:44:46.907   562  6949 E ActivityManager: full avg10=0.00 avg60=0.02 avg300=0.06 total=1100872
+11-29 07:44:46.907   562  6949 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:44:46.907   562  6949 E ActivityManager:
+11-29 07:44:46.907   562  6949 E ActivityManager: CPU usage from 33994ms to -2ms ago (2026-11-29 07:44:12.384 to 2026-11-29 07:44:46.381):
+11-29 07:44:46.907   562  6949 E ActivityManager:   12% 502/media.swcodec: 8.6% user + 3.3% kernel / faults: 594 minor
+11-29 07:44:46.907   562  6949 E ActivityManager:   8.9% 5809/com.gb4pc: 5.7% user + 3.1% kernel / faults: 213579 minor
+11-29 07:44:46.907   562  6949 E ActivityManager:   4.4% 562/system_server: 2.1% user + 2.2% kernel / faults: 13990 minor 45 major
+11-29 07:44:46.907   562  6949 E ActivityManager:   3.9% 433/surfaceflinger: 0.7% user + 3.2% kernel / faults: 148 minor 7 major
+11-29 07:44:46.907   562  6949 E ActivityManager:   3.7% 409/android.hardware.graphics.composer3-service.ranchu: 1% user + 2.7% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   0.9% 904/com.android.systemui: 0.6% user + 0.2% kernel / faults: 2364 minor 31 major
+11-29 07:44:46.907   562  6949 E ActivityManager:   0.6% 5860/com.google.android.apps.nexuslauncher: 0.3% user + 0.2% kernel / faults: 2175 minor
+11-29 07:44:46.907   562  6949 E ActivityManager:   0.4% 378/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 0.4% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   0.4% 148/kworker/1:2-kdmflush/254:46: 0% user + 0.4% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   0.4% 388/android.hardware.sensors-service.multihal: 0.1% user + 0.2% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager: 24% TOTAL: 12% user + 11% kernel + 0% iowait + 0% softirq
+11-29 07:44:46.907   562  6949 E ActivityManager: CPU usage from 24ms to 355ms later (2026-11-29 07:44:46.403 to 2026-11-29 07:44:46.734):
+11-29 07:44:46.907   562  6949 E ActivityManager:   26% 562/system_server: 17% user + 8.9% kernel / faults: 702 minor 3 major
+11-29 07:44:46.907   562  6949 E ActivityManager:     8.9% 6950/AnrAuxiliaryTas: 0% user + 8.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 573/Jit thread pool: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 584/android.ui: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 651/eduling.default: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 1249/binder:562_C: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 1501/binder:562_10: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 1972/binder:562_19: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 2484/hidl_ssvc_poll: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   20% 433/surfaceflinger: 0% user + 20% kernel / faults: 9 minor
+11-29 07:44:46.907   562  6949 E ActivityManager:     14% 455/RenderEngine: 0% user + 14% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 433/surfaceflinger: 2.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 480/RegionSampling: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   14% 5860/com.google.android.apps.nexuslauncher: 5.6% user + 8.4% kernel / faults: 226 minor 1 major
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.8% 5873/RenderThread: 0% user + 2.8% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:    +0% 6966/grpc-timer-0: 0% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   11% 502/media.swcodec: 8.9% user + 2.9% kernel / faults: 7 minor
+11-29 07:44:46.907   562  6949 E ActivityManager:     5.9% 5661/oid.avc.encoder: 5.9% user + 0% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   8.8% 378/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 8.8% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     5.8% 469/HwBinder:378_2: 0% user + 5.8% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 470/HwBinder:378_3: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   5.9% 409/android.hardware.graphics.composer3-service.ranchu: 2.9% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 409/binder:409_2: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   2.9% 428/audioserver: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   2.9% 475/logcat: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:   2.9% 1595/com.google.android.googlequicksearchbox:search: 0% user + 2.9% kernel / faults: 8 minor 1075 major
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 1595/earchbox:search: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager:     2.9% 2918/ChromiumNet: 0% user + 2.9% kernel
+11-29 07:44:46.907   562  6949 E ActivityManager: 67% TOTAL: 31% user + 36% kernel
+11-29 07:45:07.917  5809  5824 E TestRunner: failed: test3a_populatedGalleryShowsGreenAfterTap(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:07.918  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:45:07.918  5809  5824 E TestRunner: java.lang.AssertionError: test3a_populatedGalleryShowsGreenAfterTap: GREEN coverage after tap is 0.0%--expected > 40% (the gallery did not open, or the captured photo is not green)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.reportPostTapFailures(GalleryButtonVisualE2ETest.kt:628)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test3a_populatedGalleryShowsGreenAfterTap(GalleryButtonVisualE2ETest.kt:348)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:45:07.918  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:45:07.920  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:45:07.920  5809  5824 I TestRunner: finished: test3a_populatedGalleryShowsGreenAfterTap(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:07.924  5809  5824 I TestRunner: started: test4a_secureCameraLockedEmptyGalleryNoGreen(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:13.822   562  7228 E ActivityManager: ANR in com.gb4pc.mockgallery (com.gb4pc.mockgallery/.LastPhotoActivity)
+11-29 07:45:13.822   562  7228 E ActivityManager: PID: 7128
+11-29 07:45:13.822   562  7228 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:45:13.822   562  7228 E ActivityManager: Parent: com.gb4pc.mockgallery/.LastPhotoActivity
+11-29 07:45:13.822   562  7228 E ActivityManager: ErrorId: a1178f5a-5800-4eaa-beef-ba66094621b5
+11-29 07:45:13.822   562  7228 E ActivityManager: Frozen: false
+11-29 07:45:13.822   562  7228 E ActivityManager: Load: 3.91 / 9.5 / 5.1
+11-29 07:45:13.822   562  7228 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:45:13.822   562  7228 E ActivityManager: some avg10=0.34 avg60=1.66 avg300=4.55 total=30314609
+11-29 07:45:13.822   562  7228 E ActivityManager: full avg10=0.01 avg60=0.13 avg300=0.43 total=3712446
+11-29 07:45:13.822   562  7228 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:45:13.822   562  7228 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:45:13.822   562  7228 E ActivityManager: some avg10=9.45 avg60=23.90 avg300=30.11 total=173876972
+11-29 07:45:13.822   562  7228 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:45:13.822   562  7228 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:45:13.822   562  7228 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:45:13.822   562  7228 E ActivityManager: some avg10=0.40 avg60=1.50 avg300=4.06 total=27762732
+11-29 07:45:13.822   562  7228 E ActivityManager: full avg10=0.00 avg60=0.01 avg300=0.05 total=1121393
+11-29 07:45:13.822   562  7228 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:45:13.822   562  7228 E ActivityManager:
+11-29 07:45:13.822   562  7228 E ActivityManager: CPU usage from 27160ms to -1ms ago (2026-11-29 07:44:46.381 to 2026-11-29 07:45:13.542):
+11-29 07:45:13.822   562  7228 E ActivityManager:   13% 502/media.swcodec: 9.6% user + 3.5% kernel / faults: 494 minor
+11-29 07:45:13.822   562  7228 E ActivityManager:   9.1% 5809/com.gb4pc: 5.8% user + 3.3% kernel / faults: 149548 minor 4 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   5.9% 562/system_server: 3.7% user + 2.2% kernel / faults: 22712 minor 71 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   4.5% 433/surfaceflinger: 0.9% user + 3.5% kernel / faults: 132 minor 9 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   3.7% 1247/com.google.android.gms.persistent: 2.9% user + 0.8% kernel / faults: 25306 minor 6 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   3.4% 409/android.hardware.graphics.composer3-service.ranchu: 1% user + 2.4% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:   2% 904/com.android.systemui: 1.3% user + 0.6% kernel / faults: 5450 minor 52 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   1.1% 5860/com.google.android.apps.nexuslauncher: 0.6% user + 0.4% kernel / faults: 3189 minor 4 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   0.7% 1595/com.google.android.googlequicksearchbox:search: 0.4% user + 0.3% kernel / faults: 2782 minor 7997 major
+11-29 07:45:13.822   562  7228 E ActivityManager:   0.6% 378/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 0.6% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager: 32% TOTAL: 18% user + 14% kernel + 0% iowait + 0% softirq
+11-29 07:45:13.822   562  7228 E ActivityManager: CPU usage from 13ms to 248ms later (2026-11-29 07:45:13.554 to 2026-11-29 07:45:13.789):
+11-29 07:45:13.822   562  7228 E ActivityManager:   74% 562/system_server: 52% user + 21% kernel / faults: 1396 minor 4 major
+11-29 07:45:13.822   562  7228 E ActivityManager:     48% 574/HeapTaskDaemon: 39% user + 8.7% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 575/ReferenceQueueD: 4.3% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 586/android.display: 4.3% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 587/android.anim: 4.3% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 595/ActivityManager: 4.3% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 1029/binder:562_8: 0% user + 4.3% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 1901/binder:562_12: 0% user + 4.3% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 1972/binder:562_19: 4.3% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:     4.3% 7229/AnrAuxiliaryTas: 0% user + 4.3% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:   7.9% 904/com.android.systemui: 3.9% user + 3.9% kernel / faults: 12 minor
+11-29 07:45:13.822   562  7228 E ActivityManager:   4.2% 15/ksoftirqd/0: 0% user + 4.2% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:   4.3% 145/logd: 4.3% user + 0% kernel / faults: 2 minor
+11-29 07:45:13.822   562  7228 E ActivityManager:   4.2% 5860/com.google.android.apps.nexuslauncher: 4.2% user + 0% kernel / faults: 2 minor
+11-29 07:45:13.822   562  7228 E ActivityManager:  +0% 7230/sh: 0% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:  +0% 7234/cmd: 0% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager:  +0% 7243/app_process: 0% user + 0% kernel
+11-29 07:45:13.822   562  7228 E ActivityManager: 63% TOTAL: 34% user + 28% kernel
+11-29 07:45:13.828   562  1968 E ActivityManager: Unable to freeze binder for 7038: -11
+11-29 07:45:19.296   562  7319 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+11-29 07:45:19.296   562  7319 E ActivityManager: PID: 5860
+11-29 07:45:19.296   562  7319 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+11-29 07:45:19.296   562  7319 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+11-29 07:45:19.296   562  7319 E ActivityManager: ErrorId: e456c5d7-ca0f-4dc0-9ac4-9714054c5e63
+11-29 07:45:19.296   562  7319 E ActivityManager: Frozen: false
+11-29 07:45:19.296   562  7319 E ActivityManager: Load: 3.59 / 9.34 / 5.07
+11-29 07:45:19.296   562  7319 E ActivityManager: ----- Output from /proc/pressure/memory -----
+11-29 07:45:19.296   562  7319 E ActivityManager: some avg10=1.52 avg60=1.79 avg300=4.52 total=30515277
+11-29 07:45:19.296   562  7319 E ActivityManager: full avg10=0.00 avg60=0.11 avg300=0.42 total=3730112
+11-29 07:45:19.296   562  7319 E ActivityManager: ----- End output from /proc/pressure/memory -----
+11-29 07:45:19.296   562  7319 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+11-29 07:45:19.296   562  7319 E ActivityManager: some avg10=19.12 avg60=24.65 avg300=30.15 total=175795353
+11-29 07:45:19.296   562  7319 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+11-29 07:45:19.296   562  7319 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+11-29 07:45:19.296   562  7319 E ActivityManager: ----- Output from /proc/pressure/io -----
+11-29 07:45:19.296   562  7319 E ActivityManager: some avg10=0.96 avg60=1.52 avg300=4.01 total=27883041
+11-29 07:45:19.296   562  7319 E ActivityManager: full avg10=0.00 avg60=0.01 avg300=0.05 total=1126391
+11-29 07:45:19.296   562  7319 E ActivityManager: ----- End output from /proc/pressure/io -----
+11-29 07:45:19.296   562  7319 E ActivityManager:
+11-29 07:45:19.296   562  7319 E ActivityManager: CPU usage from 5302ms to -2ms ago (2026-11-29 07:45:13.542 to 2026-11-29 07:45:18.846):
+11-29 07:45:19.296   562  7319 E ActivityManager:   24% 502/media.swcodec: 10% user + 13% kernel / faults: 157 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:   11% 5809/com.gb4pc: 0.1% user + 11% kernel / faults: 179 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:   8.6% 562/system_server: 5.6% user + 3% kernel / faults: 9733 minor 17 major
+11-29 07:45:19.296   562  7319 E ActivityManager:   6% 409/android.hardware.graphics.composer3-service.ranchu: 1.5% user + 4.5% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   6% 433/surfaceflinger: 0.9% user + 5% kernel / faults: 47 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:   3.5% 5860/com.google.android.apps.nexuslauncher: 1.5% user + 2% kernel / faults: 1317 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:   1.6% 1247/com.google.android.gms.persistent: 1.3% user + 0.3% kernel / faults: 634 minor 3 major
+11-29 07:45:19.296   562  7319 E ActivityManager:   0% 2337/com.google.android.gms.unstable: 0% user + 0% kernel / faults: 1002 minor 1860 major
+11-29 07:45:19.296   562  7319 E ActivityManager:   1.1% 475/logcat: 0.1% user + 0.9% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   0.7% 41/kworker/1:1-virtio_vsock: 0% user + 0.7% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager: 42% TOTAL: 15% user + 26% kernel + 0.1% iowait + 0.1% softirq
+11-29 07:45:19.296   562  7319 E ActivityManager: CPU usage from 18ms to 431ms later (2026-11-29 07:45:18.862 to 2026-11-29 07:45:19.275):
+11-29 07:45:19.296   562  7319 E ActivityManager:   62% 502/media.swcodec: 24% user + 38% kernel / faults: 14 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:     49% 5661/oid.avc.encoder: 16% user + 32% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 982/HwBinder:502_4: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   51% 562/system_server: 8.1% user + 43% kernel / faults: 2599 minor 8 major
+11-29 07:45:19.296   562  7319 E ActivityManager:     35% 614/PowerManagerSer: 0% user + 35% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     8.1% 7229/AnrAuxiliaryTas: 2.7% user + 5.4% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 580/binder:562_3: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 1176/binder:562_A: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 7318/AnrMainProcessD: 0% user + 2.7% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   8.1% 433/surfaceflinger: 2.7% user + 5.4% kernel / faults: 2 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 455/RenderEngine: 0% user + 2.7% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 480/RegionSampling: 0% user + 2.7% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   8.1% 904/com.android.systemui: 5.4% user + 2.7% kernel / faults: 279 minor 47 major
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 904/ndroid.systemui: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 908/Jit thread pool: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 943/wmshell.main: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.7% 994/SystemUIBg-1: 2.7% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:    +0% 7321/SoundPool_1: 0% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:    +0% 7322/AudioTrack: 0% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   5.4% 428/audioserver: 2.7% user + 2.7% kernel / faults: 50 minor 90 major
+11-29 07:45:19.296   562  7319 E ActivityManager:   2.4% 26/ksoftirqd/1: 0% user + 2.4% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   2.4% 82/kworker/1:8H-kverityd: 0% user + 2.4% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   2.5% 371/android.hardware.audio.service: 0% user + 2.5% kernel / faults: 3 minor
+11-29 07:45:19.296   562  7319 E ActivityManager:    +0% 7323/HwBinder:371_2: 0% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   2.5% 388/android.hardware.sensors-service.multihal: 2.5% user + 0% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   2.5% 409/android.hardware.graphics.composer3-service.ranchu: 0% user + 2.5% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:     2.5% 409/binder:409_2: 0% user + 2.5% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager:   2.7% 475/logcat: 0% user + 2.7% kernel
+11-29 07:45:19.296   562  7319 E ActivityManager: 100% TOTAL: 32% user + 67% kernel
+11-29 07:45:20.792  5809  5824 E TestRunner: failed: test4a_secureCameraLockedEmptyGalleryNoGreen(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:20.792  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:45:20.792  5809  5824 E TestRunner: java.lang.AssertionError: lockScreen(): KeyguardManager.isKeyguardLocked did not become true within 5 s
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at com.gb4pc.e2e.E2EFixture.lockScreen(E2EFixture.kt:684)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test4a_secureCameraLockedEmptyGalleryNoGreen(GalleryButtonVisualE2ETest.kt:413)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:45:20.792  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:45:20.792  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:45:20.793  5809  5824 I TestRunner: finished: test4a_secureCameraLockedEmptyGalleryNoGreen(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:20.800  5809  5824 I TestRunner: started: test5a_secureCameraLockedPopulatedGalleryShowsGreen(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:52.775  5809  5824 E TestRunner: failed: test5a_secureCameraLockedPopulatedGalleryShowsGreen(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:52.775  5809  5824 E TestRunner: ----- begin exception -----
+11-29 07:45:52.775  5809  5824 E TestRunner: java.lang.AssertionError: test5a_secureCameraLockedPopulatedGalleryShowsGreen: the locked tap should open SecureViewerActivity showing the GREEN photo captured during the secure session as a letterboxed band over a black background, but the displayed green region is not a solid, full-width, letterboxed band. Measured: band spans 0.0% of screen width (expected > 80%), green coverage within its bounding box is 0.0% (expected > 80%), band height is 0.0% of the screen (expected < 70%, i.e. a letterbox not a full-screen fill), and the top strip is 0.0% green (expected < 10%, i.e. a black letterbox bar, not leftover mock-camera green); green pixels=0, bbox=Rect(0, 0 - 0, 0), screen=1080x2400. A full-height green band with no black bar above it means the locked tap was a no-op and the secure camera is still in front (overlay not composited / not tappable over the keyguard). Check the 5a-s1/5a-s2 artifacts and the GB4PC_Overlay / Logic: logcat: the session may be empty (capture did not land in-session) or the overlay was not tappable.
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at com.gb4pc.e2e.GalleryButtonVisualE2ETest.test5a_secureCameraLockedPopulatedGalleryShowsGreen(GalleryButtonVisualE2ETest.kt:565)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+11-29 07:45:52.775  5809  5824 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-29 07:45:52.776  5809  5824 E TestRunner: ----- end exception -----
+11-29 07:45:52.776  5809  5824 I TestRunner: finished: test5a_secureCameraLockedPopulatedGalleryShowsGreen(com.gb4pc.e2e.GalleryButtonVisualE2ETest)
+11-29 07:45:52.781  5809  5824 I TestRunner: run finished: 8 tests, 8 failed, 0 ignored
+11-29 07:45:52.806   562  1500 E ActivityManager: Unable to freeze binder for 5809: -11

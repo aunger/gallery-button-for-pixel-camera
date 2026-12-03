@@ -307,24 +307,26 @@ BAR_TEST_D_FINISHED = (
 )
 
 
-class EmulatorStallTests(unittest.TestCase):
-    """Issue #1334: failures an emulator stall explains are infrastructure failures."""
+def _suites(root: Path, *labels: str, on_emulator: bool = True) -> list[str]:
+    """``<dir> --suite-label <label>`` for each label, each dir under *root*."""
+    argv: list[str] = []
+    for label in labels:
+        argv += [str(root / label), "--suite-label", label]
+        if on_emulator:
+            argv.append("--on-emulator")
+    return argv
 
-    def _run(self, directory: Path, recording: list[str], *extra: str):
+
+class EmulatorStallTests(unittest.TestCase):
+    """Issues #1334 and #1454: a stalled run's emulator-suite failures are infra failures."""
+
+    def _run(self, directory: Path, recording: list[str], *extra: str, suites=None):
         logcat = _write(directory, "stall-logcat.txt", "\n".join(recording) + "\n")
         stall_list = directory / "out" / "stall-failures.txt"
-        argv = [
-            *extra,
-            "--logcat",
-            str(logcat),
-            "--stall-list",
-            str(stall_list),
-            str(directory),
-            "--suite-label",
-            "E2E Tests",
-            "--outcome",
-            "failure",
-        ]
+        if suites is None:
+            suites = [str(directory), "--suite-label", "E2E Tests", "--outcome", "failure"]
+            suites.append("--on-emulator")
+        argv = [*extra, "--logcat", str(logcat), "--stall-list", str(stall_list), *suites]
         buf = io.StringIO()
         with redirect_stdout(buf):
             code = caf.main(argv)
@@ -356,7 +358,8 @@ class EmulatorStallTests(unittest.TestCase):
         self.assertNotIn("emulator stall", out)
         self.assertEqual(listed, "")
 
-    def test_failure_before_launcher_anr_stays_a_test_failure(self):
+    def test_failure_before_launcher_anr_is_a_stall_failure(self):
+        # The rule is run-wide: where in the run the ANR fell does not matter.
         with tempfile.TemporaryDirectory() as d:
             directory = Path(d)
             _write(directory, "TEST-fail.xml", FAILING_XML)
@@ -364,8 +367,25 @@ class EmulatorStallTests(unittest.TestCase):
                 directory, [BAR_TEST_D_STARTED, BAR_TEST_D_FINISHED, LAUNCHER_ANR]
             )
         self.assertEqual(code, 1)
-        self.assertIn("Blocking test failures", out)
-        self.assertEqual(listed, "")
+        self.assertNotIn("Blocking test failures", out)
+        self.assertEqual(listed, "com.example.BarTest#testD\n")
+
+    def test_every_emulator_suite_failure_is_a_stall_failure(self):
+        # Neither failing test has a TestRunner line in the recording.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for label, xml in (("Instrumented Tests", ERROR_XML), ("E2E Tests", FAILING_XML)):
+                (root / label).mkdir()
+                _write(root / label, "TEST-x.xml", xml)
+            code, out, listed = self._run(
+                root, [LAUNCHER_ANR], suites=_suites(root, "Instrumented Tests", "E2E Tests")
+            )
+        self.assertEqual(code, 1)
+        self.assertNotIn("Blocking test failures", out)
+        self.assertEqual(out.count(LAUNCHER_ANR), 1)
+        self.assertIn("[Instrumented Tests] com.example.BazTest#testE", out)
+        self.assertIn("[E2E Tests] com.example.BarTest#testD", out)
+        self.assertEqual(listed, "com.example.BazTest#testE\ncom.example.BarTest#testD\n")
 
     def test_missing_recording_classifies_nothing(self):
         with tempfile.TemporaryDirectory() as d:
@@ -383,6 +403,7 @@ class EmulatorStallTests(unittest.TestCase):
                         str(directory),
                         "--suite-label",
                         "E2E Tests",
+                        "--on-emulator",
                     ]
                 )
             self.assertEqual(code, 1)
@@ -405,18 +426,80 @@ class EmulatorStallTests(unittest.TestCase):
         self.assertIn("allowlisted", out)
         self.assertEqual(listed, "com.example.BarTest#testD\n")
 
-    def test_other_failures_still_block_alongside_a_stall(self):
+    def test_unit_test_failure_in_a_stalled_run_still_blocks(self):
+        # Unit tests run on the JVM, so a stall cannot explain their failures.
         with tempfile.TemporaryDirectory() as d:
-            directory = Path(d)
-            _write(directory, "TEST-fail.xml", FAILING_XML)
-            _write(directory, "TEST-error.xml", ERROR_XML)
-            code, out, listed = self._run(
-                directory, [BAR_TEST_D_STARTED, LAUNCHER_ANR, BAR_TEST_D_FINISHED]
-            )
+            root = Path(d)
+            for label, xml in (("Unit Tests", ERROR_XML), ("E2E Tests", FAILING_XML)):
+                (root / label).mkdir()
+                _write(root / label, "TEST-x.xml", xml)
+            suites = _suites(root, "Unit Tests", on_emulator=False) + _suites(root, "E2E Tests")
+            code, out, listed = self._run(root, [LAUNCHER_ANR], suites=suites)
         self.assertEqual(code, 1)
-        self.assertIn("Blocking test failures", out)
-        self.assertIn("com.example.BazTest#testE", out)
+        self.assertIn(
+            "Blocking test failures (not on allowlist):\n"
+            "  - [Unit Tests] com.example.BazTest#testE\n",
+            out,
+        )
         self.assertEqual(listed, "com.example.BarTest#testD\n")
+
+
+STALL_FIXTURES = Path(__file__).parent / "fixtures" / "emulator_stalls"
+GALLERY = "com.gb4pc.e2e.GalleryButtonVisualE2ETest"
+TEST5A = f"{GALLERY}#test5a_secureCameraLockedPopulatedGalleryShowsGreen"
+
+
+class RecordedStallRunTests(unittest.TestCase):
+    """Run 46238747912: the gate on the stall run's own recording and JUnit XML (#1454)."""
+
+    def test_every_gallery_failure_of_the_stall_run_is_a_stall_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            # A test-owned allowlist, so fixing test5a does not break this test.
+            allow = _write(Path(d), "allow.txt", f"{TEST5A}\n")
+            stall_list = Path(d) / "stall-failures.txt"
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = caf.main(
+                    [
+                        "--allowlist",
+                        str(allow),
+                        "--logcat",
+                        str(STALL_FIXTURES / "run-46238747912-stall.txt"),
+                        "--stall-list",
+                        str(stall_list),
+                        str(STALL_FIXTURES / "run-46238747912-e2e-test-results"),
+                        "--suite-label",
+                        "E2E Tests",
+                        "--outcome",
+                        "failure",
+                        "--on-emulator",
+                    ]
+                )
+            listed = stall_list.read_text(encoding="utf-8").splitlines()
+        out = buf.getvalue()
+        unallowed = [
+            f"{GALLERY}#{method}"
+            for method in (
+                "test0_smokeGreenFeedVisible",
+                "test1a_overlayShowsBlueAtConfiguredPosition",
+                "test1b_overlayBlueIsSquare",
+                "test1c_overlayOuterIsSquircle",
+                "test2a_emptyGalleryNoGreenAfterTap",
+                "test3a_populatedGalleryShowsGreenAfterTap",
+                "test4a_secureCameraLockedEmptyGalleryNoGreen",
+            )
+        ]
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(listed), sorted([*unallowed, TEST5A]))
+        self.assertNotIn("Blocking test failures", out)
+        stall_section = out.split("Infrastructure failures from an emulator stall")[1]
+        for name in unallowed:
+            self.assertIn(f"[E2E Tests] {name}\n", stall_section)
+        self.assertNotIn(TEST5A, stall_section)
+        self.assertIn(f"[E2E Tests] {TEST5A}\n", out.split("Allowed (red-to-green)")[1])
+        # The three Pixel Launcher records, named once each; no mock-app record.
+        self.assertEqual(out.count("ANR in com.google.android.apps.nexuslauncher"), 3)
+        self.assertNotIn("ANR in com.google.android.GoogleCamera", out)
 
 
 class ParseArgsTests(unittest.TestCase):

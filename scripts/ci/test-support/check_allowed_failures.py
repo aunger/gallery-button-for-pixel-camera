@@ -35,15 +35,18 @@ a suite that ran on the emulator.  When a step's outcome is ``failure`` but
 it yielded no blocking test failure, the gate treats that as an infrastructure
 failure and fails the build--this is what ``continue-on-error`` used to hide.
 
-``--logcat`` names the emulator-stall recording; a non-allowlisted failure that
-``emulator_stalls.py`` attributes to a stall is an infrastructure failure
-(issue #1334). ``--stall-list`` writes those tests, allowlisted ones included,
-one ``class#method`` per line, for the issue filer to skip.
+``--logcat`` names the emulator-stall recording. When ``emulator_stalls.py``
+finds a system or launcher ANR anywhere in it, the run is stalled, and every
+failure of an ``--on-emulator`` suite is a stall failure (issues #1334 and
+#1454); a non-allowlisted one is an infrastructure failure. Failures of other
+suites (unit tests on the JVM) are judged as usual. ``--stall-list`` writes the
+stall failures, allowlisted ones included, one ``class#method`` per line, for
+the issue filer to skip.
 
 Exit codes:
     0  no failures, or every failure is allowlisted
     1  at least one non-allowlisted test failed, or an infrastructure failure
-       (including a test failure an emulator stall explains)
+       (including a test failure in a stalled run's emulator suites)
 """
 
 import re
@@ -52,7 +55,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import defusedxml.ElementTree as ET
-from emulator_stalls import read_stalls
+from emulator_stalls import read_stall_anrs
 
 # An inline comment is a `#` that follows whitespace (or starts the line).
 # A bare `#` glued to the preceding token is the class/method separator
@@ -280,6 +283,7 @@ def main(argv: list[str] | None = None) -> int:
     allowlist = load_allowlist(options.allowlist)
 
     all_failures: list[FailedTest] = []
+    emulator_failures: list[FailedTest] = []
     infra_failures: list[str] = []
 
     for spec in specs:
@@ -292,6 +296,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             suite_failures = parse_failures(spec.directory, spec.label)
             all_failures.extend(suite_failures)
+            if spec.on_emulator:
+                emulator_failures.extend(suite_failures)
 
         # A step that reported `failure` but produced no failing test at all
         # failed for a *non-test* reason (e.g. the broken `date` invocation in
@@ -302,8 +308,8 @@ def main(argv: list[str] | None = None) -> int:
         if spec.outcome == "failure" and not suite_failures:
             infra_failures.append(spec.label)
 
-    stalls = read_stalls(options.logcat) if options.logcat else {}
-    stalled = [f for f in all_failures if f.qualified in stalls]
+    stall_anrs = read_stall_anrs(options.logcat) if options.logcat else []
+    stalled = emulator_failures if stall_anrs else []
     if options.stall_list:
         options.stall_list.parent.mkdir(parents=True, exist_ok=True)
         options.stall_list.write_text(
@@ -329,11 +335,15 @@ def main(argv: list[str] | None = None) -> int:
         for label in infra_failures:
             print(f"  - [{label}] step failed without a corresponding test failure")
 
+    if stalled:
+        print("The emulator stalled; system or launcher ANR(s) in the recording:")
+        for record in stall_anrs:
+            print(f"  {record}")
+
     if stall_failures:
         print("Infrastructure failures from an emulator stall (no ticket is filed):")
         for f in stall_failures:
             print(f"  - [{f.suite_label}] {f.qualified}")
-            print(f"      system or launcher ANR: {stalls[f.qualified]}")
 
     if blocked or infra_failures or stall_failures:
         stall_note = f" ({len(stall_failures)} from an emulator stall)" if stall_failures else ""

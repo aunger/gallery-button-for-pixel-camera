@@ -28,17 +28,22 @@ The allowlist does that narrowly:
    - Any failing test fails the build, unless that test is named in `.github/allowed-test-failures.txt`.
    - Each test step's recorded outcome is passed via `--outcome`.
      A step that reported `failure` without writing any failing test result is treated as an infrastructure failure and still fails the build.
-   - `--logcat` reports failures an emulator stall explains as infrastructure failures (see below).
+   - `--logcat` reports the failures of a run the emulator stalled in as infrastructure failures (see below).
 4. **Issue filing** (`file-issues` job) files and re-opens issues for failed tests, except emulator-stall failures.
 
 ### Emulator-stall failures
 
-A system or launcher ANR raises a dialog that can fail the test running under it (issue #1334).
+A system or launcher ANR raises a dialog that can fail the tests running under it (issue #1334).
 
 - `Start emulator-stall logcat recorder` streams ActivityManager errors and TestRunner lines to `results/stall-logcat.txt`.
-- `scripts/ci/test-support/emulator_stalls.py` maps each ANR in the system server, SystemUI, or a launcher to one test: the test in progress, or the next to start.
+  The gate reads only the ANRs; the TestRunner lines show where in the run each fell, and whether the recording covers every suite.
+- `scripts/ci/test-support/emulator_stalls.py` finds each ANR in the system server, SystemUI, or a launcher.
+  A run whose recording holds one is stalled (issue #1454).
   ANRs in this repository's own packages never count.
-- The gate writes those tests to `results/stall-failures.txt`; `file-issues` reads it through `STALL_FAILURES_FILE` and files no ticket for them.
+- In a stalled run, every failure of a suite the gate's command line marks `--on-emulator` (the instrumented and E2E suites) is a stall failure.
+  Unit tests run on the JVM, so their failures stay test failures.
+  The run still fails; a real failure that coincided with the stall reproduces on the re-run, where it is ticketed.
+- The gate writes the stall failures to `results/stall-failures.txt`; `file-issues` reads it through `STALL_FAILURES_FILE` and files no ticket for them.
 
 ### Allowing a test to fail temporarily
 
