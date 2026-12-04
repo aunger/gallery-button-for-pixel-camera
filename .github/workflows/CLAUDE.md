@@ -130,6 +130,47 @@ What stays here is the data the label actions take as `with:` inputs, this repos
 `scripts/test_session_byline_pins.py` fails when the byline action's pattern at that pin differs from github-supplement's at the commit `.claude/gb4pc-tools` pins, so the two pins move together.
 `scripts/ci/test_label_tables.py` fails when two label workflows pass different copies of a shared table, or when a table is one the action at the pin would refuse.
 
+## Releases
+
+A release is made only by a manual run of `release.yml` ("Run workflow" on the Actions tab), given the tag name, such as `v0.0.17`.
+The run builds the commit at the head of the branch it was started on.
+It runs the unit tests and builds the signed APK, creates the tag on that commit, and leaves a **draft** release titled `GB4PC <tag>` with `gb4pc-<version>.apk` attached.
+The maintainer then edits the draft's notes, chooses Pre-release or Latest, and publishes it.
+This is the order GitHub recommends for [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases): draft, attach every asset, publish.
+Do not publish a release from the "New release" form: once immutable releases are on, a published release's assets are locked, so it can never get its APK, and its tag name cannot be reused.
+
+The run decides what to do from the release and the tag (issue #1461):
+
+- A release already published with its APK is left alone, and the run succeeds.
+  One published without it fails the run.
+- A tag that points to a commit other than the dispatched one fails the run.
+- Otherwise an existing tag is kept and a missing one is created; an existing draft is updated, keeping its notes unless they are blank, and its APK is replaced.
+
+So a failed run can be dispatched again from the same branch, and a draft can be rebuilt after a fix lands, as long as the tag has not been created on an older commit.
+Delete the tag first in that case, or use a new tag name.
+
+### The `release-gate` status and the tag ruleset
+
+`release.yml` sets the `release-gate` commit status to `success` on the commit only while it creates the tag, and sets it back to `failure` straight afterwards, even if creating the tag failed.
+A tag ruleset that requires that status therefore refuses `v*` tags made any other way: from the "New release" form, or pushed from the command line.
+The ruleset is a repository setting, not part of this repository's files:
+
+- Settings, Rules, Rulesets, New tag ruleset.
+- Target tags matching `v*`; no bypass actors.
+- "Require status checks to pass", with the required check `release-gate` (from GitHub Actions, if the picker offers a source).
+- "Do not require status checks on creation" left unchecked: creation is the event the ruleset exists to gate.
+
+Turn these on in this order, each after the one before it is in place:
+
+1. Merge the `release.yml` that creates the tag and the draft (the one beside this file).
+2. Add the tag ruleset.
+3. Turn on immutable releases (Settings, General, Releases).
+
+Adding the ruleset first would refuse the tags the old workflow's releases create; turning on immutable releases before the workflow change would lock out the APK upload the old workflow does after publishing.
+
+If a run is cancelled between the two status writes, `release-gate` stays `success` on that commit, and a tag could be created on it by other means until the status is reset.
+Reset it with `gh api repos/<owner>/<repo>/statuses/<sha> -f state=failure -f context=release-gate`.
+
 ## GitHub Actions version reminders
 
 When editing YAML files, keep these priorities in mind:
