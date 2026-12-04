@@ -133,6 +133,7 @@ What stays here is the data the label actions take as `with:` inputs, this repos
 ## Releases
 
 A release is made only by a manual run of `release.yml` ("Run workflow" on the Actions tab), given the tag name, such as `v0.0.17`.
+From a shell, that is `gh workflow run release.yml --ref main -f tag_name=v0.0.17`.
 The run builds the commit at the head of the branch it was started on.
 It runs the unit tests and builds the signed APK, creates the tag on that commit, and leaves a **draft** release titled `GB4PC <tag>` with `gb4pc-<version>.apk` attached.
 The maintainer then edits the draft's notes, chooses Pre-release or Latest, and publishes it.
@@ -166,7 +167,11 @@ Turn these on in this order, each after the one before it is in place:
 2. Add the tag ruleset.
 3. Turn on immutable releases (Settings, General, Releases).
 
-Adding the ruleset first would refuse the tags the old workflow's releases create; turning on immutable releases before the workflow change would lock out the APK upload the old workflow does after publishing.
+Under the old process a release was published from the "New release" form, which creates the tag, and the old workflow attached the APK afterwards.
+Adding the ruleset first would refuse the form's tag, and so every release; turning on immutable releases first would refuse the old workflow's upload to the published release.
+
+After each release `release-gate` stays `failure` on the released commit, so that commit shows a red status until another commit follows it.
+That is the gate closed, not a fault; it blocks nothing as long as no branch ruleset requires `release-gate`.
 
 If a run is cancelled between the two status writes, `release-gate` stays `success` on that commit, and a tag could be created on it by other means until the status is reset.
 Reset it with `gh api repos/<owner>/<repo>/statuses/<sha> -f state=failure -f context=release-gate`.
