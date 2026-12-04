@@ -1,9 +1,9 @@
 name: Release
 
+# Tags the dispatched commit and builds a draft release; see "Releases" in
+# .github/workflows/CLAUDE.md.
+
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag_name:
@@ -13,11 +13,35 @@ on:
 permissions:
   contents: read
 
+# Two runs for one tag would race to create its draft.
+concurrency:
+  group: release-${{ inputs.tag_name }}
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      published: ${{ steps.check.outputs.published }}
+      tag_exists: ${{ steps.check.outputs.tag_exists }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the release and the tag
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name }}
+        run: scripts/ci/release/release.sh check "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA"
+
   tagged-release:
+    needs: check
+    # A release already published with its APK is left as it is.
+    if: needs.check.outputs.published != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      statuses: write
 
     steps:
       - uses: actions/checkout@v7
@@ -47,17 +71,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Extract version from tag
-        id: version
-        run: |
-          REF="${{ github.event.inputs.tag_name || github.ref_name }}"
-          echo "version=${REF#v}" >> "$GITHUB_OUTPUT"
-          echo "tag_name=${REF}" >> "$GITHUB_OUTPUT"
-
       - name: Run unit tests
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: ./gradlew testDebugUnitTest -PversionName=${{ steps.version.outputs.version }}
+        run: ./gradlew testDebugUnitTest -PversionName=${{ needs.check.outputs.version }}
 
       - name: Decode keystore
         run: |
@@ -70,17 +87,24 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           BUILD_NUMBER: ${{ github.run_number }}
-        run: ./gradlew assembleRelease -PversionName=${{ steps.version.outputs.version }}
+        run: ./gradlew assembleRelease -PversionName=${{ needs.check.outputs.version }}
 
       - name: Rename APK
         run: |
           mv app/build/outputs/apk/release/*.apk \
-             app/build/outputs/apk/release/gb4pc-${{ steps.version.outputs.version }}.apk
+             app/build/outputs/apk/release/gb4pc-${{ needs.check.outputs.version }}.apk
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
-        with:
-          tag_name: ${{ steps.version.outputs.tag_name }}
-          name: GB4PC ${{ steps.version.outputs.tag_name }}
-          generate_release_notes: true
-          files: app/build/outputs/apk/release/gb4pc-${{ steps.version.outputs.version }}.apk
+      - name: Create the tag
+        if: needs.check.outputs.tag_exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name }}
+        run: scripts/ci/release/release.sh tag "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA"
+
+      - name: Create or update the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name }}
+        run: >-
+          scripts/ci/release/release.sh draft "$GITHUB_REPOSITORY" "$TAG"
+          app/build/outputs/apk/release/gb4pc-${{ needs.check.outputs.version }}.apk
