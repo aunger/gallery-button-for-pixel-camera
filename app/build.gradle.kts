@@ -12,9 +12,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Versioning: git tag is the single source of truth for versionName.
-// To release: run scripts/tag-release.sh <version> (e.g. 1.2.3).
-// CI extracts the version from the tag and injects it via -PversionName=X.Y.Z.
+// Versioning: the release tag is the single source of truth for versionName.
+// To release: run .github/workflows/release.yml with tag_name vX.Y.Z (see
+// "Releases" in .github/workflows/CLAUDE.md); it injects -PversionName=X.Y.Z.
 // Dev builds (no property) show "dev". versionCode uses yyyyMMdd date locally or
 // github.run_number (via BUILD_NUMBER env var) in CI (monotonically increasing, no collisions).
 // BUILD_NUMBER must be a valid integer; a malformed value fails the build loudly.
