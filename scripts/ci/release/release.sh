@@ -2,33 +2,13 @@
 # release.sh: the GitHub API steps of .github/workflows/release.yml (issue #1461).
 #
 # Usage:
-#   release.sh check REPO TAG SHA
-#   release.sh tag   REPO TAG SHA
-#   release.sh draft REPO TAG APK
+#   release.sh check REPO TAG SHA   decide what the run does; writes version,
+#                                   published and tag_exists to $GITHUB_OUTPUT
+#   release.sh tag   REPO TAG SHA   create TAG on SHA while release-gate is success
+#   release.sh draft REPO TAG APK   create or update TAG's draft, attaching APK
 #
-# check  Decides whether the run has anything to do. It writes these outputs
-#        (to $GITHUB_OUTPUT when set, else to stdout):
-#          version    TAG without its leading "v"
-#          published  "true" when TAG's release is published and already has
-#                     gb4pc-<version>.apk, in which case the run changes nothing
-#          tag_exists "true" when TAG already exists (and points to SHA)
-#        It fails when TAG's release is published without that APK, or when
-#        TAG exists and points to a commit other than SHA.
-# tag    Creates the lightweight tag TAG on SHA. The "release-gate" commit
-#        status on SHA is "success" only while the tag is created, so a tag
-#        ruleset that requires it refuses v* tags made any other way; it is
-#        set back to "failure" on exit, whether or not the tag was created.
-# draft  Creates TAG's draft release, or updates the existing draft, titled
-#        "GB4PC TAG" with APK attached (replacing an asset of the same name).
-#        A draft's non-blank notes are kept; blank notes are replaced with
-#        GitHub's generated notes. Pre-release and Latest are left unset.
-#
-# Every call goes through `gh api`, never `gh release`: the REST "get a release
-# by tag" endpoint does not return drafts, so a draft is found by listing the
-# repository's releases instead.
-#
-# Needs gh (authenticated through GH_TOKEN) and jq, both on GitHub-hosted runners.
-# Tested by test_release.sh beside it.
+# Only `gh api` is used: the get-release-by-tag endpoint does not return drafts,
+# so releases are listed instead. Tested by test_release.sh.
 
 set -euo pipefail
 

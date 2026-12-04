@@ -132,49 +132,19 @@ What stays here is the data the label actions take as `with:` inputs, this repos
 
 ## Releases
 
-A release is made only by a manual run of `release.yml` ("Run workflow" on the Actions tab), given the tag name, such as `v0.0.17`.
-From a shell, that is `gh workflow run release.yml --ref main -f tag_name=v0.0.17`.
-The run builds the commit at the head of the branch it was started on.
-It runs the unit tests and builds the signed APK, creates the tag on that commit, and leaves a **draft** release titled `GB4PC <tag>` with `gb4pc-<version>.apk` attached.
-The maintainer then edits the draft's notes, chooses Pre-release or Latest, and publishes it.
-This is the order GitHub recommends for [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases): draft, attach every asset, publish.
-Do not publish a release from the "New release" form: once immutable releases are on, a published release's assets are locked, so it can never get its APK, and its tag name cannot be reused.
+Release only by running `release.yml` by hand with the tag name (`gh workflow run release.yml --ref main -f tag_name=v0.0.17`), never from the "New release" form.
+The run tests and builds the dispatched commit, tags it, and leaves a draft release with the APK attached; edit the notes, choose Pre-release or Latest, and publish.
+Re-running it for the same tag updates the draft; it fails if the tag points to another commit, or if the release was published without its APK.
 
-The run decides what to do from the release and the tag (issue #1461):
+The tag is created while the `release-gate` commit status is `success`, and the status is set back to `failure` right after, so each released commit shows it red.
+A tag ruleset requiring that status refuses `v*` tags made any other way.
+Set it up in this order:
 
-- A release already published with its APK is left alone, and the run succeeds.
-  One published without it fails the run.
-- A tag that points to a commit other than the dispatched one fails the run.
-- Otherwise an existing tag is kept and a missing one is created; an existing draft is updated, keeping its notes unless they are blank, and its APK is replaced.
+1. Merge the current `release.yml`.
+2. Add a tag ruleset: target `v*`, no bypass actors, "Require status checks to pass" with `release-gate`, and "Do not require status checks on creation" unchecked.
+3. Turn on [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases).
 
-So a failed run can be dispatched again from the same branch, and a draft can be rebuilt after a fix lands, as long as the tag has not been created on an older commit.
-Delete the tag first in that case, or use a new tag name.
-
-### The `release-gate` status and the tag ruleset
-
-`release.yml` sets the `release-gate` commit status to `success` on the commit only while it creates the tag, and sets it back to `failure` straight afterwards, even if creating the tag failed.
-A tag ruleset that requires that status therefore refuses `v*` tags made any other way: from the "New release" form, or pushed from the command line.
-The ruleset is a repository setting, not part of this repository's files:
-
-- Settings, Rules, Rulesets, New tag ruleset.
-- Target tags matching `v*`; no bypass actors.
-- "Require status checks to pass", with the required check `release-gate` (from GitHub Actions, if the picker offers a source).
-- "Do not require status checks on creation" left unchecked: creation is the event the ruleset exists to gate.
-
-Turn these on in this order, each after the one before it is in place:
-
-1. Merge the `release.yml` that creates the tag and the draft (the one beside this file).
-2. Add the tag ruleset.
-3. Turn on immutable releases (Settings, General, Releases).
-
-Under the old process a release was published from the "New release" form, which creates the tag, and the old workflow attached the APK afterwards.
-Adding the ruleset first would refuse the form's tag, and so every release; turning on immutable releases first would refuse the old workflow's upload to the published release.
-
-After each release `release-gate` stays `failure` on the released commit, so that commit shows a red status until another commit follows it.
-That is the gate closed, not a fault; it blocks nothing as long as no branch ruleset requires `release-gate`.
-
-If a run is cancelled between the two status writes, `release-gate` stays `success` on that commit, and a tag could be created on it by other means until the status is reset.
-Reset it with `gh api repos/<owner>/<repo>/statuses/<sha> -f state=failure -f context=release-gate`.
+If a run is cancelled while `release-gate` is `success`, reset it: `gh api repos/<owner>/<repo>/statuses/<sha> -f state=failure -f context=release-gate`.
 
 ## GitHub Actions version reminders
 

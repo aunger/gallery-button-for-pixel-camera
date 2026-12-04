@@ -1,10 +1,7 @@
 name: Release
 
-# Builds a release from a manual run only: unit tests, the signed APK, the v*
-# tag, and a draft release with the APK attached, which the maintainer then
-# edits and publishes. The tag ruleset and the order of the repository
-# settings this relies on are in .github/workflows/CLAUDE.md ("Releases").
-# The API steps are scripts/ci/release/release.sh.
+# Tags the dispatched commit and builds a draft release; see "Releases" in
+# .github/workflows/CLAUDE.md.
 
 on:
   workflow_dispatch:
