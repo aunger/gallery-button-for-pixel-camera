@@ -89,7 +89,7 @@ jobs:
         # scripts/test_plugin_marketplace.sh runs `claude plugin validate` over
         # .claude/gb4pc-tools only when the claude CLI is on PATH; under GitHub
         # Actions it fails that case, rather than skipping it, when this step's
-        # CLI is missing. The version is exact, in .github/claude-code/package.json,
+        # CLI is missing. The version is exact, in scripts/claude-code/package.json,
         # so a new Claude Code release cannot change the verdict unseen. It sits
         # in a manifest rather than in this run: line because Dependabot reads a
         # manifest and not a run: line; its npm entry in .github/dependabot.yml
@@ -100,7 +100,7 @@ jobs:
         # postinstall script runs, as it did under npm install -g, so that its
         # bin/claude.exe is the platform binary.
         if: needs.check-diff.outputs.needs_full_build == 'true'
-        working-directory: .github/claude-code
+        working-directory: scripts/claude-code
         run: |
           npm ci
           echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"

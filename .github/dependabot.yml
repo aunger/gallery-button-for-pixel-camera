@@ -266,7 +266,7 @@ updates:
           - "mdformat-frontmatter"
 
   # The Claude Code CLI that build.yml's shell-tests job installs to run `claude plugin validate` (issue #1416).
-  # Its version is exact in .github/claude-code/package.json, and the job installs it with `npm ci` from the committed package-lock.json beside it, so this entry is what moves it: each bump arrives as a pull request whose CI runs the validate with the new version.
+  # Its version is exact in scripts/claude-code/package.json (beside scripts/test_plugin_marketplace.sh) and the job installs it with `npm ci` from the committed package-lock.json beside it, so this entry is what moves it: each bump arrives as a pull request whose CI runs the validate with the new version.
   # It covers only that CI pin.
   # The Claude Code version the session-start hook and .claude/install-plugins.sh use is a separate pin, which #1406 left free to drift from this one.
   #
@@ -278,7 +278,7 @@ updates:
   # No `cooldown` key: GitHub's default three-day cooldown applies, and npm records each release's publish time, so it holds a bump the way it does for the gradle entry's Central-hosted coordinates.
   # 13:00 Monday keeps the run an hour clear of the uv entry above.
   - package-ecosystem: "npm"
-    directory: "/.github/claude-code"
+    directory: "/scripts/claude-code"
     schedule:
       interval: "weekly"
       day: "monday"
