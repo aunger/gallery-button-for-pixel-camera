@@ -133,15 +133,17 @@ What stays here is the data the label actions take as `with:` inputs, this repos
 ## Releases
 
 Release only by running `release.yml` by hand with the tag name (`gh workflow run release.yml --ref main -f tag_name=v0.0.17`), never from the "New release" form.
+A release tag is a lowercase `v` followed by a [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) version, such as `v0.0.17` or `v0.0.17-rc.1`; `release.sh` refuses any other tag name before it makes a call.
 The run tests and builds the dispatched commit, tags it, and leaves a draft release with the APK attached; edit the notes, choose Pre-release or Latest, and publish.
 Re-running it for the same tag updates the draft; it fails if the tag points to another commit, or if the release was published without its APK.
 
 The tag is created while the `release-gate` commit status is `success`, and the status is set back to `failure` right after, so each released commit shows it red.
-A tag ruleset requiring that status refuses `v*` tags made any other way.
+A tag ruleset requiring that status refuses `v[0-9]*` tags made any other way.
 Set it up in this order:
 
 1. Merge the current `release.yml`.
-2. Add a tag ruleset: target `v*`, no bypass actors, "Require status checks to pass" with `release-gate`, and "Do not require status checks on creation" unchecked.
+2. Add a tag ruleset: target `v[0-9]*`, no bypass actors, "Require status checks to pass" with `release-gate`, and "Do not require status checks on creation" unchecked.
+   Ruleset targets are fnmatch patterns, which cannot express semver, so the target is looser than the tag rule and `release.sh` enforces the rule itself.
 3. Turn on [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases).
 
 If a run is cancelled while `release-gate` is `success`, reset it: `gh api repos/<owner>/<repo>/statuses/<sha> -f state=failure -f context=release-gate`.

@@ -17,7 +17,8 @@
 #   (d) Tag on the dispatched commit -> tag_exists=true
 #   (e) Tag on another commit, lightweight or annotated -> fails
 #   (f) An existing draft does not count as published
-#   (g) A tag name that is not a plain v* name -> fails before any call
+#   (g) A tag name that is not "v" and a semver version -> fails before any
+#       call, naming the rule; semver tags, prerelease and build too, pass
 #   (h) A ref read failing other than with 404 -> fails
 #   tag
 #   (i) Gate success, then the tag, then gate failure, in that order
@@ -186,11 +187,20 @@ run check v1.2.3 "$SHA"
 expect_eq "(f) exit status" 0 "$RC"
 expect_eq "(f) outputs" $'version=1.2.3\npublished=false\ntag_exists=false' "$OUTPUTS"
 
-for bad in 1.2.3 "v1.2.3/x" "v1.2 3" "v" "v.1"; do
+for bad in 1.2.3 "v1.2.3/x" "v1.2 3" "v" "v.1" V0.0.17 0.0.17 v1.2 v01.2.3 v1.2.3-01 \
+  vbeta "v1..2" v1.2.3- v1.2.3+ "v1.2.3-rc..1" "v1.2.3_1" " v1.2.3" "v1.2.3 "; do
   reset
   run check "$bad" "$SHA"
   expect_eq "(g) '$bad': exit status" 1 "$RC"
   expect_eq "(g) '$bad': no call" "" "$CALLS"
+  expect_contains "(g) '$bad': error" \
+    "::error::Tag '$bad' is not a lowercase 'v' followed by a Semantic Versioning 2.0.0 version" "$OUT"
+done
+for good in v0.0.17 v0.0.16-alpha.3 v1.2.3-rc.1+build.5 v10.20.30 v1.0.0-0.3.7 v1.0.0-x-y.0a+001; do
+  reset
+  run check "$good" "$SHA"
+  expect_eq "(g) '$good': exit status" 0 "$RC"
+  expect_contains "(g) '$good': version" "version=${good#v}" "$OUTPUTS"
 done
 
 reset
@@ -207,7 +217,7 @@ expect_eq "(i) exit status" 0 "$RC"
 expect_eq "(i) calls in order" \
   "POST repos/o/r/statuses/$SHA state=success context=release-gate description=The Release workflow is creating v1.2.3
 POST repos/o/r/git/refs ref=refs/tags/v1.2.3 sha=$SHA
-POST repos/o/r/statuses/$SHA state=failure context=release-gate description=v* tags are created only by the Release workflow" \
+POST repos/o/r/statuses/$SHA state=failure context=release-gate description=v[0-9]* tags are created only by the Release workflow" \
   "$CALLS"
 
 reset
