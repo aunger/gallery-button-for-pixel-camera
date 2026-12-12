@@ -217,7 +217,7 @@ expect_eq "(i) exit status" 0 "$RC"
 expect_eq "(i) calls in order" \
   "POST repos/o/r/statuses/$SHA state=success context=release-gate description=The Release workflow is creating v1.2.3
 POST repos/o/r/git/refs ref=refs/tags/v1.2.3 sha=$SHA
-POST repos/o/r/statuses/$SHA state=failure context=release-gate description=v* tags are created only by the Release workflow" \
+POST repos/o/r/statuses/$SHA state=failure context=release-gate description=v[0-9]* tags are created only by the Release workflow" \
   "$CALLS"
 
 reset

@@ -100,7 +100,7 @@ set_gate() {
 }
 
 reset_gate() {
-  set_gate "$GATE_REPO" "$GATE_SHA" failure "v* tags are created only by the Release workflow" ||
+  set_gate "$GATE_REPO" "$GATE_SHA" failure "v[0-9]* tags are created only by the Release workflow" ||
     die "Could not reset $GATE_CONTEXT on $GATE_SHA; set it to failure by hand."
 }
 
