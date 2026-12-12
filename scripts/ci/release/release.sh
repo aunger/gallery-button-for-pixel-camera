@@ -24,10 +24,17 @@ output() {
   echo "$1=$2" >> "${GITHUB_OUTPUT:-/dev/stdout}"
 }
 
-# The tag is interpolated into API paths, so only plain tag names are taken.
+# Release tags are "v" and a Semantic Versioning 2.0.0 version, such as v0.0.17
+# or v0.0.17-rc.1. This is semver.org's suggested regex in POSIX ERE. The tag
+# ruleset's target, v[0-9]*, is looser because its fnmatch cannot express
+# semver, so this is where the rule is enforced; it also keeps the tag, which is
+# interpolated into API paths, a plain name.
+SEMVER_ID='(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)'
+SEMVER_TAG="^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-$SEMVER_ID(\\.$SEMVER_ID)*)?(\\+[0-9a-zA-Z-]+(\\.[0-9a-zA-Z-]+)*)?\$"
+
 check_tag_name() {
-  [[ "$1" =~ ^v[0-9A-Za-z][0-9A-Za-z._+-]*$ ]] ||
-    die "Tag '$1' is not a v* tag of letters, digits, '.', '_', '+' and '-'."
+  [[ "$1" =~ $SEMVER_TAG ]] ||
+    die "Tag '$1' is not a lowercase 'v' followed by a Semantic Versioning 2.0.0 version, such as v0.0.17 or v0.0.17-rc.1."
 }
 
 # find_release REPO TAG: prints TAG's release (draft or published) as one line
