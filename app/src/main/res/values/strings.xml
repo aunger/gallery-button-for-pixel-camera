@@ -57,6 +57,8 @@
     <string name="advanced_size">Size</string>
     <string name="advanced_camera_debounce_ms">Camera close detection interval (ms, 10-1000)</string>
     <string name="advanced_camera_debounce_restart">Takes effect when the service is restarted.</string>
+    <string name="advanced_suppress_video_title">Hide overlay during video recording</string>
+    <string name="advanced_suppress_video_subtitle">Automatically hides the gallery button overlay while recording a video so the camera\'s pause and stop buttons remain accessible.</string>
     <string name="advanced_reset">Reset to Defaults</string>
     <string name="advanced_reset_confirm_title">Reset Position?</string>
     <string name="advanced_reset_confirm_message">This will restore the default overlay position for the current display aspect ratio.</string>

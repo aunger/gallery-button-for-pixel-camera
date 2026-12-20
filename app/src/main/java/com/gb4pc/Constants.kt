@@ -51,6 +51,7 @@ object Constants {
     const val PREF_SETUP_COMPLETED = "setup_completed"
     const val PREF_CAMERA_DEBOUNCE_MS = "camera_debounce_ms"
     const val PREF_FOCUSABLE_OVERLAY = "focusable_overlay"
+    const val PREF_SUPPRESS_OVERLAY_ON_VIDEO = "suppress_overlay_on_video"
 
     // Prefix for the per-permission "we have fired the system dialog for this at least once"
     // flags behind PrefsManager.hasRequestedRuntimePermission (issue #572). The full permission

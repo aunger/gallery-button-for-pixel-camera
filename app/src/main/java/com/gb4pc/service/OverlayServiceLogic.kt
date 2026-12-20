@@ -34,8 +34,12 @@ class OverlayServiceLogic(
     private val onUnregisterThumbnailObserver: () -> Unit = {},
     /** Called whenever the overlay visibility changes; default no-op. Used by tests and UI. */
     private val onOverlayStateChanged: (Boolean) -> Unit = {},
+    private val isSuppressOverlayOnVideoEnabled: () -> Boolean = { true },
 ) {
     var isOverlayActive: Boolean = false
+        private set
+
+    var isVideoRecordingActive: Boolean = false
         private set
 
     private var deactivateRunnable: Runnable? = null
@@ -136,6 +140,12 @@ class OverlayServiceLogic(
      * activate the overlay directly.
      */
     fun evaluateForeground() {
+        if (isVideoRecordingActive) {
+            DebugLog.log("Logic: evaluateForeground: video recording active; suppressing overlay")
+            cancelActivationRetry()
+            return
+        }
+
         if (!hasUsageStatsPermission()) {
             DebugLog.log("Logic: evaluateForeground: usage-stats permission missing; overlayActive=$isOverlayActive")
             if (isOverlayActive) {
@@ -279,6 +289,36 @@ class OverlayServiceLogic(
     }
 
     /**
+     * Called when the video recording state of Pixel Camera changes.
+     * Hides the overlay when video recording starts so Pixel Camera's
+     * Pause/Stop button is visible and accessible. Restores the overlay when
+     * recording stops.
+     */
+    fun onVideoRecordingStateChanged(isRecording: Boolean) {
+        DebugLog.log(
+            "Logic: onVideoRecordingStateChanged: isRecording=$isRecording, " +
+                "isVideoRecordingActive=$isVideoRecordingActive, isOverlayActive=$isOverlayActive",
+        )
+        if (!isSuppressOverlayOnVideoEnabled()) {
+            DebugLog.log("Logic: video recording suppression disabled in settings")
+            isVideoRecordingActive = false
+            return
+        }
+        if (isVideoRecordingActive == isRecording) return
+        isVideoRecordingActive = isRecording
+        if (isRecording) {
+            cancelActivationRetry()
+            if (isOverlayActive) {
+                hideOverlayAndCleanup()
+            }
+        } else {
+            if (cameraState.anyCameraUnavailable()) {
+                showOverlay("video recording stopped")
+            }
+        }
+    }
+
+    /**
      * PM-04 / SF-01: Show the overlay, guarding against missing permissions.
      * Starts a secure session if the device is already locked at activation time.
      *
@@ -289,6 +329,10 @@ class OverlayServiceLogic(
      *   the overlay is up either way, which is the part the metric counts.
      */
     fun showOverlay(raceResolutionCause: String? = null) {
+        if (isVideoRecordingActive) {
+            DebugLog.log("Logic: showOverlay: video recording active; suppressing overlay")
+            return
+        }
         if (!hasOverlayPermission()) {
             DebugLog.log("Logic: showOverlay: overlay permission missing; cannot show")
             onOverlayPermissionLost()
@@ -432,6 +476,7 @@ class OverlayServiceLogic(
         onUnregisterThumbnailObserver()
         isOverlayActive = false
         secureViewerLaunched = false
+        isVideoRecordingActive = false
     }
 
     private fun cancelGalleryLaunchRecheck() {
@@ -531,6 +576,10 @@ class OverlayServiceLogic(
     fun onOverlayFocusGained() {
         DebugLog.log("Logic: overlay focus gained; overlayActive=$isOverlayActive")
         if (isOverlayActive) return
+        if (isVideoRecordingActive) {
+            DebugLog.log("Logic: overlay focus gained but video recording active; suppressing overlay")
+            return
+        }
         if (!hasOverlayPermission()) {
             DebugLog.log("Logic: overlay focus gained but overlay permission missing")
             onOverlayPermissionLost()

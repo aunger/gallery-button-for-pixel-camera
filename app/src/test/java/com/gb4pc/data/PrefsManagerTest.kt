@@ -250,4 +250,18 @@ class PrefsManagerTest {
         whenever(prefs.getBoolean(eq(Constants.PREF_FOCUSABLE_OVERLAY), any())).thenReturn(true)
         assertTrue(prefsManager.focusableOverlay)
     }
+
+    @Test
+    fun `suppressOverlayOnVideo returns true by default`() {
+        whenever(prefs.getBoolean(eq(Constants.PREF_SUPPRESS_OVERLAY_ON_VIDEO), any())).thenReturn(true)
+        assertTrue(prefsManager.suppressOverlayOnVideo)
+    }
+
+    @Test
+    fun `setSuppressOverlayOnVideo persists to prefs`() {
+        prefsManager.suppressOverlayOnVideo = false
+        verify(editor).putBoolean(Constants.PREF_SUPPRESS_OVERLAY_ON_VIDEO, false)
+        verify(editor).apply()
+        verifyNoInteractions(installEditor)
+    }
 }

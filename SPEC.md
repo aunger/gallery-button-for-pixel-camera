@@ -107,6 +107,13 @@ ______________________________________________________________________
 - **DT-07** A foreground service keeps the process alive so that camera-availability callbacks remain registered. Without it, Android may kill the process and callbacks will stop firing.
 - **DT-08** The service must survive doze mode. The setup flow prompts battery optimization exclusion (PM-01 step 3). If the user has not excluded GB4PC from battery optimization, the main settings screen shows a warning banner.
 
+### 3.3 Video Recording State Detection
+
+- **DT-09** On Android 9.0+ (API 28+), register an `AudioManager.AudioRecordingCallback` to monitor active audio recording streams.
+  When Pixel Camera starts recording a video, its thumbnail/gallery button is replaced by a Pause/Stop button.
+  While `com.google.android.GoogleCamera` or a camcorder audio recording stream is active, GB4PC suppresses the overlay so that Pixel Camera's Pause/Stop button remains visible and accessible.
+  When video recording stops, the overlay is restored.
+
 ______________________________________________________________________
 
 ## 4. Overlay
