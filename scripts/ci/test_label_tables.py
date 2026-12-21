@@ -98,7 +98,7 @@ class TestTitleAndFileLabels(unittest.TestCase):
 _PROCESS = ["orchestrate", "orchestrating", "verified"]
 _SNOOZE = {"snooze 3 days": 3, "snooze 7 days": 7}
 _SETS = [["p1", "p2"], ["orchestrate", "orchestrating"], list(_SNOOZE)]
-_PREFIXES = ["c-a-"]
+_PREFIXES = ["model-author-"]
 
 
 def _good() -> dict[str, dict[str, object]]:
@@ -166,13 +166,13 @@ class TestSharedTableProblems(unittest.TestCase):
 
     def test_exclusive_prefixes_that_differ(self):
         tables = _good()
-        tables[lt.PROPAGATE]["exclusive-prefixes"] = ["c-a-", "c-r-"]
+        tables[lt.PROPAGATE]["exclusive-prefixes"] = ["model-author-", "model-reviewer-"]
         self.assertOneProblemNaming(tables, f"{lt.ENFORCE}.yml", f"{lt.PROPAGATE}.yml")
 
     def test_a_prefix_with_a_trailing_space_differs(self):
         """The actions do not strip a prefix, so neither does the comparison."""
         tables = _good()
-        tables[lt.RECONCILE]["exclusive-prefixes"] = ["c-a- ", *_PREFIXES[1:]]
+        tables[lt.RECONCILE]["exclusive-prefixes"] = ["model-author- ", *_PREFIXES[1:]]
         self.assertOneProblemNaming(tables, f"{lt.ENFORCE}.yml", f"{lt.RECONCILE}.yml")
 
     def test_prefixes_that_differ_only_in_case_agree(self):
