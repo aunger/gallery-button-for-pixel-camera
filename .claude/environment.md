@@ -309,8 +309,8 @@ endpoints.
 
 **Re-verified 2026-07 (issue #710 / PR #717):** `POST /issues/{n}/labels` (add) and
 `DELETE /issues/{n}/labels/{name}` (remove) both succeed with `GITHUB_TOKEN`. A
-round trip on issue #710's own `P3` label (`update_gh_labels.sh ... --remove P3`, then `--add P3`) was confirmed by a follow-up `get_labels` read after each
-call. github-supplement's `update_gh_labels.sh` (issue #710) relies on this, and is the
+round trip on issue #710's own `P3` label (with github-supplement's `update_gh_labels.sh`, which `gh_label.py` has since replaced) was confirmed by a follow-up `get_labels` read after each
+call. github-supplement's `gh_label.py` (`--labels` to add, `--no-labels` to remove) relies on this, and is the
 supported way to add or remove specific labels without the replace-all behavior of
 `mcp__github__issue_write` (see "Labels" in the orchestrate plugin's Orchestrator skill).
 
