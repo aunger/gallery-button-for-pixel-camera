@@ -28,9 +28,10 @@ from https_only import urlopen_https
 # repeat, so it is retried with exponential backoff before the call is allowed
 # to fail. This matches the "retry once, transient GitHub errors are expected"
 # guidance already followed by github-supplement's REST helpers (_gh_rest.py,
-# which gh_label.py uses) and the orchestrate plugin's Orchestrator for this exact class of instability. A real error
-# (a 4xx other than 429, e.g. a 404 already-gone or a 422 validation failure) is
-# never retried: repeating it would not change the outcome.
+# which gh_label.py uses) and the orchestrate plugin's Orchestrator for this
+# exact class of instability. A real error (a 4xx other than 429, e.g. a 404
+# already-gone or a 422 validation failure) is never retried: repeating it
+# would not change the outcome.
 MAX_ATTEMPTS = 4
 INITIAL_BACKOFF_SECONDS = 1.0
 BACKOFF_MULTIPLIER = 2.0
