@@ -1,5 +1,6 @@
 package com.gb4pc.data
 
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -19,7 +20,7 @@ object AspectRatioUtil {
         val smaller = min(width, height).toFloat()
         val larger = max(width, height).toFloat()
         val ratio = smaller / larger
-        return "%.2f".format(ratio)
+        return String.format(Locale.US, "%.2f", ratio)
     }
 
     /**

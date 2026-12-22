@@ -1337,4 +1337,120 @@ class OverlayServiceLogicTest {
 
         verify(sessionTracker).endSession()
     }
+
+    // ── Video recording overlay suppression ───────────────────────────────
+
+    /**
+     * When video recording starts while the overlay is active, the overlay must be hidden
+     * so that Pixel Camera's Pause/Stop button is visible.
+     */
+    @Test
+    fun `video recording active hides active overlay`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        cameraState.setCameraUnavailable("0")
+        logic.evaluateForeground()
+        assertTrue("Pre-condition: overlay should be active", logic.isOverlayActive)
+
+        // Video recording starts
+        logic.onVideoRecordingStateChanged(true)
+
+        assertTrue("isVideoRecordingActive should be true", logic.isVideoRecordingActive)
+        assertFalse("Overlay should be hidden when video recording starts", logic.isOverlayActive)
+        verify(overlayManager).hide()
+    }
+
+    /**
+     * While video recording is active, evaluateForeground() calls must suppress the overlay.
+     */
+    @Test
+    fun `evaluateForeground while video recording active does not show overlay`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        cameraState.setCameraUnavailable("0")
+        logic.onVideoRecordingStateChanged(true)
+
+        logic.evaluateForeground()
+
+        assertFalse("Overlay should remain inactive while video recording", logic.isOverlayActive)
+        verify(overlayManager, never()).show()
+    }
+
+    /**
+     * When video recording stops and Pixel Camera is still in the foreground with camera held,
+     * the overlay is restored.
+     */
+    @Test
+    fun `stopping video recording restores overlay if camera is held by Pixel Camera`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        cameraState.setCameraUnavailable("0")
+        logic.onVideoRecordingStateChanged(true)
+
+        // Video recording stops
+        logic.onVideoRecordingStateChanged(false)
+
+        assertFalse("isVideoRecordingActive should be false", logic.isVideoRecordingActive)
+        assertTrue("Overlay should be restored after video recording stops", logic.isOverlayActive)
+        verify(overlayManager).show()
+    }
+
+    /**
+     * Stopping video recording when no cameras are unavailable does not prematurely show overlay.
+     */
+    @Test
+    fun `stopping video recording does not show overlay if all cameras available`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        logic.onVideoRecordingStateChanged(true)
+
+        logic.onVideoRecordingStateChanged(false)
+
+        assertFalse("Overlay should not show if no cameras are unavailable", logic.isOverlayActive)
+        verify(overlayManager, never()).show()
+    }
+
+    /**
+     * reset() clears video recording active state.
+     */
+    @Test
+    fun `reset clears video recording active state`() {
+        logic.onVideoRecordingStateChanged(true)
+        assertTrue(logic.isVideoRecordingActive)
+
+        logic.reset()
+
+        assertFalse("isVideoRecordingActive should be reset to false", logic.isVideoRecordingActive)
+    }
+
+    /**
+     * When video recording suppression is disabled in settings, onVideoRecordingStateChanged
+     * does not hide the overlay when recording starts.
+     */
+    @Test
+    fun `video recording state change ignored when suppression disabled in settings`() {
+        val disabledLogic =
+            OverlayServiceLogic(
+                hasUsageStatsPermission = { usageStatsPermission },
+                hasOverlayPermission = { overlayPermission },
+                overlayManager = overlayManager,
+                cameraState = cameraState,
+                foregroundDetector = foregroundDetector,
+                sessionTracker = sessionTracker,
+                handler = handler,
+                onUsageAccessLost = {},
+                onOverlayPermissionLost = {},
+                isKeyguardLocked = { false },
+                onRegisterMediaObserver = {},
+                onUnregisterMediaObserver = {},
+                isSuppressOverlayOnVideoEnabled = { false },
+            )
+
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        cameraState.setCameraUnavailable("0")
+        disabledLogic.evaluateForeground()
+        assertTrue("Pre-condition: overlay should be active", disabledLogic.isOverlayActive)
+
+        disabledLogic.onVideoRecordingStateChanged(true)
+
+        assertFalse("isVideoRecordingActive should be false when disabled", disabledLogic.isVideoRecordingActive)
+        assertTrue("Overlay should remain active when video suppression is disabled", disabledLogic.isOverlayActive)
+        verify(overlayManager, never()).hide()
+    }
 }

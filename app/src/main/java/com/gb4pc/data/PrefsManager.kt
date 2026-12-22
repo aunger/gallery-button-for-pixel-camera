@@ -47,6 +47,10 @@ class PrefsManager(
         get() = prefs.getBoolean(Constants.PREF_FOCUSABLE_OVERLAY, false)
         set(value) = prefs.edit { putBoolean(Constants.PREF_FOCUSABLE_OVERLAY, value) }
 
+    var suppressOverlayOnVideo: Boolean
+        get() = prefs.getBoolean(Constants.PREF_SUPPRESS_OVERLAY_ON_VIDEO, true)
+        set(value) = prefs.edit { putBoolean(Constants.PREF_SUPPRESS_OVERLAY_ON_VIDEO, value) }
+
     /**
      * Whether the system permission dialog for [permission] has ever been fired by this app
      * (issue #572).

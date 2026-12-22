@@ -57,6 +57,7 @@ fun AdvancedSettingsScreen(prefsManager: PrefsManager) {
     var yText by remember { mutableStateOf("%.2f".format(currentPosition.yPercent)) }
     var sizeText by remember { mutableStateOf("%.2f".format(currentPosition.sizePercent)) }
     var debounceText by remember { mutableStateOf(prefsManager.cameraDebounceMs.toString()) }
+    var suppressOverlayOnVideo by remember { mutableStateOf(prefsManager.suppressOverlayOnVideo) }
     var showResetDialog by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
@@ -271,6 +272,33 @@ fun AdvancedSettingsScreen(prefsManager: PrefsManager) {
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(bottom = 24.dp),
             )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.advanced_suppress_video_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.advanced_suppress_video_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = suppressOverlayOnVideo,
+                    onCheckedChange = { checked ->
+                        suppressOverlayOnVideo = checked
+                        prefsManager.suppressOverlayOnVideo = checked
+                    },
+                )
+            }
 
             // UI-10.2: Reset to defaults
             OutlinedButton(

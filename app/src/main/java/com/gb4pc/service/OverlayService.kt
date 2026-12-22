@@ -168,6 +168,7 @@ class OverlayService : Service() {
                 onRegisterThumbnailObserver = ::registerThumbnailObserver,
                 onUnregisterThumbnailObserver = ::unregisterThumbnailObserver,
                 onOverlayStateChanged = { active -> isOverlayActive = active },
+                isSuppressOverlayOnVideoEnabled = { prefsManager.suppressOverlayOnVideo },
             )
     }
 
