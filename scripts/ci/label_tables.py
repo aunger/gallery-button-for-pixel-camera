@@ -154,8 +154,8 @@ def names(value: object) -> frozenset[str]:
 def prefixes(value: object) -> frozenset[str]:
     """Return a JSON array of label prefixes as a set, lowercased but not stripped.
 
-    The actions strip label names but not prefixes, so "c-a- " is a different
-    prefix from "c-a-" to them, and to this comparison.
+    The actions strip label names but not prefixes, so "model-author- " is a
+    different prefix from "model-author-" to them, and to this comparison.
     """
     return frozenset(str(item).lower() for item in value)
 

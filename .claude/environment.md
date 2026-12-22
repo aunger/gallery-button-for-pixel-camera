@@ -308,11 +308,14 @@ issue/PR writes. That conclusion does not hold for the labels sub-resource
 endpoints.
 
 **Re-verified 2026-07 (issue #710 / PR #717):** `POST /issues/{n}/labels` (add) and
-`DELETE /issues/{n}/labels/{name}` (remove) both succeed with `GITHUB_TOKEN`. A
-round trip on issue #710's own `P3` label (`update_gh_labels.sh ... --remove P3`, then `--add P3`) was confirmed by a follow-up `get_labels` read after each
-call. github-supplement's `update_gh_labels.sh` (issue #710) relies on this, and is the
-supported way to add or remove specific labels without the replace-all behavior of
-`mcp__github__issue_write` (see "Labels" in the orchestrate plugin's Orchestrator skill).
+`DELETE /issues/{n}/labels/{name}` (remove) both succeed with `GITHUB_TOKEN`.
+A round trip on issue #710's own `P3` label, made with github-supplement's
+`update_gh_labels.sh` (which `gh_label.py` has since replaced), was confirmed by a
+follow-up `get_labels` read after each call.
+github-supplement's `gh_label.py` (`--labels` to add, `--no-labels` to remove)
+relies on this, and is the supported way to add or remove specific labels without
+the replace-all behavior of `mcp__github__issue_write` (see "Labels" in the
+orchestrate plugin's Orchestrator skill).
 
 Why the 2026-05 finding differed is unconfirmed: either the fine-grained PAT's
 permissions changed since then, or the original 403 was specific to `PATCH /issues/{n}` (updating the issue resource itself) rather than the labels

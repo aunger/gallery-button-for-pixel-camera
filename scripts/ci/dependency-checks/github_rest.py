@@ -26,11 +26,13 @@ from https_only import urlopen_https
 # Transient-error retry policy (issue #749). A GitHub API blip (a 5xx server
 # error, a 429 rate-limit response, or a network-level URLError) may clear on a
 # repeat, so it is retried with exponential backoff before the call is allowed
-# to fail. This matches the "retry once, transient GitHub errors are expected"
-# guidance already followed by github-supplement's update_gh_labels.sh and
-# the orchestrate plugin's Orchestrator for this exact class of instability. A real error
-# (a 4xx other than 429, e.g. a 404 already-gone or a 422 validation failure) is
-# never retried: repeating it would not change the outcome.
+# to fail. This follows the "retry once, transient GitHub errors are expected"
+# guidance of the orchestrate plugin's Orchestrator for this exact class of
+# instability. Unlike github-supplement's _gh_rest.py (which gh_label.py
+# uses), it retries every method, a POST included, so a POST that GitHub
+# stored before failing can be sent twice. A real error (a 4xx other than 429,
+# e.g. a 404 already-gone or a 422 validation failure) is never retried:
+# repeating it would not change the outcome.
 MAX_ATTEMPTS = 4
 INITIAL_BACKOFF_SECONDS = 1.0
 BACKOFF_MULTIPLIER = 2.0
