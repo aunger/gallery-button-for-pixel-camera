@@ -14,9 +14,11 @@ name: Backup & Restore
 # with the <device-transfer> exclusion removed. The device-transfer run must then bring the file
 # back, and the cloud run must still not, which shows each mode reaches its own section.
 
-# It runs when a file that decides what is backed up changes: the rule files, the manifest's backup
-# attributes, or which prefs file a key lives in. The two path lists must match. It can also be run
-# from the Actions tab ("Run workflow").
+# It runs when the rule files, the manifest, or the code that names and fills the prefs files
+# changes. The two path lists must match. It can also be run from the Actions tab ("Run workflow").
+#
+# The check seeds the files itself, so of the app's own keys it sees only where
+# permission_history_seeded is written. PrefsManagerTest pins the file of every other key.
 on:
   push:
     branches: [main]
@@ -73,8 +75,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v6
+      - name: Restore Gradle packages
+        # Restore only, under build-and-test's key, as android-lint does: this job finishes first,
+        # and a cache saved from assembleDebug alone would lack what the tests need.
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.gradle/caches
@@ -180,7 +184,8 @@ jobs:
           scripts/ci/test-support/backup-restore-check.sh "$ANDROID_HOME/platform-tools/adb" cloud excluded
 
       - name: Upload emulator log
-        if: failure()
+        # A job that reaches timeout-minutes is cancelled, not failed.
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
           name: emulator-log-api-${{ matrix.api }}
