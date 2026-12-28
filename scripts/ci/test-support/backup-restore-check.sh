@@ -142,12 +142,17 @@ read_prefs "$INSTALL_PREFS"
 echo "=== Selecting the local transport ($MODE)"
 run_adb 30 shell bmgr enable true
 run_adb 30 shell bmgr transport "$TRANSPORT"
-[[ -n "$ADB_OUT" ]] || fail "bmgr transport printed nothing for $TRANSPORT"
+[[ "$ADB_OUT" == *"Selected transport $TRANSPORT"* ]] || fail "bmgr did not select $TRANSPORT: $ADB_OUT"
 if [[ "$MODE" == device-transfer ]]; then
   run_adb 30 shell settings put secure "$TRANSFER_PARAM" 'is_device_transfer=true'
 else
   run_adb 30 shell settings delete secure "$TRANSFER_PARAM"
 fi
+# Both sections exclude the same file, so a check in the wrong mode could pass unnoticed.
+run_adb 30 shell settings get secure "$TRANSFER_PARAM"
+actual_mode=cloud
+[[ "$ADB_OUT" == *is_device_transfer=true* ]] && actual_mode=device-transfer
+[[ "$actual_mode" == "$MODE" ]] || fail "the device is set for a $actual_mode backup: $ADB_OUT"
 
 # An "Agent error" gets one more try: the backup never ran, so it says nothing about the rules, and
 # one was seen on an API 35 emulator that passed on the next run. No other failure is retried.
@@ -176,22 +181,24 @@ echo "$ADB_OUT"
 tokens="$(sed -n 's/^[[:space:]]*\([0-9a-fA-F][0-9a-fA-F]*\)[[:space:]]*:.*/\1/p' <<< "$ADB_OUT")"
 [[ -n "$tokens" ]] || fail "bmgr list sets showed no restore set"
 
-# The restore is asynchronous: wait, up to a bound, for the settings file to reappear.
+# bmgr prints "restoreFinished: 0" once a restore has completed without an error. Only then does a
+# missing file mean that it was not in the backup.
 restored=false
 for token in $tokens; do
   echo "--- bmgr restore $token $PKG"
   run_adb 120 shell bmgr restore "$token" "$PKG"
   echo "$ADB_OUT"
-  for _ in $(seq 15); do
-    read_prefs "$PREFS"
-    if [[ -n "$PREFS_TEXT" ]]; then
-      restored=true
-      break 2
-    fi
-    sleep 2
-  done
+  grep -qE '^restoreFinished: 0[[:space:]]*$' <<< "$ADB_OUT" || continue
+  read_prefs "$PREFS"
+  if [[ -n "$PREFS_TEXT" ]]; then
+    restored=true
+    break
+  fi
 done
-$restored || fail "$PREFS did not come back from any restore set (15 tries each, 2s apart)"
+if ! $restored; then
+  diagnostics >&2
+  fail "no restore set gave a finished restore that brought back $PREFS"
+fi
 
 echo "=== Restored files"
 read_prefs "$PREFS"

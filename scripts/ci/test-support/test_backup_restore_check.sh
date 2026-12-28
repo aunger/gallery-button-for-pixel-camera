@@ -18,6 +18,9 @@
 #   (i) A read that fails after the restore is not taken for an excluded file
 #   (j) A process and files left by an earlier check do not affect this one,
 #       and this one leaves neither behind
+#   (k) A restore that ends in an error fails the check, whatever it restored
+#   (l) A device-transfer check fails when the device does not take the setting
+#       that makes it one, and passes when it does
 #
 # Always exits 0 on success, non-zero on failure.
 
@@ -74,14 +77,15 @@ case "$args" in
     ;;
   *"cat > shared_prefs/"*) cat > "prefs/${file%\'}" ;;
   *"cat shared_prefs/"*) cat "prefs/$file" ;;
-  "shell bmgr transport "*) echo "Selected transport" ;;
+  "shell bmgr transport "*) echo "Selected transport $4 (formerly another)" ;;
   "shell bmgr backupnow "*)
     echo x >> backups
     [[ "$FAKE_FAULT" == hung-backup ]] && exec "$REAL_SLEEP" 20
     result="$(sed -n "$(wc -l < backups)p" results)"
     if [[ "$result" == Success ]]; then
       cp prefs/* backup/
-      [[ "$FAKE_FAULT" == broken-rule ]] || rm backup/gb4pc_install_prefs.xml
+      [[ "$FAKE_FAULT" == broken-rule || "$FAKE_FAULT" == partial-restore ]] \
+        || rm backup/gb4pc_install_prefs.xml
     fi
     echo "Package com.gb4pc with result: $result"
     echo "Backup finished with result: Success"
@@ -92,7 +96,19 @@ case "$args" in
     [[ "$FAKE_FAULT" == hung-restore ]] && exec "$REAL_SLEEP" 20
     cp backup/* prefs/
     touch restored
+    if [[ "$FAKE_FAULT" == partial-restore ]]; then
+      rm prefs/gb4pc_install_prefs.xml
+      echo "restoreFinished: -1000"
+    else
+      echo "restoreFinished: 0"
+    fi
+    echo done
     ;;
+  "shell settings put "*)
+    [[ "$FAKE_FAULT" == lost-setting ]] || echo "$6" > setting
+    ;;
+  "shell settings delete "*) rm -f setting ;;
+  "shell settings get "*) cat setting 2> /dev/null || echo null ;;
   "logcat "*) echo "E BackupManagerService: the fake device's log" ;;
 esac
 EOF_ADB
@@ -100,7 +116,7 @@ chmod +x "$WORK/bin/"*
 
 # run_check <fault> <result>...: runs the check on a fresh fake device with
 # <fault> (or none), whose backups end in each <result> in turn. Sets STATUS,
-# OUTPUT and BACKUPS.
+# OUTPUT and BACKUPS. MODE, when set, is the check's <mode> in place of cloud.
 run_check() {
   export FAKE_FAULT="$1"
   shift
@@ -115,7 +131,7 @@ run_check() {
       > "$FAKE_DEVICE/prefs/gb4pc_install_prefs.xml"
   fi
   STATUS=0
-  OUTPUT="$(PATH="$WORK/bin:$PATH" bash "$CHECK" "$WORK/bin/adb" cloud excluded 2>&1)" || STATUS=$?
+  OUTPUT="$(PATH="$WORK/bin:$PATH" bash "$CHECK" "$WORK/bin/adb" "${MODE:-cloud}" excluded 2>&1)" || STATUS=$?
   BACKUPS="$(wc -l < "$FAKE_DEVICE/backups")"
 }
 
@@ -174,6 +190,16 @@ if [[ -z "$(ls "$FAKE_DEVICE/prefs")" && ! -e "$FAKE_DEVICE/running" ]]; then
 else
   fail "left $(ls "$FAKE_DEVICE/prefs" "$FAKE_DEVICE"/running 2>&1)"
 fi
+
+echo "=== (k) A restore that ends in an error fails the check ==="
+run_check partial-restore "Success"
+expect 1 1 "no restore set gave a finished restore" "fails although the file is absent"
+
+echo "=== (l) A device-transfer check needs its setting ==="
+MODE=device-transfer run_check lost-setting "Success"
+expect 1 0 "the device is set for a cloud backup" "fails without the setting"
+MODE=device-transfer run_check none "Success"
+expect 0 1 "PASS (device-transfer, expect excluded)" "passes with it"
 
 echo ""
 echo "Results: $PASS passed, $FAIL failed"
