@@ -98,6 +98,10 @@ if ! grep -q "Package $PKG with result: Success" <<< "$backup_out"; then
   echo "--- diagnostics" >&2
   "$ADB" shell dumpsys package "$PKG" | grep -iE "flags=|pkgFlags|stopped|versionName|targetSdk" >&2 || true
   "$ADB" shell dumpsys backup | head -60 >&2 || true
+  # "Agent error" covers a crash in the app, a backup agent that never connected, and one that timed
+  # out. Only the log tells them apart.
+  "$ADB" logcat -d -b main,system,crash -t 4000 \
+    | grep -E 'Backup|PFTBT|LocalTransport|AndroidRuntime|ActivityManager|gb4pc' | tail -100 >&2 || true
   fail "bmgr backupnow did not report Success for $PKG"
 fi
 
