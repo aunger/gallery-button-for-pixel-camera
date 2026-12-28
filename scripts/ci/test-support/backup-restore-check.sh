@@ -51,8 +51,13 @@ fail() {
   exit 1
 }
 
-# Always leave the device as found: the transfer parameter outlives this script otherwise.
-cleanup() { timeout 30 "$ADB" shell settings delete secure "$TRANSFER_PARAM" > /dev/null 2>&1 || true; }
+# Leave nothing for the next check on this device: neither the transfer parameter, nor a restored
+# service_enabled, with which BootReceiver would start the overlay service when the app is next
+# installed over.
+cleanup() {
+  timeout 30 "$ADB" shell settings delete secure "$TRANSFER_PARAM" > /dev/null 2>&1 || true
+  timeout 30 "$ADB" shell pm clear "$PKG" > /dev/null 2>&1 || true
+}
 trap cleanup EXIT
 
 # write_prefs <file> <body>: writes <body> as the app's own shared_prefs/<file>.
@@ -61,9 +66,6 @@ write_prefs() {
     | timeout 30 "$ADB" shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/$1'" \
     || fail "could not write $1 through run-as (is the debug build installed?)"
 }
-
-# read_prefs <file>: prints the file, or nothing when it is absent.
-read_prefs() { timeout 30 "$ADB" shell "run-as $PKG cat shared_prefs/$1" 2> /dev/null | tr -d '\r'; }
 
 diagnostics() {
   echo "--- diagnostics"
@@ -90,19 +92,31 @@ run_adb() {
   return "$status"
 }
 
+# read_prefs <file>: leaves the file's contents in PREFS_TEXT, empty when the file is absent. Fails
+# the check when the device does not say which: a lost read must not pass for an excluded file.
+read_prefs() {
+  local file="shared_prefs/$1"
+  run_adb 30 shell "run-as $PKG sh -c 'if [ -e $file ]; then cat $file; fi; echo end-of-read'"
+  PREFS_TEXT="${ADB_OUT//$'\r'/}"
+  [[ "$PREFS_TEXT" == *end-of-read ]] || fail "could not read $1: $ADB_OUT"
+  PREFS_TEXT="${PREFS_TEXT%end-of-read}"
+}
+
 # A package that was installed and never launched is in the stopped state, which the backup
 # manager can refuse to back up; launch once, then seed without touching the app again.
 #
 # On its first start the app writes permission_history_seeded to its per-install file, from memory
 # and in the background. Seeding before that write would lose the seeded values, so wait for it. The
-# wait also fails if the app has come to keep that flag in some other file.
+# wait also fails if the app has come to keep that flag in some other file. Clearing the app first
+# ends any process it already has, which would not write the flag again.
 echo "=== Launching the app once"
-run_adb 30 shell "run-as $PKG rm -f shared_prefs/$INSTALL_PREFS" \
-  || fail "could not remove $INSTALL_PREFS through run-as (is the debug build installed?)"
+run_adb 60 shell pm clear "$PKG"
+[[ "$ADB_OUT" == *Success* ]] || fail "could not clear $PKG before the check (is it installed?)"
 run_adb 60 shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 || true
 launched=false
 for _ in $(seq 30); do
-  if [[ "$(read_prefs "$INSTALL_PREFS")" == *permission_history_seeded*"</map>"* ]]; then
+  read_prefs "$INSTALL_PREFS"
+  if [[ "$PREFS_TEXT" == *permission_history_seeded*"</map>"* ]]; then
     launched=true
     break
   fi
@@ -122,7 +136,8 @@ write_prefs "$INSTALL_PREFS" '    <boolean name="service_enabled" value="true" /
     <boolean name="setup_completed" value="true" />
     <boolean name="permission_history_seeded" value="true" />
     <boolean name="runtime_permission_requested_android.permission.READ_MEDIA_IMAGES" value="true" />'
-[[ -n "$(read_prefs "$INSTALL_PREFS")" ]] || fail "$INSTALL_PREFS reads back empty after being written"
+read_prefs "$INSTALL_PREFS"
+[[ -n "$PREFS_TEXT" ]] || fail "$INSTALL_PREFS reads back empty after being written"
 
 echo "=== Selecting the local transport ($MODE)"
 run_adb 30 shell bmgr enable true
@@ -150,7 +165,8 @@ done
 echo "=== Clearing the app's data"
 run_adb 60 shell pm clear "$PKG"
 [[ "$ADB_OUT" == *Success* ]] || fail "pm clear did not report Success"
-[[ -z "$(read_prefs "$PREFS")" ]] || fail "$PREFS survived pm clear, so the restore proves nothing"
+read_prefs "$PREFS"
+[[ -z "$PREFS_TEXT" ]] || fail "$PREFS survived pm clear, so the restore proves nothing"
 
 echo "=== Restoring"
 # `bmgr restore <package>` is rejected on API 30 and 35 ("restore <token> <package>" is required),
@@ -167,7 +183,8 @@ for token in $tokens; do
   run_adb 120 shell bmgr restore "$token" "$PKG"
   echo "$ADB_OUT"
   for _ in $(seq 15); do
-    if [[ -n "$(read_prefs "$PREFS")" ]]; then
+    read_prefs "$PREFS"
+    if [[ -n "$PREFS_TEXT" ]]; then
       restored=true
       break 2
     fi
@@ -177,8 +194,10 @@ done
 $restored || fail "$PREFS did not come back from any restore set (15 tries each, 2s apart)"
 
 echo "=== Restored files"
-restored_settings="$(read_prefs "$PREFS")"
-restored_install="$(read_prefs "$INSTALL_PREFS")"
+read_prefs "$PREFS"
+restored_settings="$PREFS_TEXT"
+read_prefs "$INSTALL_PREFS"
+restored_install="$PREFS_TEXT"
 echo "--- $PREFS"
 echo "$restored_settings"
 echo "--- $INSTALL_PREFS"

@@ -15,6 +15,9 @@
 #   (g) A restore that hangs is named
 #   (h) An app that does not write its per-install file is reported before
 #       anything is backed up
+#   (i) A read that fails after the restore is not taken for an excluded file
+#   (j) A process and files left by an earlier check do not affect this one,
+#       and this one leaves neither behind
 #
 # Always exits 0 on success, non-zero on failure.
 
@@ -50,13 +53,24 @@ cat > "$WORK/bin/adb" <<'EOF_ADB'
 #!/usr/bin/env bash
 cd "$FAKE_DEVICE" || exit 1
 args="$*"
-file="${args##*shared_prefs/}"
+file="${args#*shared_prefs/}"
+file="${file%%[ \']*}"
 case "$args" in
-  *"rm -f shared_prefs/"*) rm -f "prefs/$file" ;;
+  *"if [ -e shared_prefs/"*)
+    [[ "$FAKE_FAULT" == lost-read && -e restored && "$file" == gb4pc_install_prefs.xml ]] && exit 1
+    if [ -e "prefs/$file" ]; then cat "prefs/$file"; fi
+    echo end-of-read
+    ;;
+  *"cat > shared_prefs/"*)
+    file="${args##*shared_prefs/}"
+    cat > "prefs/${file%\'}"
+    ;;
   "shell monkey "*)
-    [[ "$FAKE_FAULT" == no-app-write ]] \
+    # Like the app, write the flag only as a new process starts.
+    [[ "$FAKE_FAULT" == no-app-write || -e running ]] \
       || echo '<map><boolean name="permission_history_seeded" value="true" /></map>' \
         > prefs/gb4pc_install_prefs.xml
+    touch running
     ;;
   *"cat > shared_prefs/"*) cat > "prefs/${file%\'}" ;;
   *"cat shared_prefs/"*) cat "prefs/$file" ;;
@@ -72,11 +86,12 @@ case "$args" in
     echo "Package com.gb4pc with result: $result"
     echo "Backup finished with result: Success"
     ;;
-  "shell pm clear "*) rm -f prefs/*; echo Success ;;
+  "shell pm clear "*) rm -f prefs/* running; echo Success ;;
   "shell bmgr list sets") echo "  1 : Local disk image" ;;
   "shell bmgr restore "*)
     [[ "$FAKE_FAULT" == hung-restore ]] && exec "$REAL_SLEEP" 20
     cp backup/* prefs/
+    touch restored
     ;;
   "logcat "*) echo "E BackupManagerService: the fake device's log" ;;
 esac
@@ -94,6 +109,11 @@ run_check() {
   mkdir "$FAKE_DEVICE/prefs" "$FAKE_DEVICE/backup"
   printf '%s\n' "$@" > "$FAKE_DEVICE/results"
   : > "$FAKE_DEVICE/backups"
+  if [[ "$FAKE_FAULT" == leftovers ]]; then
+    touch "$FAKE_DEVICE/running"
+    echo '<map><boolean name="service_enabled" value="true" /></map>' \
+      > "$FAKE_DEVICE/prefs/gb4pc_install_prefs.xml"
+  fi
   STATUS=0
   OUTPUT="$(PATH="$WORK/bin:$PATH" bash "$CHECK" "$WORK/bin/adb" cloud excluded 2>&1)" || STATUS=$?
   BACKUPS="$(wc -l < "$FAKE_DEVICE/backups")"
@@ -141,6 +161,19 @@ expect 1 1 "'adb shell bmgr restore 1 com.gb4pc' did not finish" "names the rest
 echo "=== (h) An app that does not write its per-install file is reported ==="
 run_check no-app-write "Success"
 expect 1 0 "the app did not write permission_history_seeded" "fails before any backup"
+
+echo "=== (i) A lost read is not taken for an excluded file ==="
+run_check lost-read "Success"
+expect 1 1 "could not read gb4pc_install_prefs.xml" "fails when the read does"
+
+echo "=== (j) Nothing carries over from one check to the next ==="
+run_check leftovers "Success"
+expect 0 1 "PASS (cloud, expect excluded)" "passes with an old process and file"
+if [[ -z "$(ls "$FAKE_DEVICE/prefs")" && ! -e "$FAKE_DEVICE/running" ]]; then
+  pass "leaves no files and no process"
+else
+  fail "left $(ls "$FAKE_DEVICE/prefs" "$FAKE_DEVICE"/running 2>&1)"
+fi
 
 echo ""
 echo "Results: $PASS passed, $FAIL failed"
