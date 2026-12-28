@@ -91,19 +91,28 @@ else
   "$ADB" shell settings delete secure "$TRANSFER_PARAM"
 fi
 
-echo "=== Backing up"
-backup_out="$("$ADB" shell bmgr backupnow "$PKG" 2>&1)"
-echo "$backup_out"
-if ! grep -q "Package $PKG with result: Success" <<< "$backup_out"; then
-  echo "--- diagnostics" >&2
-  "$ADB" shell dumpsys package "$PKG" | grep -iE "flags=|pkgFlags|stopped|versionName|targetSdk" >&2 || true
-  "$ADB" shell dumpsys backup | head -60 >&2 || true
+backup_diagnostics() {
+  echo "--- diagnostics"
+  "$ADB" shell dumpsys package "$PKG" | grep -iE "flags=|pkgFlags|stopped|versionName|targetSdk"
+  "$ADB" shell dumpsys backup | head -60
   # "Agent error" covers a crash in the app, a backup agent that never connected, and one that timed
   # out. Only the log tells them apart.
   "$ADB" logcat -d -b main,system,crash -t 4000 \
-    | grep -E 'Backup|PFTBT|LocalTransport|AndroidRuntime|ActivityManager|gb4pc' | tail -100 >&2 || true
-  fail "bmgr backupnow did not report Success for $PKG"
-fi
+    | grep -E 'Backup|PFTBT|LocalTransport|AndroidRuntime|ActivityManager|gb4pc' | tail -100
+}
+
+# An "Agent error" gets one more try: the backup never ran, so it says nothing about the rules, and
+# one was seen on an API 35 emulator that passed on the next run. No other failure is retried.
+for attempt in 1 2; do
+  echo "=== Backing up (attempt $attempt)"
+  backup_out="$("$ADB" shell bmgr backupnow "$PKG" 2>&1)"
+  echo "$backup_out"
+  grep -q "Package $PKG with result: Success" <<< "$backup_out" && break
+  backup_diagnostics >&2
+  if [[ $attempt -eq 2 ]] || ! grep -q "Package $PKG with result: Agent error" <<< "$backup_out"; then
+    fail "bmgr backupnow did not report Success for $PKG"
+  fi
+done
 
 echo "=== Clearing the app's data"
 "$ADB" shell pm clear "$PKG" | grep -q Success || fail "pm clear did not report Success"
