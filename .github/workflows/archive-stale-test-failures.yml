@@ -13,6 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Archive stale test-failure issues
-        uses: aunger/vcs-automation/archive-stale-test-failures@5dfcd55a34be17299c7fcadedd207191eb98132c # v1.4.0
+        uses: aunger/vcs-automation/archive-stale-test-failures@9dd3c7433d39d6246061035745a47e4706f4ac0b # v1.6.0
         with:
           stale-days: '10'

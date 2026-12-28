@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Reconcile issue labels across open PRs
-        uses: aunger/vcs-automation/reconcile-issue-labels@5dfcd55a34be17299c7fcadedd207191eb98132c # v1.4.0
+        uses: aunger/vcs-automation/reconcile-issue-labels@9dd3c7433d39d6246061035745a47e4706f4ac0b # v1.6.0
         with:
           excluded-labels: |
             [

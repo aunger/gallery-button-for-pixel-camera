@@ -119,7 +119,7 @@ jobs:
       - name: Enforce mutually exclusive label sets
         id: enforce
         if: github.event.action == 'labeled'
-        uses: aunger/vcs-automation/enforce-mutually-exclusive-labels@5dfcd55a34be17299c7fcadedd207191eb98132c # v1.4.0
+        uses: aunger/vcs-automation/enforce-mutually-exclusive-labels@9dd3c7433d39d6246061035745a47e4706f4ac0b # v1.6.0
         with:
           exclusive-sets: |
             [
@@ -134,7 +134,7 @@ jobs:
 
       - name: Red to hold merge, not a failure
         if: github.event_name == 'pull_request'
-        uses: aunger/vcs-automation/check-blocking-labels@5dfcd55a34be17299c7fcadedd207191eb98132c # v1.4.0
+        uses: aunger/vcs-automation/check-blocking-labels@9dd3c7433d39d6246061035745a47e4706f4ac0b # v1.6.0
         with:
           blocking-labels: |
             ["verification needed", "changes requested", "changes done", "orchestrating"]
