@@ -55,7 +55,7 @@ jobs:
         # Fails on any finding that is not justified in
         # scripts/ci/requirements-audit-ignore.toml, and equally on any entry
         # in that file that is no longer reported.
-        uses: aunger/vcs-automation/dependency-audit@5dfcd55a34be17299c7fcadedd207191eb98132c # v1.4.0
+        uses: aunger/vcs-automation/dependency-audit@9dd3c7433d39d6246061035745a47e4706f4ac0b # v1.6.0
         with:
           lock-glob: 'scripts/**/requirements*.txt'
           ignore-file: scripts/ci/requirements-audit-ignore.toml
