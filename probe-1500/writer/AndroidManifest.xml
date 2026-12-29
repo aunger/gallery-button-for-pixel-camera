@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="probe.writer">
-    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <application android:label="probe writer">
-        <activity android:name=".W" android:exported="true" android:launchMode="singleTask" />
-    </application>
-</manifest>
