@@ -41,7 +41,10 @@ jobs:
 
             CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD)
 
-            KOTLIN_CHANGED=$(echo "$CHANGED" | grep -E '\.(kt|kts|java)$' || true)
+            # Kotlin, Kotlin script and Java sources, plus this workflow itself, so a
+            # pull request that changes only how analyze-kotlin builds still runs it.
+            # see: scripts/ci/test_codeql_change_detection.py
+            KOTLIN_CHANGED=$(echo "$CHANGED" | grep -E '\.(kt|kts|java)$|^\.github/workflows/codeql\.yml$' || true)
             echo "kotlin=$([ -n "$KOTLIN_CHANGED" ] && echo true || echo false)" >> $GITHUB_OUTPUT
 
             # Python sources, plus the pip requirements locks and inputs and the
