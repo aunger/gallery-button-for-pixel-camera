@@ -22,35 +22,36 @@ start_observer() {
   sleep 4
 }
 
-mark "API $api: VIDEO, row made in preview, observer can read video"
+mark "API $api: VIDEO, recorder set up in preview"
 start_observer
-writer prepare 6
+writer prepare 4
+mark "recorder set up, idle"
+writer ready-video 8
 mark "tap record"
-writer start-video 6
+writer start 4
 mark "pause"
-writer pause 5
-mark "resume"
-writer resume 5
+writer pause 4
 mark "stop"
-writer stop 6
+writer stop 4
 
-mark "API $api: TIME LAPSE, row made at the tap, no audio"
+mark "API $api: TIME LAPSE at 5 frames a second"
 start_observer
 writer prepare 0
-writer start-timelapse 10
+writer ready-timelapse 0
+mark "tap record"
+writer start 6
+mark "stop"
+writer stop 4
+
+mark "API $api: SLOW TIME LAPSE at one frame every 4 seconds"
+start_observer
+writer prepare 0
+writer ready-slow-timelapse 0
+mark "tap record"
+writer start 24
 mark "stop"
 writer stop 6
 
-if [[ "$api" -ge 33 ]]; then
-  adb shell pm revoke probe.observer android.permission.READ_MEDIA_VIDEO
-  mark "API $api: VIDEO again, observer has READ_MEDIA_IMAGES only"
-  start_observer
-  writer prepare 4
-  mark "tap record"
-  writer start-video 5
-  mark "stop"
-  writer stop 4
-fi
-
+adb shell "mount | grep -E ' /data | /storage/emulated '" || true
 adb logcat -d -v time -s PROBE:V AndroidRuntime:E | tee /tmp/probe.log
 grep -q 'OBSERVER poll' /tmp/probe.log

@@ -23,6 +23,7 @@ public class W extends Activity {
     private MediaRecorder recorder;
     private Surface surface;
     private volatile boolean drawing;
+    private long intervalMs;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,8 +42,10 @@ public class W extends Activity {
         try {
             switch (cmd) {
                 case "prepare": prepare(); break;
-                case "start-video": start(true); break;
-                case "start-timelapse": start(false); break;
+                case "ready-video": ready(true, 30); break;
+                case "ready-timelapse": ready(false, 5); break;
+                case "ready-slow-timelapse": ready(false, 0.25); break;
+                case "start": start(); break;
                 case "pause": recorder.pause(); break;
                 case "resume": recorder.resume(); break;
                 case "stop": stop(); break;
@@ -64,7 +67,9 @@ public class W extends Activity {
         fd = getContentResolver().openFileDescriptor(uri, "rw");
     }
 
-    private void start(boolean audio) throws Exception {
+    /** Sets the recorder up on the pending file without starting it, as a camera may in preview. */
+    private void ready(boolean audio, double captureFps) throws Exception {
+        intervalMs = (long) (1000 / captureFps);
         recorder = new MediaRecorder();
         if (audio) recorder.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
         recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
@@ -74,14 +79,15 @@ public class W extends Activity {
         recorder.setVideoSize(640, 480);
         recorder.setVideoFrameRate(30);
         recorder.setVideoEncodingBitRate(2_000_000);
-        if (!audio) recorder.setCaptureRate(5);
+        if (!audio) recorder.setCaptureRate(captureFps);
         recorder.setOutputFile(fd.getFileDescriptor());
         recorder.prepare();
         surface = recorder.getSurface();
-        Log.i(TAG, "WRITER recorder prepared, not started; ownSize=" + fd.getStatSize());
+    }
+
+    private void start() {
         recorder.start();
         drawing = true;
-        int intervalMs = audio ? 33 : 200;
         new Thread(() -> {
             int i = 0;
             while (drawing) {
