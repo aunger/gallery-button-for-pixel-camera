@@ -355,7 +355,7 @@ ______________________________________________________________________
 
 Both recipes below are refused from a worktree-isolated agent, whose sandbox rejects a Bash command it cannot verify keeps `git` inside the worktree.
 The `git` it matches here is the one inside `GITHUB_TOKEN`; neither `curl` nor the REST API is the trigger.
-It reads only the text submitted to Bash, so the same command runs from inside a script: the github-supplement plugin's [`bin/update_gh_labels.sh:118`](https://github.com/aunger/dot-and-tilde/blob/e177b9a90d20a1918152eb677b5057d0b9477896/plugins/github-supplement/bin/update_gh_labels.sh#L118) carries the identical `Authorization` header.
+It reads only the text submitted to Bash, but the same command runs from inside a script; github-supplement's [`bin/update_gh_labels.sh:118`](https://github.com/aunger/dot-and-tilde/blob/e177b9a90d20a1918152eb677b5057d0b9477896/plugins/github-supplement/bin/update_gh_labels.sh#L118) carries the identical `Authorization` header.
 `mcp__github__get_job_logs` is the other route.
 
 ```bash
