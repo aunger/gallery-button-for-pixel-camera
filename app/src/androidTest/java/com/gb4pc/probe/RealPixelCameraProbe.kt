@@ -61,8 +61,10 @@ class RealPixelCameraProbe {
 
         launch("android.media.action.VIDEO_CAMERA")
         dismissFirstRunScreens()
-        for (mode in listOf("Video", "Slow Motion", "Time Lapse", "Pan", "Blur")) {
-            log("=== $mode, idle: ${tapChip(mode)}")
+        for (mode in listOf("Video", "Blur", "Pan", "Slow Motion", "Time Lapse", "Time Lapse")) {
+            val chip = tapChip(mode)
+            log("=== $mode, idle: $chip")
+            if (chip == null) continue
             pause(3.0)
             dismissFirstRunScreens()
             pause(4.0)
@@ -70,6 +72,8 @@ class RealPixelCameraProbe {
             log("=== $mode: tap record: ${tapShutter()}")
             pause(7.0)
             look("$mode-recording")
+            log("=== $mode: tap pause: ${tapPause()}")
+            pause(4.0)
             log("=== $mode: tap stop: ${tapShutter()}")
             pause(7.0)
         }
@@ -148,10 +152,20 @@ class RealPixelCameraProbe {
         "id=${node.viewIdResourceName?.substringAfter('/')} text=${node.text} desc=${node.contentDescription} " +
             "click=${node.isClickable} ${bounds(node).toShortString()}"
 
-    private fun tapChip(mode: String): String {
-        val chip = nodes().firstOrNull { it.text?.toString().equals(mode, ignoreCase = true) } ?: return "no such mode"
-        return tapNode(chip)
+    /** Picks a mode from the strip, going by way of Video when the strip has scrolled past it. */
+    private fun tapChip(mode: String): String? {
+        fun chip(name: String) = nodes().firstOrNull { it.text?.toString().equals(name, ignoreCase = true) }
+        if (chip(mode) == null) {
+            listOf("Blur", "Slow Motion", "Video").forEach { step ->
+                chip(step)?.let { tapNode(it) }
+                pause(2.0)
+            }
+        }
+        return chip(mode)?.let { tapNode(it) }
     }
+
+    private fun tapPause(): String? =
+        nodes().firstOrNull { it.viewIdResourceName.orEmpty().endsWith("pause_resume_button") }?.let { tapNode(it) }
 
     private fun tapNode(node: AccessibilityNodeInfo): String {
         val b = bounds(node)
