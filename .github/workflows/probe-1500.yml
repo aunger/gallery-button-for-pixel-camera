@@ -4,7 +4,7 @@ name: Probe for issue 1500
 # only on pushes to the branch below.
 on:
   push:
-    branches: [claude/dazzling-franklin-9ihu2w]
+    branches: [gcloud-test-lab]
 
 permissions:
   contents: read

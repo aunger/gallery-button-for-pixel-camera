@@ -40,7 +40,9 @@ class RealPixelCameraProbe {
     private val camera = Constants.PIXEL_CAMERA_PACKAGE
     private var shots = 0
 
-    private fun log(message: String) = Log.i("PROBE", message)
+    private fun log(message: String) {
+        Log.i("PROBE", message)
+    }
 
     private fun sh(command: String): String =
         ParcelFileDescriptor
