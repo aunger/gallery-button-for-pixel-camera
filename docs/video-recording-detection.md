@@ -6,37 +6,38 @@ It keeps measurements that the decision did not need, for later decisions about 
 
 Measured 2026-12-29 to 2026-12-31.
 Code citations are to commit `ae9bc0d`.
+"10.4" and "9.0" are versions of the Pixel Camera app: 10.4.119 as shipped on a Pixel 11 with Android 17, and 9.0.115 as shipped on a Pixel 8 with Android 14.
 
 ## Decision
 
-GB4PC hides its button while either of two signals says Pixel Camera is recording.
+GB4PC suppresses its button while either of two signals says Pixel Camera is recording.
+A suppressed button is not drawn and takes no touches, and the overlay stays active.
 
 1. **Microphone.**
    `AudioManager` reports an active recording whose client audio source is `CAMCORDER`.
 2. **File.**
-   MediaStore holds a pending video row owned by `com.google.android.GoogleCamera` whose file has any space allocated (`st_blocks > 0`).
+   MediaStore holds a pending video row owned by `com.google.android.GoogleCamera` whose file has any space allocated, that is, `st_blocks > 0`.
+   (`st_blocks` counts 512-byte units, so 8 blocks are 4 KB.)
    The signal lasts until that row is published or deleted.
 
 The button returns when neither signal holds.
 
-Reading another app's video row needs `READ_MEDIA_VIDEO` on API 33 and later, which the maintainer approved.
-Without it, only the microphone signal works.
-
-Hiding suppresses the button without deactivating the overlay.
-Deactivation ends a locked secure session ([`OverlayServiceLogic.kt:345`](../app/src/main/java/com/gb4pc/service/OverlayServiceLogic.kt#L345)) and discards the thumbnail the button shows.
+Reading another app's video row needs `READ_MEDIA_VIDEO` on API 33 and later.
+The maintainer approved asking for it.
 
 ### Why two signals
 
-| Mode                     | Microphone                    | File                                      |
-| ------------------------ | ----------------------------- | ----------------------------------------- |
-| Video, Blur, Slow Motion | 0.3 to 0.5 s after the tap    | 0.8 to 2.5 s                              |
-| Long-press video         | about 0.5 s                   | 3.2 to 3.5 s                              |
-| Pan                      | never (records no sound)      | 1.3 s                                     |
-| Time Lapse               | never (records no sound)      | 0.1 to 0.6 s on 10.4; about 7 s on 9.0    |
-| Paused                   | stays on, in modes with sound | row stays pending, so the signal stays on |
+Seconds from the record tap until each signal turns on, on the two physical Pixels:
 
-The microphone is the faster signal where there is sound.
-The file is the only signal in the silent modes, and it holds through a pause whatever the microphone does.
+| Mode                     | Microphone | File                               |
+| ------------------------ | ---------- | ---------------------------------- |
+| Video, Blur, Slow Motion | 0.3 to 0.5 | 0.8 to 2.5                         |
+| Long-press video         | about 0.5  | 3.2 to 3.5                         |
+| Pan                      | not used   | 1.3                                |
+| Time Lapse               | not used   | 0.1 to 0.6 on 10.4; about 7 on 9.0 |
+
+Through a pause the row stays pending, so the file signal holds; the microphone also stayed on in the modes that use it.
+After the stop tap, the row's publish notification, the later of the two signals to clear, came within 0.04 to 1.0 s.
 
 ### Options rejected
 
@@ -46,11 +47,14 @@ The file is the only signal in the silent modes, and it holds through a pause wh
   It lags the microphone by 0.5 to 3 s in every mode with sound, and it needs the new permission.
 - **A new pending row means a recording.**
   Entering Video mode inserts the row; in two runs it then sat empty for 13 and 14 s until the record tap.
+  The button would vanish on entering Video mode.
 - **A size threshold above zero.**
-  On 10.4 a time lapse took 11 s to reach 32 KB in one run, and had not reached it after 7 s in two others.
-  A threshold of 8 KB, which would clear the emulator's idle readings (see "Limits"), took 3.9 to 5.8 s.
+  On 10.4 a time lapse took 11 s to pass 64 blocks (32 KB) in one run, and had not passed it after 7 s in two others.
+  It took 3.9 to 5.8 s to pass 16 blocks (8 KB), the highest reading of an idle file on the emulators (see "Limits").
 - **Growth since the first reading, in place of an absolute threshold.**
-  In two of three 10.4 time lapses the first reading, 0.1 and 0.5 s after the row appeared, already showed 4 KB; the next increase came 3.4 and 4.4 s later.
+  In two of three 10.4 time lapses the first reading already showed 8 blocks.
+  It was taken 0.1 s after the row appeared in one and 0.5 s in the other, and the next increase came 4.4 s and 3.4 s after it.
+  Detection would come at about 4 s, not within 0.6 s.
 - **Stalled growth as the sign of a pause or a stop.**
   Growth is uneven while recording: video on 9.0 was written about once a second, and a time lapse showed no growth for seconds at a time.
 - **The file's size, from `st_size` or the `_size` column.**
@@ -58,34 +62,34 @@ The file is the only signal in the silent modes, and it holds through a pause wh
 - **Reading the file.**
   MediaProvider refuses to open another app's pending file.
 - **Two rows inserted together as the sign of a time lapse.**
-  It held in all six time lapses, but it rests on an unexplained habit of the app, and only 9.0's 7 s delay would need it.
+  It held in all six time lapses, but it rests on an unexplained habit of the app, and only the 7 s delay on 9.0 would need it.
 - **More audio sources (`MIC`, `VOICE_COMMUNICATION`), with a record of the captures already running when the camera opened.**
   Every recording measured used `CAMCORDER`.
-  A recording made with another source is still caught by the file signal, and a phone call no longer hides the button.
+  With `CAMCORDER` alone, a phone call during camera use does not suppress the button, and a recording that used another source is still caught by the file signal.
 - **An accessibility service that reads Pixel Camera's controls.**
   It would be exact (the controls have stable ids; see "Controls"), but SPEC.md Appendix A3 already weighs that permission as too heavy.
 - **Deactivating the overlay while recording.**
-  See above.
+  Deactivation ends a locked secure session ([`OverlayServiceLogic.kt:345`](../app/src/main/java/com/gb4pc/service/OverlayServiceLogic.kt#L345)) and discards the thumbnail the button shows.
 
 Other signals were ruled out from Android's source alone, with nothing measured: usage events for foreground services, app-op watchers (they need a privileged permission), `FileObserver`, playback callbacks, and outside-touch events (coordinates are zeroed for another app's window).
 
 ### Limits
 
-- Without `READ_MEDIA_VIDEO`, Pan and Time Lapse recordings are not detected.
-- On Pixel Camera 9.0, a time lapse is detected about 7 s after it starts.
-- Until the first signal arrives the pause control is covered: 0.3 to 0.5 s in modes with sound, 1.3 s in Pan, up to 0.6 s in a 10.4 time lapse.
-- A long-press video also hides the button, although Pixel Camera shows nothing in that place while one records.
-- `st_blocks > 0` assumes an empty file occupies nothing.
-  That held on both physical Pixels.
-  On the emulator images an empty pending file reported 8 blocks, and 16 once a `MediaRecorder` was prepared on it.
-  On such a filesystem the rule hides the button for as long as an idle row exists.
+- Without `READ_MEDIA_VIDEO`, only the microphone signal works, so Pan and Time Lapse recordings are not detected.
+- On 9.0, a time lapse is detected about 7 s after it starts.
+- Until the first signal arrives the pause control is covered, for the times in the table above.
+- A long-press video also suppresses the button, although Pixel Camera shows nothing in that place while one records.
+- **`st_blocks > 0` assumes that an empty file occupies nothing.**
+  That held on both physical Pixels, where an idle row read 0 blocks for 13 and 14 s.
+  On the emulator images an empty pending file read 8 blocks, and 16 once a `MediaRecorder` was prepared on it.
+  On a filesystem like that, the rule suppresses the button for as long as an idle row exists, which in Video mode is from entering the mode.
+  If a Pixel turns out to behave so, the rule needs replacing; "Options rejected" gives what a threshold or a growth test would cost.
 - Reading the disk usage of another app's pending file is not a documented allowance.
-  It worked on every release tried: API 30 to 37.2 on emulators, and API 34 and 37 on physical Pixels.
+  It worked on every release tried: API 30, 33, 35, 36, 37.0, and 37.2 on emulators, and API 34 and 37 on physical Pixels.
 
 ## What was measured, and how
 
 Two probes produced the numbers below.
-Neither is on `main`.
 
 | Label | What ran                                                              | Devices                                                                      | Run                                                                                               | Probe commit |
 | ----- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------ |
@@ -101,26 +105,28 @@ GitHub keeps run logs for a limited time (90 days by default), and the Test Lab 
 
 **The stand-in (E1, E2)** inserted a pending video row in `DCIM/Camera`, opened it, and recorded into it with `MediaRecorder` (H.264 from a surface at 640x480 and 2 Mbit/s, with `CAMCORDER` audio or none).
 A second app, a foreground service holding `READ_MEDIA_VIDEO`, logged what it could see.
+Both are in the directory `probe-1500/` at commit [`a38f95a`](https://github.com/aunger/gallery-button-for-pixel-camera/commit/a38f95a).
 
 **The real-camera test (P1 to P3)** ran inside GB4PC's debug build, with `READ_MEDIA_VIDEO` added to it.
 It started Pixel Camera by intent, switched modes and pressed controls by tapping the screen positions that the accessibility tree reported, and logged change notifications, microphone callbacks, and each pending row.
+It is `app/src/androidTest/java/com/gb4pc/probe/RealPixelCameraProbe.kt` on the branch [`gcloud-test-lab`](https://github.com/aunger/gallery-button-for-pixel-camera/tree/gcloud-test-lab), with its workflow in `.github/workflows/probe-1500.yml`.
+
+Neither probe is reachable from `main`, so both last only as long as a branch or pull request refers to them.
 
 Limits of the timing:
 
 - Rows were read every 0.5 s, and only changes were logged, so a file reading can be up to 0.5 s later than the event.
 - Times are counted from the log line written when the tap command returned.
-  The touch landed up to 0.1 s before that line: row inserts appear up to 0.08 s ahead of it.
+  The touch landed up to 0.1 s before that line: row inserts appear up to 0.08 s ahead of it, which is why some times below are negative.
 - A long press was sent as a 7 s hold, and is counted from the moment the command was issued, which is earlier than the touch by an unknown fraction of a second.
 - Every mode was recorded once or twice.
   The time lapses are the exception: three on each version.
 - The phones faced a dim, still scene.
   Pixel Camera showed "Frame rate reduced to improve video quality", and file growth, above all in a time lapse, depends on the scene.
 
-`st_blocks` counts 512-byte units, so 8 blocks are 4 KB.
-
 ## Pixel Camera on physical Pixels
 
-### Controls in the gallery button's place
+### Controls
 
 Bounds are in pixels, as `[left,top][right,bottom]`.
 The ids were the same on both versions.
@@ -139,46 +145,41 @@ The ids were the same on both versions.
 - Content descriptions: "Photo gallery"; "Pause recording" and "Resume recording"; on the shutter "Start video", "Stop video", "Start time lapse", "Start slow motion", "Start cinematic blur".
   A Pan recording is also labeled "Start video".
 - Timers: `recording_timer` reads "00:07", and "PAUSED 00:08" while paused; a time lapse adds `output_timer`; a long press shows `long_shot_recording_timer`.
-- On 10.4 the shutter's id was once `ComposeShutter`, after Pixel Camera was started a second time.
+- In one run on 10.4 the shutter's id was `ComposeShutter`, after Pixel Camera was started a second time.
 - In Video mode on 10.4, the key event `KEYCODE_CAMERA` started a recording.
+- Pixel Camera opens with a first-run dialog on each fresh device: a "Done" button (`getting_started_dialog_button` on 10.4, `button1` on 9.0), and on 9.0 an "OK" (`got_it_button`) on entering Video mode.
+- The mode strip scrolls, so a mode's label can be off screen (Pan and Blur on 9.0 after Time Lapse was chosen).
 
 The gallery button's center is at 19.9% of the width and 74.2% of the height on the Pixel 11, and at 20.3% and 74.9% on the Pixel 8.
-Its side is 13.6% and 12.7% of the width.
-GB4PC's defaults are 20, 75, and 15 ([`Constants.kt:7`](../app/src/main/java/com/gb4pc/Constants.kt#L7)), which SPEC.md PS-02 gives as 13.0, 91.5, and 11.5.
-On the Pixel 11 the defaults put GB4PC's button at `[135,1737][297,1899]`, leaving the top 12 px of Pixel Camera's control showing; P1's screenshot shows that strip.
+Its side is 13.6% and 12.7% of the width, respectively.
+GB4PC's defaults in code are x=20, y=75, size=15 ([`Constants.kt:7`](../app/src/main/java/com/gb4pc/Constants.kt#L7)); SPEC.md PS-02 still says 13.0, 91.5, 11.5.
+On the Pixel 11 the code's defaults put GB4PC's button at `[135,1737][297,1899]`, leaving the top 12 px of Pixel Camera's control showing; P1's screenshot shows that strip.
 
-### From the tap to each signal, Pixel Camera 10.4 (Pixel 11)
+### From the record tap to each signal
 
-Seconds after the record tap.
-"First allocation" is the first reading with `st_blocks` above zero, with the block count.
+Seconds after the record tap; a negative time is an event logged just before the tap line (see "Limits of the timing").
+"First allocation" is the first reading with `st_blocks` above zero, with the block count in parentheses.
 
-| Mode             | Run | Row inserted                                     | Microphone on | First allocation | Growth after that                                     |
-| ---------------- | --- | ------------------------------------------------ | ------------- | ---------------- | ----------------------------------------------------- |
-| Video            | P1  | 13.2 s before the tap, on entering Video mode    | 0.36          | 1.80 (2,160)     | about 5,000 blocks/s                                  |
-| Video            | P3  | 0.02; the row from entering the mode was deleted | 0.41          | 1.72 (912)       | about 5,500 blocks/s                                  |
-| Blur             | P3  | 0.01                                             | 0.48          | 1.59 (64)        | about 2,900 blocks/s                                  |
-| Pan              | P3  | -0.02                                            | never         | 1.29 (744)       | about 5,300 blocks/s                                  |
-| Slow Motion      | P3  | -0.07                                            | 0.33          | 0.79 (280)       | about 8,200 blocks/s                                  |
-| Time Lapse       | P1  | 0.00 and 0.01 (two rows)                         | never         | 0.56 (8)         | 16 at 4.7 s, 24 at 5.8 s, 56 at 10.0 s, 120 at 11.1 s |
-| Time Lapse       | P3  | 0.00 and 0.01 (two rows)                         | never         | 0.10 (8)         | 24 at 4.5 s, 32 at 5.1 s, 56 at 6.8 s                 |
-| Time Lapse       | P3  | 0.00 and 0.02 (two rows)                         | never         | 0.53 (8)         | 24 at 3.9 s, 32 at 5.0 s, 48 at 7.3 s                 |
-| Long-press video | P3  | 0.48                                             | 0.47          | 3.50 (872)       | about 2,700 blocks/s                                  |
+| Mode             | Version | Run | Row inserted                                     | Microphone on | First allocation | After that                                                    |
+| ---------------- | ------- | --- | ------------------------------------------------ | ------------- | ---------------- | ------------------------------------------------------------- |
+| Video            | 10.4    | P1  | 13.2 s before the tap, on entering Video mode    | 0.36          | 1.80 (2,160)     | about 5,000 blocks/s                                          |
+| Video            | 10.4    | P3  | 0.02; the row from entering the mode was deleted | 0.41          | 1.72 (912)       | about 5,500 blocks/s                                          |
+| Video            | 9.0     | P2  | 14.1 s before the tap, on entering Video mode    | 0.34          | 2.49 (5,408)     | about 4,900 blocks once a second, flat in between             |
+| Blur             | 10.4    | P3  | 0.01                                             | 0.48          | 1.59 (64)        | about 2,900 blocks/s                                          |
+| Pan              | 10.4    | P3  | -0.02                                            | not used      | 1.29 (744)       | about 5,300 blocks/s                                          |
+| Slow Motion      | 10.4    | P3  | -0.07                                            | 0.33          | 0.79 (280)       | about 8,200 blocks/s                                          |
+| Slow Motion      | 9.0     | P2  | -0.08                                            | 0.31          | 1.22 (4,472)     | about 7,600 blocks/s                                          |
+| Time Lapse       | 10.4    | P1  | 0.00 and 0.01 (two rows)                         | not used      | 0.56 (8)         | reached 16 at 4.7 s, 24 at 5.8 s, 56 at 10.0 s, 120 at 11.1 s |
+| Time Lapse       | 10.4    | P3  | 0.00 and 0.01 (two rows)                         | not used      | 0.10 (8)         | reached 24 at 4.5 s, 32 at 5.1 s, 56 at 6.8 s                 |
+| Time Lapse       | 10.4    | P3  | 0.00 and 0.02 (two rows)                         | not used      | 0.53 (8)         | reached 24 at 3.9 s, 32 at 5.0 s, 48 at 7.3 s                 |
+| Time Lapse       | 9.0     | P2  | -0.03 and -0.01 (two rows)                       | not used      | 7.21 (7,296)     | no change in the 1.1 s before the stop                        |
+| Time Lapse       | 9.0     | P2  | 0.01 and 0.02 (two rows)                         | not used      | 6.89 (7,192)     | no change in the 1.1 s before the stop                        |
+| Time Lapse       | 9.0     | P2  | -0.01 and 0.04 (two rows)                        | not used      | 7.32 (7,200)     | no change in the 1.0 s before the stop                        |
+| Long-press video | 10.4    | P3  | 0.48                                             | 0.47          | 3.50 (872)       | about 2,700 blocks/s                                          |
+| Long-press video | 9.0     | P2  | 0.46                                             | 0.51          | 3.20 (40)        | about 3,100 blocks once a second, flat in between             |
 
-In both P3 time lapses, 8 blocks were already there at the first reading of the row.
-
-### From the tap to each signal, Pixel Camera 9.0 (Pixel 8)
-
-| Mode             | Row inserted                                  | Microphone on | First allocation | Growth after that                                 |
-| ---------------- | --------------------------------------------- | ------------- | ---------------- | ------------------------------------------------- |
-| Video            | 14.1 s before the tap, on entering Video mode | 0.34          | 2.49 (5,408)     | about 4,900 blocks once a second, flat in between |
-| Slow Motion      | -0.08                                         | 0.31          | 1.22 (4,472)     | about 7,600 blocks/s                              |
-| Time Lapse       | -0.03 and -0.01 (two rows)                    | never         | 7.21 (7,296)     | none in the 1.1 s before the stop                 |
-| Time Lapse       | 0.01 and 0.02 (two rows)                      | never         | 6.89 (7,192)     | none in the 1.1 s before the stop                 |
-| Time Lapse       | -0.01 and 0.04 (two rows)                     | never         | 7.32 (7,200)     | none in the 1.0 s before the stop                 |
-| Long-press video | 0.46                                          | 0.51          | 3.20 (40)        | about 3,100 blocks once a second, flat in between |
-
-Pan and Blur were not reached on 9.0: the test did not find their labels, and recorded a time lapse instead (the second and third rows above).
-No pause was made on 9.0.
+In both P3 time lapses, the 8 blocks were already there at the first reading of the row.
+Pan and Blur were not reached on 9.0: the test did not find their labels, and recorded a time lapse instead (the second and third 9.0 time lapses above).
 
 ### When Pixel Camera opens the microphone
 
@@ -186,8 +187,7 @@ No pause was made on 9.0.
 - No entry appeared while idle, over about 12 s in Photo mode and 13 to 14 s in Video mode, on either version.
   The Pixel 11 was at its default settings.
 - The entry stayed through a pause in Video, Blur, and Slow Motion on 10.4.
-- Stopping while recording, it went 0.89 s after the tap (Video, 10.4), 0.71 s (Video, 9.0), and 0.26 s (Slow Motion, 9.0).
-  Stopping while paused, it went within 0.04 to 0.08 s.
+- "Stopping" gives when it disappeared.
 
 ### The pending row
 
@@ -196,30 +196,29 @@ No pause was made on 9.0.
 - A saved row is renamed to `PXL_20261231_065304554.mp4`: the UTC time at which the row was inserted, not when recording began.
   A long-press video ends in `.LS.mp4`.
 - Starting Pixel Camera with the `VIDEO_CAMERA` intent inserted a row 0.04 to 0.08 s after the launch command returned, on both versions.
-  It kept 0 blocks while idle: 13.2 s in P1 and 14.1 s in P2, until the tap.
+  It read 0 blocks for as long as Pixel Camera was idle.
 - In P1 and P2 the recording went into that row.
   In P3 the tap deleted it and inserted another within 2 ms.
   The cause was not established: P3 had recorded a long-press video first, but so had P2.
 - After a recording stopped, no new row appeared while Pixel Camera stayed idle in Video mode (6 to 8 s, three runs).
-- Choosing a mode from the mode strip inserted no row; the row came with the record tap (Blur, Pan, Slow Motion, and Time Lapse on 10.4; Slow Motion and Time Lapse on 9.0).
+- Choosing a mode from the mode strip inserted no row; the row came with the record tap.
 - Photo mode inserted no video row while idle.
-- A time lapse inserted two rows 5 to 40 ms apart, all six times.
-  One received the recording.
+- Of a time lapse's two rows, inserted 5 to 40 ms apart, one received the recording.
   The other stayed at 0 blocks and was deleted at the stop.
   Which of the two received the recording varied.
 - Through the file's path, `st_size` moved in steps and lagged `st_blocks`; a reading of 8 blocks with a size of 0 was seen.
 
 ### Pausing (10.4 only)
 
-| Mode        | Run | Growth continued after the pause tap for | While paused, after that                   | Microphone |
-| ----------- | --- | ---------------------------------------- | ------------------------------------------ | ---------- |
-| Video       | P1  | 1.04 s                                   | 160 more blocks, first read after resuming | stayed on  |
-| Video       | P3  | 1.32 s                                   | no change in 2.8 s                         | stayed on  |
-| Blur        | P3  | 1.11 s                                   | no change in 3.0 s                         | stayed on  |
-| Pan         | P3  | 1.00 s                                   | no change in 3.2 s                         | none       |
-| Slow Motion | P3  | 0.53 s                                   | no change in 3.6 s                         | stayed on  |
-| Time Lapse  | P3  | 0.42 s (8 more blocks)                   | no change in 3.7 s                         | none       |
-| Time Lapse  | P3  | 0.32 s (16 more blocks)                  | no change in 3.8 s                         | none       |
+| Mode        | Run | Growth continued after the pause tap for | While paused, after that                                    | Microphone |
+| ----------- | --- | ---------------------------------------- | ----------------------------------------------------------- | ---------- |
+| Video       | P1  | 1.04 s                                   | not read again until after the resume: 160 more blocks then | stayed on  |
+| Video       | P3  | 1.32 s                                   | no change in 2.8 s                                          | stayed on  |
+| Blur        | P3  | 1.11 s                                   | no change in 3.0 s                                          | stayed on  |
+| Pan         | P3  | 1.00 s                                   | no change in 3.2 s                                          | not used   |
+| Slow Motion | P3  | 0.53 s                                   | no change in 3.6 s                                          | stayed on  |
+| Time Lapse  | P3  | 0.42 s (8 more blocks)                   | no change in 3.7 s                                          | not used   |
+| Time Lapse  | P3  | 0.32 s (16 more blocks)                  | no change in 3.8 s                                          | not used   |
 
 The row stayed pending through every pause.
 After a resume (P1 only), growth was read again 1.69 s after the tap.
@@ -234,15 +233,15 @@ Seconds after the stop tap.
 | 10.4    | Video       | recording     | 0.89           | 1.00             |
 | 9.0     | Video       | recording     | 0.71           | 0.97             |
 | 9.0     | Slow Motion | recording     | 0.26           | 0.53             |
-| 10.4    | Time Lapse  | recording     | none           | 0.07             |
-| 9.0     | Time Lapse  | recording     | none           | 0.11, 0.12, 0.15 |
+| 10.4    | Time Lapse  | recording     | not used       | 0.07             |
+| 9.0     | Time Lapse  | recording     | not used       | 0.11, 0.12, 0.15 |
 | 10.4    | Video       | paused        | 0.06           | 0.14             |
 | 10.4    | Blur        | paused        | 0.04           | 0.13             |
-| 10.4    | Pan         | paused        | none           | 0.11             |
+| 10.4    | Pan         | paused        | not used       | 0.11             |
 | 10.4    | Slow Motion | paused        | 0.08           | 0.16             |
-| 10.4    | Time Lapse  | paused        | none           | 0.04, 0.05       |
+| 10.4    | Time Lapse  | paused        | not used       | 0.04, 0.05       |
 
-- A long-press video was saved 0.86 s (10.4) and 0.88 s (9.0) after the microphone went.
+- A long-press video was saved 0.86 s (10.4) and 0.88 s (9.0) after the microphone entry disappeared.
 - Saving produced three notifications for the row, within 5 ms: two with flags 9 and one with flags 1.
 - Deleting a row produced one notification with flags 17.
 
@@ -255,7 +254,7 @@ Seconds after the stop tap.
 
 ## Android, measured with the stand-in on emulators
 
-These held on every API level tried (30, 33, 35, 36, 37.0, 37.2) unless one is named.
+These held on every API level tried (30, 33, 35, 36, 37.0, 37.2) unless a bullet names the levels or the run.
 
 **Notifications**
 
@@ -277,10 +276,10 @@ These held on every API level tried (30, 33, 35, 36, 37.0, 37.2) unless one is n
 - `st_size` did not follow: it stayed 0 until the file was closed, or held one arbitrary value (191,454 on API 33; 5,642 and 4,210 in two E2 time lapses).
 - Twice in E2 the first `stat`, straight after the insert, failed with `ENOENT`; the next one, 0.5 s later, worked.
 - An empty pending file read 8 blocks.
-  It read 16 once `MediaRecorder` was set up on it, and stayed at 16 for about 8 s with the recorder prepared and not started.
+  It read 16 once `MediaRecorder` was set up on it, and stayed at 16 for about 8 s with the recorder prepared and not started (E2).
 - Recording raised it by about 220 blocks a second at 2 Mbit/s.
-- A time lapse capturing 5 frames a second raised it by about 40 blocks a second; one capturing a frame every 4 s added 8 blocks every 4 to 12 s.
-- After a pause it rose by 30 to 80 blocks in the next half second and then stopped.
+- A time lapse capturing 5 frames a second raised it by about 40 blocks a second; one capturing a frame every 4 s added 8 blocks every 4 to 12 s (E2).
+- After a pause it rose by 30 to 80 blocks in the next half second and then stopped (E1).
 - On the images whose mounts were logged (API 35, 37.0, 37.2), `/data` was ext4 and `/storage/emulated` was FUSE.
   The physical Pixels' filesystems were not logged.
 
@@ -288,7 +287,7 @@ These held on every API level tried (30, 33, 35, 36, 37.0, 37.2) unless one is n
 
 - The observing app held no `RECORD_AUDIO` permission.
   It received the stand-in's capture with client audio source 5, within 50 ms of `MediaRecorder.start()` returning.
-- The entry stayed through `MediaRecorder.pause()` and went 0.4 to 1.8 s after the stop command.
+- The entry stayed through `MediaRecorder.pause()` and disappeared 0.4 to 1.8 s after the stop command.
 - It arrived although the emulators ran with `-no-audio`, so the emulator suites can exercise this signal.
 
 ## Firebase Test Lab
@@ -298,14 +297,13 @@ These held on every API level tried (30, 33, 35, 36, 37.0, 37.2) unless one is n
 - An instrumentation test can grant GB4PC its special access there: `appops set com.gb4pc SYSTEM_ALERT_WINDOW allow`, `appops set com.gb4pc GET_USAGE_STATS allow`, and `pm grant` for the runtime permissions, through `UiAutomation.executeShellCommand`.
 - It can read Pixel Camera's accessibility tree, ids and bounds included, and tap by coordinates.
   That bears on SPEC.md Appendix A6, which assumes the positions must come from an emulator.
-- Pixel Camera opens with a first-run dialog on each fresh device: a "Done" button (`getting_started_dialog_button` on 10.4, `button1` on 9.0), and on 9.0 an "OK" (`got_it_button`) on entering Video mode.
-- The mode strip scrolls, so a mode's label can be off screen (Pan and Blur on 9.0 after Time Lapse was chosen).
 - On 2026-12-31 the catalog listed, among others: Pixel 11, 11 Pro, 11 Pro XL, and 11 Pro Fold on API 37; Pixel 10, 10 Pro, 10 Pro XL, 10 Pro Fold, and 10a on 36; Pixel 9 on 34 to 36; Pixel 8 on 34 to 36; Pixel 8a on 34 and 35; Pixel 7 on 33; Pixel 6 on 31 to 33; Pixel 5 on 30.
   One model is named "Pixel Fold (Camera-enabled)"; the two models used here are not, and their cameras worked.
 - A run took 2.5 to 4 minutes on the device, after a wait of under a minute.
 - The free plan allows 5 runs a day on physical devices and 10 on virtual ones.
-- GitHub signs in to the project without a stored key, by workload identity federation, limited to the `gcloud-test-lab` branch of this repository; the workflow on that branch shows how.
+- GitHub signs in to the Firebase project without a stored key, by workload identity federation, limited to the `gcloud-test-lab` branch of this repository; the workflow on that branch shows how.
 - Google has announced that Test Lab shuts down on 2027-09-30, in favor of its Developer Device Platform.
+- Issue #1504 plans the use of this from here on.
 
 ## Not measured
 
@@ -314,16 +312,10 @@ These held on every API level tried (30, 33, 35, 36, 37.0, 37.2) unless one is n
 - Night Sight time lapse, the front camera, resolutions and frame rates other than the defaults, and dual-screen recording.
 - A recording made from the lock screen.
 - A recording with a Bluetooth microphone, with TalkBack on, or with Pixel Camera denied the microphone.
-- Pixel Camera 11's audio visualizer, an optional setting reported to keep the microphone open before a recording starts.
+- The audio visualizer in version 11 of Pixel Camera, an optional setting that Google's help page and a third-party teardown describe as showing sound levels before a recording starts.
 - Whether an empty pending file occupies nothing on Pixels other than these two.
 - A list query for other apps' pending rows; only queries by id were tried.
 - Android below API 30, and API 31 and 32.
   `IS_PENDING` does not exist below API 29.
 - How GB4PC behaves when its own process restarts during a recording.
-
-## Where the probes are
-
-- Stand-in and observer: commit [`a38f95a`](https://github.com/aunger/gallery-button-for-pixel-camera/commit/a38f95a), directory `probe-1500/`.
-- Real-camera test: branch [`gcloud-test-lab`](https://github.com/aunger/gallery-button-for-pixel-camera/tree/gcloud-test-lab), `app/src/androidTest/java/com/gb4pc/probe/RealPixelCameraProbe.kt`, with its workflow in `.github/workflows/probe-1500.yml`.
-
-Neither is reachable from `main`, so both last only as long as a branch or pull request refers to them.
+- Whether Pixel Camera keeps recording when another window takes the focus, such as the notification shade.
