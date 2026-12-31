@@ -1,7 +1,8 @@
 name: Probe for issue 1500
 
-# Temporary, and never meant for main: builds the real Pixel Camera probe (issue #1500). It runs
-# only on pushes to the branch below.
+# Temporary, and never meant for main: builds the real Pixel Camera probe (issue #1500), and pilots
+# it on an emulator with the mock camera, to find the probe's own faults before it spends a run on
+# a physical Pixel. It runs only on pushes to the branch below.
 on:
   push:
     branches: [gcloud-test-lab]
@@ -32,5 +33,53 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Build the app and the probe
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Build the app, the probe, and the mock camera
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :e2e-mock-camera:assembleDebug
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | \
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install emulator and system image, create AVD
+        run: |
+          IMAGE="system-images;android-35;google_apis;x86_64"
+          bash scripts/ci/retry.sh 3 30 sdkmanager --install "emulator" "$IMAGE"
+          AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$AVD_HOME"
+          echo "ANDROID_AVD_HOME=$AVD_HOME" >> "$GITHUB_ENV"
+          echo "no" | ANDROID_AVD_HOME="$AVD_HOME" avdmanager create avd \
+            --name probe --package "$IMAGE" --device pixel_6 --force
+
+      - name: Boot the emulator
+        timeout-minutes: 10
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd probe \
+            -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+            > /tmp/emulator.log 2>&1 &
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          timeout 240 "$ADB" wait-for-device
+          until [[ "$("$ADB" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" == "1" ]]; do
+            sleep 5
+          done
+          sleep 20
+
+      - name: Pilot the probe against the mock camera
+        run: |
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" logcat -G 8M
+          "$ADB" install -r -t app/build/outputs/apk/debug/app-debug.apk
+          "$ADB" install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          "$ADB" install -r -t e2e-mock-camera/build/outputs/apk/debug/e2e-mock-camera-debug.apk
+          "$ADB" shell am instrument -w -e class com.gb4pc.probe.RealPixelCameraProbe \
+            com.gb4pc.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/instrument.txt
+          "$ADB" logcat -d -v time -s PROBE:V AndroidRuntime:E
+          "$ADB" shell ls -l /sdcard/Download/probe
+          grep -q '^OK (' /tmp/instrument.txt
