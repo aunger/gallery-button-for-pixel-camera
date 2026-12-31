@@ -17,22 +17,18 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gb4pc.Constants
-import com.gb4pc.service.OverlayService
 import com.gb4pc.util.PermissionHelper
 import org.junit.Assert.assertTrue
-import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.runners.MethodSorters
 
 /**
  * Temporary probe for issue #1500, for a physical Pixel with the genuine Pixel Camera. It drives
- * the camera through video and time lapse and logs, under the tag PROBE, what GB4PC could see:
+ * the camera through every recording mode and logs, under the tag PROBE, what GB4PC could see:
  * the pending video row, the disk space its file uses, and microphone use. Steps that do not
  * work are logged rather than failed, so that one run reports as much as it can.
  */
 @RunWith(AndroidJUnit4::class)
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class RealPixelCameraProbe {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = instrumentation.targetContext
@@ -52,52 +48,47 @@ class RealPixelCameraProbe {
     private fun pause(seconds: Double) = Thread.sleep((seconds * 1000).toLong())
 
     @Test
-    fun step1_signals() {
+    fun signalsInEveryRecordingMode() {
         setUpDevice()
         val observer = Observer()
         observer.start()
 
-        log("=== PHOTO, idle")
         launch("android.media.action.STILL_IMAGE_CAMERA")
         dismissFirstRunScreens()
-        pause(6.0)
+        pause(4.0)
         look("photo")
+        holdShutter()
 
-        log("=== VIDEO, idle")
         launch("android.media.action.VIDEO_CAMERA")
         dismissFirstRunScreens()
-        pause(8.0)
-        look("video-idle")
-        record("video", withPause = true)
-
-        log("=== TIME LAPSE, idle")
-        log("tap Time Lapse: ${tap("time lapse", "timelapse")}")
-        dismissFirstRunScreens()
-        pause(8.0)
-        look("timelapse-idle")
-        record("timelapse", withPause = false)
+        for (mode in listOf("Video", "Slow Motion", "Time Lapse", "Pan", "Blur")) {
+            log("=== $mode, idle: ${tapChip(mode)}")
+            pause(3.0)
+            dismissFirstRunScreens()
+            pause(4.0)
+            look("$mode-idle")
+            log("=== $mode: tap record: ${tapShutter()}")
+            pause(7.0)
+            look("$mode-recording")
+            log("=== $mode: tap stop: ${tapShutter()}")
+            pause(7.0)
+        }
+        look("end")
 
         observer.stop()
         sh("am force-stop $camera")
     }
 
-    @Test
-    fun step2_buttonOverRecordingControls() {
-        setUpDevice()
-        OverlayService.start(context)
-        pause(2.0)
-        launch("android.media.action.VIDEO_CAMERA")
-        pause(8.0)
-        log("=== WITH GB4PC, idle: overlayActive=${OverlayService.isOverlayActive}")
-        look("gb4pc-idle")
-        log("tap shutter: ${tapShutter()}")
+    /** Holds the shutter in Photo mode, which records a quick video for as long as it is held. */
+    private fun holdShutter() {
+        val b = bounds(shutter() ?: return log("hold: no shutter element"))
+        log("=== long press: hold")
+        automation.executeShellCommand("input swipe ${b.centerX()} ${b.centerY()} ${b.centerX()} ${b.centerY()} 7000").close()
+        pause(4.0)
+        look("long-press")
         pause(5.0)
-        log("=== WITH GB4PC, recording: overlayActive=${OverlayService.isOverlayActive}")
-        look("gb4pc-recording")
-        log("tap shutter: ${tapShutter()}")
-        pause(3.0)
-        OverlayService.stop(context)
-        sh("am force-stop $camera")
+        log("=== long press: released")
+        pause(5.0)
     }
 
     private fun setUpDevice() {
@@ -129,32 +120,13 @@ class RealPixelCameraProbe {
         pause(4.0)
     }
 
-    private fun record(
-        name: String,
-        withPause: Boolean,
-    ) {
-        log("=== $name: tap record: ${tapShutter()}")
-        pause(8.0)
-        look("$name-recording")
-        if (withPause) {
-            log("=== $name: tap pause: ${tap("pause")}")
-            pause(5.0)
-            look("$name-paused")
-            log("=== $name: tap resume: ${tap("resume")}")
-            pause(4.0)
-        } else {
-            pause(8.0)
-        }
-        log("=== $name: tap stop: ${tapShutter()}")
-        pause(8.0)
-        look("$name-stopped")
-    }
-
     /** Saves a screenshot, and logs every labelled or clickable element on screen. */
     private fun look(name: String) {
-        val file = "$SHOT_DIR/%02d-%s.png".format(++shots, name)
+        val file = "$SHOT_DIR/%02d-%s.png".format(++shots, name.replace(' ', '-'))
         sh("screencap -p $file")
         log("screen $name -> $file")
+        val slot = nodes().filter { n -> listOf("thumbnail", "pause").any { it in n.viewIdResourceName.orEmpty() } }
+        log("slot $name: ${slot.map { describe(it) }}")
         nodes().forEach { log("  ui ${describe(it)}") }
     }
 
@@ -176,13 +148,9 @@ class RealPixelCameraProbe {
         "id=${node.viewIdResourceName?.substringAfter('/')} text=${node.text} desc=${node.contentDescription} " +
             "click=${node.isClickable} ${bounds(node).toShortString()}"
 
-    /** Taps the middle of the first element whose text or description holds one of [labels]. */
-    private fun tap(vararg labels: String): String {
-        val node =
-            nodes().firstOrNull { n ->
-                labels.any { l -> n.text?.contains(l, true) == true || n.contentDescription?.contains(l, true) == true }
-            } ?: return "not found"
-        return tapNode(node)
+    private fun tapChip(mode: String): String {
+        val chip = nodes().firstOrNull { it.text?.toString().equals(mode, ignoreCase = true) } ?: return "no such mode"
+        return tapNode(chip)
     }
 
     private fun tapNode(node: AccessibilityNodeInfo): String {
@@ -191,9 +159,14 @@ class RealPixelCameraProbe {
         return describe(node)
     }
 
+    private fun shutter() =
+        nodes().firstOrNull { n ->
+            val id = n.viewIdResourceName.orEmpty()
+            id.endsWith("shutter_button") || id.endsWith("ComposeShutter")
+        }
+
     private fun tapShutter(): String {
-        val node = nodes().firstOrNull { it.viewIdResourceName?.endsWith("shutter_button") == true }
-        if (node != null) return tapNode(node)
+        shutter()?.let { return tapNode(it) }
         sh("input keyevent KEYCODE_CAMERA")
         return "no shutter element, sent KEYCODE_CAMERA"
     }

@@ -22,7 +22,7 @@ concurrency:
 env:
   PROJECT: gb4pc-firebase
   PROVIDER: projects/944312118997/locations/global/workloadIdentityPools/github/providers/github
-  DEVICE: model=cubs,version=37,locale=en,orientation=portrait
+  DEVICE: model=shiba,version=34,locale=en,orientation=portrait
   WITH_MOCK: 'false'
 
 jobs:
