@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Temporary, for the issue #1500 probe: lets the debug build read other apps' video rows. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+</manifest>
