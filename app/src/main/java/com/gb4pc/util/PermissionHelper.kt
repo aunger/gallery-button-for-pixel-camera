@@ -118,6 +118,32 @@ object PermissionHelper {
             }
 
     /**
+     * True when the app can read the video rows Pixel Camera writes to MediaStore, which is how
+     * a video recording that makes no sound is detected (issue #1500).
+     *
+     * On API 33+ it is also what lets the thumbnail's and the secure session's queries see
+     * another app's videos (SPEC PM-06).
+     *
+     * Kept apart from [hasMediaPermission] because an install can hold one without the other:
+     * one that was granted photo access before GB4PC declared [videoPermission] holds the image
+     * permission only. What [hasMediaPermission] gates, the thumbnail and the secure session's
+     * media, has to go on working for such an install.
+     */
+    fun hasVideoPermission(context: Context): Boolean = context.checkSelfPermission(videoPermission) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * The runtime permission that backs [hasVideoPermission]: `READ_MEDIA_VIDEO` on API 33+,
+     * and below that `READ_EXTERNAL_STORAGE`, which is [mediaPermission] there too.
+     */
+    val videoPermission: String
+        get() =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                android.Manifest.permission.READ_MEDIA_VIDEO
+            } else {
+                android.Manifest.permission.READ_EXTERNAL_STORAGE
+            }
+
+    /**
      * Which of Android's two re-request routes can still move [permission] forward (issue #572).
      *
      * Once Android considers a permission permanently denied (an explicit "Don't ask again", or
@@ -202,6 +228,31 @@ object PermissionHelper {
     }
 
     /**
+     * Ask for photo and video access in one request, as the Photos & Media setup step and the
+     * photo banner do (PM-06).
+     *
+     * On API 33+ these are two permissions in one permission group. Asked for together they get
+     * one dialog, and a user who allows it grants both. [mediaPermission] decides the route, as
+     * in [requestRuntimePermission]: it is the one these screens check, and the group shares its
+     * denial state, so a video permission nobody has asked for yet cannot reopen a dialog that
+     * Android refuses for the image one. Both are recorded as asked.
+     *
+     * [launchDialog] receives the permissions to request.
+     */
+    fun requestMediaPermissions(
+        activity: Activity,
+        prefsManager: PrefsManager,
+        launchDialog: (Array<String>) -> Unit,
+    ) = requestRuntimePermission(activity, mediaPermission, prefsManager) {
+        prefsManager.setRuntimePermissionRequested(videoPermission, true)
+        launchDialog(mediaPermissions)
+    }
+
+    /** [mediaPermission] and [videoPermission]: two permissions on API 33+, one below. */
+    val mediaPermissions: Array<String>
+        get() = setOf(mediaPermission, videoPermission).toTypedArray()
+
+    /**
      * Backfills [PrefsManager.hasRequestedRuntimePermission] once, for an install that predates
      * the flag existing at all (issue #572).
      *
@@ -219,6 +270,10 @@ object PermissionHelper {
      * Only *ungranted* permissions are seeded. A granted one has no route to choose, and if the
      * user later revokes it from Settings, Android will show a dialog again, which an unseeded
      * flag correctly routes to.
+     *
+     * [videoPermission] is not seeded where it is a permission of its own (API 33+): no build
+     * before the one that declared it can have asked for it, so "never asked" is the truth
+     * (issue #1500).
      *
      * Seeding errs toward [PermissionRequestRoute.SETTINGS] for a permission the user in fact
      * never denied (they skipped the step instead). That costs a trip to Settings for a grant the

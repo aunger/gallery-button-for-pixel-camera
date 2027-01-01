@@ -406,15 +406,23 @@ tasks.register("connectedE2EAndroidTest") {
         // Android kill that process to re-establish its scoped-storage FUSE mount, which took down
         // an earlier version of this suite that called `pm grant`/`pm revoke` mid-test (see
         // PermissionsDeniedE2ETest's class doc for the full incident).
-        e2eExecOps.exec {
-            commandLine(
-                e2eAdb.get(),
-                "shell",
-                "pm",
-                if (e2eGrantMediaPermission) "grant" else "revoke",
-                "com.gb4pc",
-                "android.permission.READ_MEDIA_IMAGES",
-            )
+        //
+        // READ_MEDIA_VIDEO goes the same way as READ_MEDIA_IMAGES (issue #1500). Granted, it lets
+        // OverlayService read the pending video row the mock camera writes during a mock recording
+        // without sound. Revoked, it keeps -PmediaPermissionGranted=false meaning "no media access
+        // of any kind", so a suite that drives the system dialog finds both permissions of the
+        // group in the state a fresh install has them in.
+        listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO").forEach { permission ->
+            e2eExecOps.exec {
+                commandLine(
+                    e2eAdb.get(),
+                    "shell",
+                    "pm",
+                    if (e2eGrantMediaPermission) "grant" else "revoke",
+                    "com.gb4pc",
+                    permission,
+                )
+            }
         }
         // Partial access goes with it, so -PmediaPermissionGranted=false means "no media access of
         // any kind" rather than "no full access" (issue #925). Revoking READ_MEDIA_IMAGES alone
@@ -447,15 +455,20 @@ tasks.register("connectedE2EAndroidTest") {
         // CI also installs this APK explicitly before invoking the task (see build.yml) because
         // relying solely on this doLast install caused test failures in CI; kept here for local runs.
         e2eExecOps.exec { commandLine(e2eAdb.get(), "install", "-r", e2eMockCameraApk.get().asFile.absolutePath) }
-        e2eExecOps.exec {
-            commandLine(
-                e2eAdb.get(),
-                "shell",
-                "pm",
-                "grant",
-                "com.google.android.GoogleCamera",
-                "android.permission.CAMERA",
-            )
+        // RECORD_AUDIO lets the mock camera capture from the CAMCORDER source during a mock
+        // recording with sound, which is what OverlayService's microphone signal detects
+        // (issue #1500).
+        listOf("android.permission.CAMERA", "android.permission.RECORD_AUDIO").forEach { permission ->
+            e2eExecOps.exec {
+                commandLine(
+                    e2eAdb.get(),
+                    "shell",
+                    "pm",
+                    "grant",
+                    "com.google.android.GoogleCamera",
+                    permission,
+                )
+            }
         }
         // Install mock gallery so tapOverlay() can navigate to it in visual E2E tests.
         e2eExecOps.exec { commandLine(e2eAdb.get(), "install", "-r", e2eMockGalleryApk.get().asFile.absolutePath) }

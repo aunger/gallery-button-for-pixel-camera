@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Solid #00C853 (GREEN) full-bleed View.
+    Solid #00C853 (GREEN) full-bleed view. It is a FrameLayout so that MockCameraActivity can
+    add its pause control to it during a mock video recording.
     Alternative 1 from the E2E plan: render green directly instead of a camera preview,
     because the emulator's virtual-scene camera renderer is incompatible with
     -gpu swiftshader_indirect used in CI.
 -->
-<View xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/feed"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#00C853" />

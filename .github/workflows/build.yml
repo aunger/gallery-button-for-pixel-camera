@@ -920,6 +920,7 @@ jobs:
         if: always() && needs.check-diff.outputs.needs_full_build == 'true'
         run: |
           "$ANDROID_HOME/platform-tools/adb" shell pm grant com.gb4pc android.permission.READ_MEDIA_IMAGES
+          "$ANDROID_HOME/platform-tools/adb" shell pm grant com.gb4pc android.permission.READ_MEDIA_VIDEO
 
       - name: Upload PermissionsDeniedE2ETest monitor feed
         if: always() && needs.check-diff.outputs.needs_full_build == 'true'
@@ -1073,6 +1074,7 @@ jobs:
         if: always() && needs.check-diff.outputs.needs_full_build == 'true'
         run: |
           "$ANDROID_HOME/platform-tools/adb" shell pm grant com.gb4pc android.permission.READ_MEDIA_IMAGES
+          "$ANDROID_HOME/platform-tools/adb" shell pm grant com.gb4pc android.permission.READ_MEDIA_VIDEO
 
       - name: Upload SetupActivityDeniedE2ETest monitor feed
         if: always() && needs.check-diff.outputs.needs_full_build == 'true'
@@ -1408,6 +1410,7 @@ jobs:
         run: |
           ADB="$ANDROID_HOME/platform-tools/adb"
           "$ADB" shell pm grant com.gb4pc android.permission.READ_MEDIA_IMAGES
+          "$ADB" shell pm grant com.gb4pc android.permission.READ_MEDIA_VIDEO
           "$ADB" shell pm revoke com.gb4pc android.permission.READ_MEDIA_VISUAL_USER_SELECTED || true
 
       - name: Upload PartialAccessPhotoPickerE2ETest monitor feed

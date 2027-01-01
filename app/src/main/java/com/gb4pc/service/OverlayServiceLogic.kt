@@ -32,8 +32,19 @@ class OverlayServiceLogic(
     private val onUnregisterMediaObserver: () -> Unit,
     private val onRegisterThumbnailObserver: () -> Unit = {},
     private val onUnregisterThumbnailObserver: () -> Unit = {},
-    /** Called whenever the overlay visibility changes; default no-op. Used by tests and UI. */
+    /**
+     * Called when the overlay activates (true) or deactivates (false); default no-op.
+     * A button suppressed during a video recording (issue #1500) is still an active overlay.
+     */
     private val onOverlayStateChanged: (Boolean) -> Unit = {},
+    /**
+     * Called when no camera is held and the overlay is inactive, after which nothing is recording
+     * (issue #1500). That is when the overlay is hidden with every camera released, whether by the
+     * DT-04 deactivation or by something that hides it sooner, such as a loss of focus inside the
+     * debounce; and when the last camera is released while the overlay is already inactive. A
+     * switch between cameras leaves the overlay active, so it is not reported.
+     */
+    private val onCamerasReleased: () -> Unit = {},
 ) {
     var isOverlayActive: Boolean = false
         private set
@@ -97,6 +108,7 @@ class OverlayServiceLogic(
         // Issue #89: If the overlay is not active there is nothing to deactivate.
         if (!isOverlayActive) {
             cancelActivationRetry()
+            if (allAvailable) onCamerasReleased()
             return
         }
         // DT-04/DT-05: Only schedule deactivation when ALL cameras have been released
@@ -346,6 +358,9 @@ class OverlayServiceLogic(
         overlayManager.hide()
         isOverlayActive = false
         onOverlayStateChanged(false)
+        // Here and not in the deactivation runnable: a hide that comes inside the debounce cancels
+        // that runnable, and no camera event follows it to report the release.
+        if (cameraState.areAllCamerasAvailable()) onCamerasReleased()
         onUnregisterThumbnailObserver() // unregister thumbnail observer on deactivation
         if (secureViewerLaunched) {
             // Issue #608: the overlay is being torn down only because launching the secure

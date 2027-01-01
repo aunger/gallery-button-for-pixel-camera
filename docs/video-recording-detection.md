@@ -69,7 +69,7 @@ After the stop tap, the row's publish notification, the later of the two signals
 - **An accessibility service that reads Pixel Camera's controls.**
   It would be exact (the controls have stable ids; see "Controls"), but SPEC.md Appendix A3 already weighs that permission as too heavy.
 - **Deactivating the overlay while recording.**
-  Deactivation ends a locked secure session ([`OverlayServiceLogic.kt:345`](../app/src/main/java/com/gb4pc/service/OverlayServiceLogic.kt#L345)) and discards the thumbnail the button shows.
+  Deactivation ends a locked secure session ([`OverlayServiceLogic.kt:357`](../app/src/main/java/com/gb4pc/service/OverlayServiceLogic.kt#L357)) and discards the thumbnail the button shows.
 
 Other signals were ruled out from Android's source alone, with nothing measured: usage events for foreground services, app-op watchers (they need a privileged permission), `FileObserver`, playback callbacks, and outside-touch events (coordinates are zeroed for another app's window).
 
