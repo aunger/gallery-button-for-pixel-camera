@@ -19,17 +19,21 @@ import com.gb4pc.util.DebugLog
  * - **File.** One of Pixel Camera's pending video rows has a file with space allocated. Rows are
  *   learned from [onVideoRowChanged], also while the overlay is inactive, because Pixel Camera
  *   can insert the row before the overlay activates. A row counts from its first reading above
- *   zero until a later [onVideoRowChanged] finds it published or deleted; a pause writes nothing,
- *   so growth is not required. Files are read only while the overlay is active, every
- *   [pollIntervalMs] for as long as a tracked row has not been seen written.
+ *   zero until it is found published or deleted; a pause writes nothing, so growth is not
+ *   required.
+ *
+ * Files are read only while the overlay is active: the file of each tracked row, every
+ * [pollIntervalMs]. A row whose file cannot be read is looked up again, which is how the end of a
+ * recording is noticed when the notification of the publish does not arrive: publishing renames
+ * the file, so the pending file is gone.
  *
  * All Android access is behind the constructor's lambdas, so this class runs in plain JVM unit
  * tests, like [OverlayServiceLogic]. Every method is to be called on [handler]'s thread.
  *
  * @param pendingRecordingPath The file of video row `rowId` if that row is pending and owned by
  *   Pixel Camera, else null.
- * @param allocatedBlocks The file's `st_blocks`, or null when it cannot be read. A read straight
- *   after the row's insert can fail, so a null is tried again at the next poll.
+ * @param allocatedBlocks The file's `st_blocks`, or null when it cannot be read: the file is
+ *   gone, or the read came too soon after the row's insert, when it can fail.
  * @param onRecordingChanged Called with the new answer each time it changes.
  */
 class RecordingDetector(
@@ -70,13 +74,7 @@ class RecordingDetector(
 
     /** MediaStore reported a change to video row [rowId]: an insert, an update, or a delete. */
     fun onVideoRowChanged(rowId: Long) {
-        val path = pendingRecordingPath(rowId)
-        if (path == null) {
-            pendingFiles.remove(rowId)
-            writtenRows.remove(rowId)
-        } else {
-            pendingFiles[rowId] = path
-        }
+        lookUp(rowId)
         if (overlayActive) evaluate()
     }
 
@@ -86,16 +84,30 @@ class RecordingDetector(
      * later visit.
      */
     fun onCamerasReleased() {
-        pendingFiles.clear()
-        writtenRows.clear()
+        forgetRows()
         if (overlayActive) evaluate()
     }
 
     /** Called when the service is destroyed. */
     fun reset() {
+        forgetRows()
+        onOverlayDeactivated()
+    }
+
+    private fun forgetRows() {
         pendingFiles.clear()
         writtenRows.clear()
-        onOverlayDeactivated()
+    }
+
+    /** Asks MediaStore about [rowId], and tracks the row or stops tracking it by the answer. */
+    private fun lookUp(rowId: Long) {
+        val path = pendingRecordingPath(rowId)
+        if (path == null) {
+            pendingFiles.remove(rowId)
+            writtenRows.remove(rowId)
+        } else {
+            pendingFiles[rowId] = path
+        }
     }
 
     private fun evaluate() {
@@ -104,10 +116,16 @@ class RecordingDetector(
             report(recording = false, signal = "overlay inactive")
             return
         }
-        for ((rowId, path) in pendingFiles) {
-            if (rowId !in writtenRows && (allocatedBlocks(path) ?: 0L) > 0L) writtenRows.add(rowId)
+        // A copy, because a look-up can remove the row.
+        for ((rowId, path) in pendingFiles.toList()) {
+            val blocks = allocatedBlocks(path)
+            if (blocks == null) {
+                lookUp(rowId)
+            } else if (blocks > 0L) {
+                writtenRows.add(rowId)
+            }
         }
-        if (writtenRows.size < pendingFiles.size) schedulePoll()
+        if (pendingFiles.isNotEmpty()) schedulePoll()
         val microphone = isCamcorderCaptureActive()
         val file = writtenRows.isNotEmpty()
         report(recording = microphone || file, signal = "microphone=$microphone, file=$file")

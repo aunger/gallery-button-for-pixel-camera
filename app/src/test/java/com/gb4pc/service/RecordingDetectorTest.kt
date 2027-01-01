@@ -13,8 +13,8 @@ import org.mockito.kotlin.whenever
 
 /**
  * Unit tests for [RecordingDetector] (issue #1500): each signal alone, a pause, activation while
- * a recording is already running, a row that is deleted, and a row left behind after the cameras
- * are released.
+ * a recording is already running, a row that is deleted, a row that is published with no
+ * notification, and a row left behind after the cameras are released.
  *
  * The microphone, the MediaStore rows, and the files' disk usage are plain fields the tests set,
  * and the handler is a mock that keeps what is posted to it, so the tests run on the plain JVM
@@ -26,7 +26,10 @@ class RecordingDetectorTest {
     /** What a query for each row returns: the file of a pending Pixel Camera row, else absent. */
     private val pendingPaths = mutableMapOf<Long, String>()
 
-    /** `st_blocks` by path. A path that is absent cannot be read, as straight after an insert. */
+    /**
+     * `st_blocks` by path. A path that is absent cannot be read, as straight after an insert or
+     * once the file is gone.
+     */
     private val blocks = mutableMapOf<String, Long>()
 
     private val posted = mutableListOf<Runnable>()
@@ -171,7 +174,7 @@ class RecordingDetectorTest {
     }
 
     @Test
-    fun `polling goes on while a row is unwritten and stops once every row is written`() {
+    fun `polling goes on for as long as a row is tracked, written or not`() {
         detector.onOverlayActivated()
         insertPendingRow(7, "/dcim/a.mp4", allocated = 0)
 
@@ -179,9 +182,58 @@ class RecordingDetectorTest {
         firePoll()
         blocks["/dcim/a.mp4"] = 8
         firePoll()
-
         assertTrue(detector.isRecording)
-        assertTrue("A written row needs no further reads", posted.isEmpty())
+        firePoll()
+
+        publishOrDeleteRow(7)
+        assertTrue("Nothing is left to read", posted.isEmpty())
+    }
+
+    /**
+     * The notification of a publish is not delivered reliably on every device, least of all a
+     * locked one (see [MediaObserverRetry]). Publishing renames the file, so the next read of the
+     * pending file fails, and the row is looked up again.
+     */
+    @Test
+    fun `a written row published with no notification ends the recording at the next poll`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/.pending-a.mp4", allocated = 912)
+        assertTrue(detector.isRecording)
+
+        // Published: the row is no longer pending and its file has its final name. No
+        // onVideoRowChanged follows.
+        pendingPaths.remove(7)
+        blocks.remove("/dcim/.pending-a.mp4")
+        firePoll()
+
+        assertFalse(detector.isRecording)
+        assertTrue("Nothing is left to read", posted.isEmpty())
+        assertEquals(listOf(true, false), reported)
+    }
+
+    @Test
+    fun `a written row whose file cannot be read once, and is still pending, keeps the recording`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/.pending-a.mp4", allocated = 912)
+
+        blocks.remove("/dcim/.pending-a.mp4")
+        firePoll()
+
+        assertTrue("The row is still pending, so the recording goes on", detector.isRecording)
+        assertEquals(listOf(true), reported)
+    }
+
+    @Test
+    fun `an unwritten row deleted with no notification stops being read`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/.pending-a.mp4", allocated = 0)
+
+        pendingPaths.remove(7)
+        blocks.remove("/dcim/.pending-a.mp4")
+        firePoll()
+
+        assertFalse(detector.isRecording)
+        assertTrue(posted.isEmpty())
     }
 
     @Test
