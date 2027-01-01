@@ -531,8 +531,8 @@ class OverlayService : Service() {
 
     /**
      * File signal, the file: the space the file at [path] occupies, in 512-byte blocks, or null
-     * when it cannot be read. It is `st_blocks` and not the size, which stands still while a
-     * pending file grows.
+     * when it cannot be read. It is `st_blocks` and not the size, which was seen to lag behind or
+     * to stand still while a pending file grew.
      */
     private fun allocatedBlocks(path: String): Long? =
         try {

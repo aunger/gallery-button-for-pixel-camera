@@ -121,6 +121,9 @@ object PermissionHelper {
      * True when the app can read the video rows Pixel Camera writes to MediaStore, which is how
      * a video recording that makes no sound is detected (issue #1500).
      *
+     * On API 33+ it is also what lets the thumbnail's and the secure session's queries see
+     * another app's videos (SPEC PM-06).
+     *
      * Kept apart from [hasMediaPermission] because an install can hold one without the other:
      * one that was granted photo access before GB4PC declared [videoPermission] holds the image
      * permission only. What [hasMediaPermission] gates, the thumbnail and the secure session's

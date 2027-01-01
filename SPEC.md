@@ -32,7 +32,7 @@ ______________________________________________________________________
 | `FOREGROUND_SERVICE_SPECIAL_USE`       | Normal (manifest, API 34+) | Foreground service type declaration                                                               |
 | `POST_NOTIFICATIONS`                   | Runtime (API 33+)          | Show required foreground service notification                                                     |
 | `READ_MEDIA_IMAGES`                    | Runtime (API 33+)          | Read the shared image collection so the overlay thumbnail shows Pixel Camera's newest photo       |
-| `READ_MEDIA_VIDEO`                     | Runtime (API 33+)          | See the video file Pixel Camera is writing, to detect a recording that makes no sound (VR-03)     |
+| `READ_MEDIA_VIDEO`                     | Runtime (API 33+)          | Detect a recording without sound (VR-03); let the thumbnail and secure session see videos (PM-06) |
 | `READ_EXTERNAL_STORAGE`                | Runtime (API 26-32)        | Same as the two above, for devices below API 33 (declared with `maxSdkVersion="32"`)              |
 | `RECEIVE_BOOT_COMPLETED`               | Normal (manifest)          | Restart service after device reboot                                                               |
 | `CAMERA`                               | Normal (manifest)          | Required to register `CameraManager.AvailabilityCallback`                                         |
@@ -80,6 +80,10 @@ This is a compile-time manifest declaration, not a runtime permission; the user 
   An install that was granted photo access before GB4PC asked for video holds the image permission only.
   The main screen asks such an install with a banner of its own, shown while photo access is granted and video access is not (UI-02); while photo access is missing, the photo banner's tap asks for both.
   Without video access the service does not prompt either; it detects a recording by the microphone signal alone (VR-06).
+  Video access is not limited to the file signal.
+  The thumbnail's and the secure session's queries read the video collection as well as the image collection, and on API 33+ MediaStore returns them another app's videos only with `READ_MEDIA_VIDEO`.
+  So with video access a video shot during a secure session is shown in the secure viewer (SF-09), and a video shot since the overlay activated becomes the button's thumbnail when no photo was taken in that time; on API 33+ without it, neither happens.
+  Below API 33 `READ_EXTERNAL_STORAGE` covers both collections, so both have always happened there.
 
 - **PM-07** Every touchpoint that asks for a *dangerous runtime* permission (the Notifications step, the Photos & Media step, and the main-screen banners for notifications, photo access and video access) chooses between Android's two routes from that permission's denial history, rather than hardcoding one route per screen.
   If a fresh `requestPermissions()` call would still show the system dialog, it is used; if not, the app's page in system Settings (`ACTION_APPLICATION_DETAILS_SETTINGS`) is opened instead, where the grant toggle lives.
@@ -155,8 +159,9 @@ While it records a video, Pixel Camera puts its pause control where its gallery 
 - **VR-01** While Pixel Camera is recording a video, the overlay button is suppressed: it is not drawn and takes no touches, so the control under it can be seen and tapped.
   The button returns as soon as neither signal of VR-03 holds.
 - **VR-02** A suppressed button is still an active overlay.
-  Its window stays added with the button's view hidden (`View.GONE`), the secure session goes on (SF-01), and the button comes back showing the thumbnail it had.
-  In the experimental focusable mode, the hidden window's loss of input focus does not deactivate the overlay.
+  Its window stays added with the button's view hidden (`View.GONE`), and the secure session (SF-01) and the thumbnail's observer go on.
+  The button comes back showing what that observer last found, which with video access can be a frame of the recording just made (PM-06).
+  In the experimental focusable mode, a loss of input focus while the button is suppressed does not deactivate the overlay, because hiding the button may itself take the focus from its window; whether Android does so has not been seen on a device.
 - **VR-03** Pixel Camera is taken to be recording while the overlay is active and either signal holds:
   - **Microphone:** `AudioManager` reports an active recording whose client audio source is `CAMCORDER`.
     It needs no permission.
@@ -166,23 +171,35 @@ While it records a video, Pixel Camera puts its pause control where its gallery 
     It needs video read access (PM-06) and API 29+, where pending rows exist.
     It is what detects a recording that makes no sound, which Pixel Camera's Pan and Time Lapse modes do.
 - **VR-04** The microphone signal is read from `AudioManager.getActiveRecordingConfigurations()` each time an `AudioRecordingCallback` fires and each time the overlay activates, never from the callback's argument: registering a callback does not deliver the current state, and two callbacks can arrive out of order.
-- **VR-05** A `ContentObserver` on `MediaStore.Video.Media.EXTERNAL_CONTENT_URI`, registered for as long as the service runs, is told which row changed, and a query for that row by id says whether it is pending and Pixel Camera's.
-  Rows are tracked while the overlay is inactive too, because Pixel Camera can insert its row before the overlay activates.
-  The file of a tracked row is read only while the overlay is active, every 0.5 s until it is seen to occupy space; a read that fails is repeated at the next one.
-  Tracked rows are forgotten once every camera is released (DT-05), so a row that Pixel Camera leaves pending does not suppress the button on the next visit.
-  They are kept across a deactivation for another reason, such as a loss of focus.
+- **VR-05** A `ContentObserver` on `MediaStore.Video.Media.EXTERNAL_CONTENT_URI`, registered for as long as the service runs, is told which row changed.
+  MediaStore and the files are read only while the overlay is active.
+  A row that changes while the overlay is inactive is only noted, the 16 newest to change being kept, and is looked up when the overlay activates.
+  It has to be noted, because Pixel Camera can insert its row before the overlay activates; it is not looked up then, because the observer hears of every video row that changes on the device.
+  A look-up is a query for the row by id, which says whether it is pending and Pixel Camera's; a row that is both is tracked.
+  The file of each tracked row is read every 0.5 s.
+  A row whose file cannot be read is looked up again, and is tracked no longer if it is published or gone.
+  Saving a recording renames its file, so the end of a recording is noticed within 0.5 s even if the notification of the publish is not delivered, which cannot be relied on, least of all on a locked device (the retry of SF-03 exists for the same reason).
+  Tracked and noted rows are forgotten when the overlay is hidden with every camera released, and when the last camera is released while it is inactive (DT-05), so a row that Pixel Camera leaves pending does not suppress the button on the next visit.
+  They are kept across a deactivation with a camera still held, such as a loss of focus in the focusable mode.
 - **VR-06** Known limits:
   - Without video read access only the microphone signal works, so a recording in Pan or Time Lapse mode is not detected and the button covers the pause control.
   - The pause control is covered from the moment recording starts until the first signal arrives.
     In Pixel Camera 9.0's Time Lapse mode that is about 7 seconds, because the file stays empty that long.
-  - A video recorded by a long press of the shutter in Photo mode suppresses the button too.
+  - A video recorded by a long press of the shutter in Photo mode suppresses the button too, although Pixel Camera shows no control in that place while one records.
+  - The microphone signal does not say which app is capturing.
+    Another app's capture from the `CAMCORDER` source, while Pixel Camera is in the foreground, suppresses the button for as long as it lasts.
   - The file signal assumes that a pending file Pixel Camera has not written to occupies no space.
-    That held on the Pixel devices measured for issue #1500; on emulator images an empty pending file already occupies a few blocks, which only makes the signal hold sooner.
+    That held on the two physical Pixels measured for issue #1500, where an idle row read 0 blocks for 13 and 14 s.
+    On the emulator images an empty pending file read 8 blocks.
+    On a device that behaves like the emulators, the button is suppressed for as long as an idle row exists, which in Video mode is from entering the mode: the button is missing for as long as Video mode is open.
+    Whether any Pixel behaves so is not known; issue #1500 asks it of the Pixel 10 and the Pixel 10a.
+    If one does, the rule needs replacing; `docs/video-recording-detection.md` gives what a threshold or a growth test would cost.
   - Reading the disk usage of another app's pending file is not documented behavior, and a later Android release may refuse it.
     The button would then stay up during a recording without sound, as it does without video read access.
   - A pending row is learned from its change notification, not from a query for pending rows.
     If the GB4PC process restarts during a recording without sound, that recording is not detected until Pixel Camera next changes the row.
-  - In the focusable mode, a real loss of focus cannot be told from the hidden window's own while the button is suppressed, so the overlay stays active until the recording ends or the camera is released.
+    The same holds if more than 16 other video rows change between Pixel Camera's insert of its row and the overlay's activation (VR-05).
+  - In the focusable mode, a loss of focus to a system surface cannot be told from one caused by hiding the button, so while the button is suppressed the overlay stays active until the recording ends or the camera is released.
 
 ______________________________________________________________________
 

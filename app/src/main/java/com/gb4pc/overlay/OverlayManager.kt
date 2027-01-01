@@ -287,9 +287,11 @@ class OverlayManager(
                     // onWindowFocusChanged(false) fires immediately after show(); calling
                     // onFocusLost() here would hide the overlay the instant it appears (Issue #66).
                     if (!prefsManager.focusableOverlay) return
-                    // Issue #1500: a suppressed button's window has no surface, so it loses the
-                    // focus without any system surface having covered the camera. Reporting that
-                    // would deactivate the overlay, which ends a locked secure session.
+                    // Issue #1500: a suppressed button's window has nothing to draw, and may
+                    // lose the focus for that reason, without any system surface having covered
+                    // the camera. Whether Android takes it away has not been seen on a device; if
+                    // it does, reporting it would deactivate the overlay, which ends a locked
+                    // secure session.
                     if (suppressed) {
                         if (!hasFocus) DebugLog.log("Overlay lost window focus while its button is suppressed; ignored")
                         return
