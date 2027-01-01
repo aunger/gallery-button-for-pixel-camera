@@ -32,7 +32,8 @@ ______________________________________________________________________
 | `FOREGROUND_SERVICE_SPECIAL_USE`       | Normal (manifest, API 34+) | Foreground service type declaration                                                               |
 | `POST_NOTIFICATIONS`                   | Runtime (API 33+)          | Show required foreground service notification                                                     |
 | `READ_MEDIA_IMAGES`                    | Runtime (API 33+)          | Read the shared image collection so the overlay thumbnail shows Pixel Camera's newest photo       |
-| `READ_EXTERNAL_STORAGE`                | Runtime (API 26-32)        | Same as `READ_MEDIA_IMAGES`, for devices below API 33 (declared with `maxSdkVersion="32"`)        |
+| `READ_MEDIA_VIDEO`                     | Runtime (API 33+)          | See the video file Pixel Camera is writing, to detect a recording that makes no sound (VR-03)     |
+| `READ_EXTERNAL_STORAGE`                | Runtime (API 26-32)        | Same as the two above, for devices below API 33 (declared with `maxSdkVersion="32"`)              |
 | `RECEIVE_BOOT_COMPLETED`               | Normal (manifest)          | Restart service after device reboot                                                               |
 | `CAMERA`                               | Normal (manifest)          | Required to register `CameraManager.AvailabilityCallback`                                         |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Normal (manifest)          | Prompt user to exclude GB4PC from battery optimization                                            |
@@ -58,7 +59,7 @@ This is a compile-time manifest declaration, not a runtime permission; the user 
 
 - **PM-01** On first launch, display a guided setup flow. Each step explains one permission, why it is needed, and provides a single button to grant it. Steps (a leading Notifications step is inserted on API 33+ per PM-05):
 
-1. **Photos & Media**: "GB4PC needs to read your photos so the overlay button can show your newest shot as a thumbnail. Please choose Allow all; limited access cannot include a photo you just took." Button: "Allow Photo Access" → requests the `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE` runtime permission (PM-06).
+1. **Photos & Media**: "GB4PC needs to read your photos so the overlay button can show your newest shot as a thumbnail, and to see Pixel Camera's video files so the button can get out of the way while a video records. Please choose Allow all; limited access cannot include a photo you just took." Button: "Allow Photo Access" → requests the `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` runtime permissions together, or `READ_EXTERNAL_STORAGE` below API 33 (PM-06).
 2. **Usage Access**: "GB4PC needs to confirm which app is using the camera. This permission lets GB4PC see which app is in the foreground. It cannot read your personal data." Button: "Grant Usage Access" → opens the system Usage Access settings screen.
 3. **Draw Over Apps**: "Allows GB4PC to show the gallery button on top of Pixel Camera." Button: "Grant Overlay Permission" → opens the system overlay settings screen.
 4. **Battery Optimization**: "GB4PC needs to stay running in the background to detect when you open the camera. Excluding it from battery optimization prevents Android from killing it." Button: "Exclude from Battery Optimization" → fires `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` intent.
@@ -73,8 +74,14 @@ This is a compile-time manifest declaration, not a runtime permission; the user 
   A missing grant also raises a main-screen banner (UI-02), so this permission, like the others, has a reactive second chance outside the one-time setup flow.
 
 - **PM-06** The setup flow includes a **Photos & Media** step that requests read access to the shared image collection (`READ_MEDIA_IMAGES` on API 33+, `READ_EXTERNAL_STORAGE` below) at runtime. This is a dangerous runtime permission on every supported API level, so declaring it in the manifest is not enough; without the grant, a MediaStore query silently returns only rows owned by GB4PC itself (scoped storage, API 29+), never Pixel Camera's, and the overlay thumbnail can never update (issue #509). Full access is required: on API 34+ the "Select photos" (partial) option grants only `READ_MEDIA_VISUAL_USER_SELECTED`, which can never include a photo taken seconds ago, so `PermissionHelper.hasMediaPermission` treats partial access as not granted and the setup step and main-screen banner keep prompting until the user allows all photos. If the permission is missing while the service runs, the service does not attempt to prompt (see the permission-timing principle below); it keeps the gallery icon, skips the futile MediaStore polling, and posts a tap-to-fix notification.
+  On API 33+ the same step asks for `READ_MEDIA_VIDEO` in the same request, which the file signal of VR-03 needs.
+  The two permissions share a permission group, so Android shows one dialog for both.
+  Video access is optional and tracked separately (`PermissionHelper.hasVideoPermission`): the step is complete once photo access is granted, and everything photo access gates keeps working without it.
+  An install that was granted photo access before GB4PC asked for video holds the image permission only.
+  The main screen asks such an install with a banner of its own, shown while photo access is granted and video access is not (UI-02); while photo access is missing, the photo banner's tap asks for both.
+  Without video access the service does not prompt either; it detects a recording by the microphone signal alone (VR-06).
 
-- **PM-07** Every touchpoint that asks for a *dangerous runtime* permission (the Notifications step, the Photos & Media step, and their main-screen banners) chooses between Android's two routes from that permission's denial history, rather than hardcoding one route per screen.
+- **PM-07** Every touchpoint that asks for a *dangerous runtime* permission (the Notifications step, the Photos & Media step, and the main-screen banners for notifications, photo access and video access) chooses between Android's two routes from that permission's denial history, rather than hardcoding one route per screen.
   If a fresh `requestPermissions()` call would still show the system dialog, it is used; if not, the app's page in system Settings (`ACTION_APPLICATION_DETAILS_SETTINGS`) is opened instead, where the grant toggle lives.
   Both halves matter.
   Once Android considers a permission permanently denied (an explicit "Don't ask again", or enough prior denials), `requestPermissions()` returns DENIED synchronously without showing anything, so a dialog-only screen is a silent dead end; conversely a Settings-only screen sends a user who has never been asked on a detour for a grant one in-app tap could collect.
@@ -83,6 +90,8 @@ This is a compile-time manifest declaration, not a runtime permission; the user 
   That record is an app-side shadow of state the platform owns, so it is backfilled once at startup for an install upgraded from a build that predates it (`firstInstallTime != lastUpdateTime`): every ungranted runtime permission is assumed already asked.
   Otherwise a user who had already denied a permission permanently would read as "never asked" on the first tap after upgrading and be sent to a dialog Android refuses to show, which is the very dead end this rule removes.
   The backfill errs toward Settings for a permission the user in fact only skipped, costing one avoidable trip to Settings rather than a button that silently does nothing.
+  `READ_MEDIA_VIDEO` is left out of the backfill: no build before the one that declared it can have asked for it, so "never asked" is the truth for an upgraded install.
+  Where photo and video access are asked for in one request, the image permission's history chooses the route, because the two share the permission group's denial state, and both are recorded as asked.
 
 > [!NOTE]
 > **Permission-timing principle.** If the camera is on screen, it is too late to request permissions. Make do with what you have.
@@ -139,6 +148,42 @@ ______________________________________________________________________
 
 - **AC-05** Lock state is determined via `KeyguardManager.isKeyguardLocked()`. This returns `true` when the device is locked (even if the screen is on and showing the lock screen or a secure camera session), and `false` when the device is fully unlocked.
 
+### 4.5 Video Recording
+
+While it records a video, Pixel Camera puts its pause control where its gallery button was, which is where the overlay button sits (issue #1500).
+
+- **VR-01** While Pixel Camera is recording a video, the overlay button is suppressed: it is not drawn and takes no touches, so the control under it can be seen and tapped.
+  The button returns as soon as neither signal of VR-03 holds.
+- **VR-02** A suppressed button is still an active overlay.
+  Its window stays added with the button's view hidden (`View.GONE`), the secure session goes on (SF-01), and the button comes back showing the thumbnail it had.
+  In the experimental focusable mode, the hidden window's loss of input focus does not deactivate the overlay.
+- **VR-03** Pixel Camera is taken to be recording while the overlay is active and either signal holds:
+  - **Microphone:** `AudioManager` reports an active recording whose client audio source is `CAMCORDER`.
+    It needs no permission.
+    The list does not name the app that is capturing; the overlay is active only while Pixel Camera is in the foreground.
+  - **File:** MediaStore holds a pending video row owned by `com.google.android.GoogleCamera` whose file occupies space on disk (`st_blocks > 0`).
+    It holds from the first time the file is seen to occupy space until the row is published or deleted, and so lasts through a pause.
+    It needs video read access (PM-06) and API 29+, where pending rows exist.
+    It is what detects a recording that makes no sound, which Pixel Camera's Pan and Time Lapse modes do.
+- **VR-04** The microphone signal is read from `AudioManager.getActiveRecordingConfigurations()` each time an `AudioRecordingCallback` fires and each time the overlay activates, never from the callback's argument: registering a callback does not deliver the current state, and two callbacks can arrive out of order.
+- **VR-05** A `ContentObserver` on `MediaStore.Video.Media.EXTERNAL_CONTENT_URI`, registered for as long as the service runs, is told which row changed, and a query for that row by id says whether it is pending and Pixel Camera's.
+  Rows are tracked while the overlay is inactive too, because Pixel Camera can insert its row before the overlay activates.
+  The file of a tracked row is read only while the overlay is active, every 0.5 s until it is seen to occupy space; a read that fails is repeated at the next one.
+  Tracked rows are forgotten once every camera is released (DT-05), so a row that Pixel Camera leaves pending does not suppress the button on the next visit.
+  They are kept across a deactivation for another reason, such as a loss of focus.
+- **VR-06** Known limits:
+  - Without video read access only the microphone signal works, so a recording in Pan or Time Lapse mode is not detected and the button covers the pause control.
+  - The pause control is covered from the moment recording starts until the first signal arrives.
+    In Pixel Camera 9.0's Time Lapse mode that is about 7 seconds, because the file stays empty that long.
+  - A video recorded by a long press of the shutter in Photo mode suppresses the button too.
+  - The file signal assumes that a pending file Pixel Camera has not written to occupies no space.
+    That held on the Pixel devices measured for issue #1500; on emulator images an empty pending file already occupies a few blocks, which only makes the signal hold sooner.
+  - Reading the disk usage of another app's pending file is not documented behavior, and a later Android release may refuse it.
+    The button would then stay up during a recording without sound, as it does without video read access.
+  - A pending row is learned from its change notification, not from a query for pending rows.
+    If the GB4PC process restarts during a recording without sound, that recording is not detected until Pixel Camera next changes the row.
+  - In the focusable mode, a real loss of focus cannot be told from the hidden window's own while the button is suppressed, so the overlay stays active until the recording ends or the camera is released.
+
 ______________________________________________________________________
 
 ## 5. Secure Filmstrip Viewer
@@ -149,6 +194,7 @@ This mirrors the behavior of AOSP's secure camera implementation.
 ### 5.1 Session Tracking
 
 - **SF-01** A "camera session" begins when the overlay is activated (Pixel Camera acquires the camera while in the foreground) and the device is locked. It ends when either: (a) the overlay is deactivated (Pixel Camera releases the camera or leaves the foreground), or (b) the device is unlocked.
+  Suppressing the button during a video recording (VR-02) is not a deactivation, so the session and its photos outlast the recording.
 - **SF-02** On session start, record the session start timestamp.
 - **SF-03** Register a `ContentObserver` on `MediaStore.Images.Media.EXTERNAL_CONTENT_URI` and `MediaStore.Video.Media.EXTERNAL_CONTENT_URI` to detect new media captured during the session. This registration is gated on the media read permission (PM-06): without full read access the query behind the observer returns only GB4PC's own rows, never Pixel Camera's, so no observer is registered rather than one that can only ever deliver an empty session (issue #565).
 - **SF-04** A media item belongs to the current session if all of the following are true:
@@ -189,6 +235,7 @@ ______________________________________________________________________
 - **UI-02** If any required permission is missing, a banner appears at the top of the screen indicating which permission is missing, with a tap action that navigates to the appropriate system settings screen.
   A special permission (Usage Access, Draw Over Apps, battery optimization) has a dedicated settings screen to deep-link to.
   A dangerous runtime permission (Notifications, Photos & Media) has none, so its banner instead follows PM-07: the system dialog while Android will still show it, the app's details page once it will not.
+  Video access has a banner of its own, shown only while photo access is granted and video access is not (PM-06): "Video access not granted; the overlay button can't tell when Pixel Camera is recording without sound, and may cover its pause control. Tap to allow."
 - **UI-03** If Pixel Camera (`com.google.android.GoogleCamera`) is not installed, a notice replaces the service toggle: "Pixel Camera is not installed. GB4PC requires Pixel Camera to function."
 - **UI-04** If battery optimization exclusion has not been granted, a warning banner appears: "Not excluded from battery optimization; GB4PC may be killed in the background. Tap to fix."
 
