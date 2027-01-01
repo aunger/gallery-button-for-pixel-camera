@@ -29,6 +29,13 @@
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <!--
+      Lets GB4PC see the pending video row Pixel Camera writes while it records, which is how a
+      recording that makes no sound (Pan, Time Lapse) is detected, so the button can give way to
+      the pause control (issue #1500). GB4PC reads the row and the size of its file on disk, never
+      the video. Below API 33 READ_EXTERNAL_STORAGE covers this.
+    -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!--
       Declared so that on API 34+ a "Select photos" (partial) grant does NOT also cause
       READ_MEDIA_IMAGES to read as granted. Without this line the OS runs a backward-compatibility
       mode that temporarily reports READ_MEDIA_IMAGES as granted (flagged

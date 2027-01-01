@@ -12,6 +12,9 @@ import android.os.Build
  * MEDIA requests read access to the shared image collection (READ_MEDIA_IMAGES on
  * API 33+, READ_EXTERNAL_STORAGE below), which is a dangerous runtime permission on
  * every supported API level (26+), so the step always applies (PM-06, issue #509).
+ * On API 33+ the same request asks for READ_MEDIA_VIDEO, which detecting a video
+ * recording without sound needs (issue #1500); the step is complete once the image
+ * permission is granted.
  * It is requested here during setup, not from the running service, because once the
  * camera is on screen it is too late to prompt (see the permission-timing principle
  * in SPEC §2).

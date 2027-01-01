@@ -38,19 +38,21 @@ class MainActivity : ComponentActivity() {
     private var hasUsageStats = mutableStateOf(false)
     private var hasOverlay = mutableStateOf(false)
     private var hasMedia = mutableStateOf(false)
+    private var hasVideo = mutableStateOf(false)
     private var hasNotification = mutableStateOf(true)
     private var isBatteryExcluded = mutableStateOf(false)
     private var galleryPackage = mutableStateOf<String?>(null)
 
     /**
-     * One launcher serves every runtime permission this screen asks for: the permission is an
-     * argument to `launch()`, not a property of the launcher, and both banners handle their result
+     * One launcher serves every runtime permission this screen asks for: the permissions are an
+     * argument to `launch()`, not a property of the launcher, and every banner handles its result
      * the same way (in `onResume`). A launcher per permission only creates the chance of handing
-     * a banner the wrong one.
+     * a banner the wrong one. It takes several permissions because the photo banner asks for
+     * photo and video access together.
      */
     private val permissionLauncher =
         registerForActivityResult(
-            ActivityResultContracts.RequestPermission(),
+            ActivityResultContracts.RequestMultiplePermissions(),
         ) { /* onResume re-reads the real grant state */ }
 
     /**
@@ -66,7 +68,7 @@ class MainActivity : ComponentActivity() {
             activity = this,
             permission = permission,
             prefsManager = prefsManager,
-        ) { permissionLauncher.launch(permission) }
+        ) { permissionLauncher.launch(arrayOf(permission)) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,10 +94,14 @@ class MainActivity : ComponentActivity() {
                     hasUsageStats = hasUsageStats.value,
                     hasOverlay = hasOverlay.value,
                     hasMedia = hasMedia.value,
+                    hasVideo = hasVideo.value,
                     hasNotification = hasNotification.value,
                     isBatteryExcluded = isBatteryExcluded.value,
                     galleryPackage = galleryPackage.value,
-                    onMediaPermissionClick = { requestRuntimePermission(PermissionHelper.mediaPermission) },
+                    onMediaPermissionClick = {
+                        PermissionHelper.requestMediaPermissions(this, prefsManager) { permissionLauncher.launch(it) }
+                    },
+                    onVideoPermissionClick = { requestRuntimePermission(PermissionHelper.videoPermission) },
                     onNotificationPermissionClick = {
                         // The banner never shows below API 33 (hasNotificationPermission is true
                         // there), and the permission does not exist; same guard as SetupActivity.
@@ -115,6 +121,7 @@ class MainActivity : ComponentActivity() {
         hasUsageStats.value = PermissionHelper.hasUsageStatsPermission(this)
         hasOverlay.value = PermissionHelper.hasOverlayPermission(this)
         hasMedia.value = PermissionHelper.hasMediaPermission(this)
+        hasVideo.value = PermissionHelper.hasVideoPermission(this)
         hasNotification.value = PermissionHelper.hasNotificationPermission(this)
         isBatteryExcluded.value = PermissionHelper.isBatteryOptimizationExcluded(this)
         galleryPackage.value = prefsManager.galleryPackage
@@ -128,10 +135,12 @@ fun MainSettingsScreen(
     hasUsageStats: Boolean,
     hasOverlay: Boolean,
     hasMedia: Boolean,
+    hasVideo: Boolean,
     hasNotification: Boolean,
     isBatteryExcluded: Boolean,
     galleryPackage: String?,
     onMediaPermissionClick: () -> Unit,
+    onVideoPermissionClick: () -> Unit,
     onNotificationPermissionClick: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -208,10 +217,20 @@ fun MainSettingsScreen(
             // above, this is an ordinary dangerous runtime permission, so the tap fires the system
             // dialog while Android will still show it and falls back to the app's details page
             // (where the "Photos and videos" Allow-all grant lives) once it will not (issue #572).
+            // The tap asks for video access in the same request (issue #1500), so the video
+            // banner below has nothing to add while this one shows.
             if (!hasMedia) {
                 PermissionBanner(
                     message = stringResource(R.string.settings_media_missing),
                     onClick = onMediaPermissionClick,
+                )
+            } else if (!hasVideo) {
+                // Issue #1500: photo access without video access is where an install stands that
+                // was granted photo access before GB4PC asked for video. Without it a recording
+                // that makes no sound is not detected, and the button covers the pause control.
+                PermissionBanner(
+                    message = stringResource(R.string.settings_video_missing),
+                    onClick = onVideoPermissionClick,
                 )
             }
 

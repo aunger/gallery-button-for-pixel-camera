@@ -90,6 +90,21 @@ class PermissionHistorySeedRobolectricTest {
         )
     }
 
+    /**
+     * Issue #1500: no build before the one that declared the video permission can have asked for
+     * it, so an upgraded install's empty record of it is accurate. Seeding it would send the
+     * video banner's first tap to Settings for a grant the request can still collect.
+     */
+    @Test
+    fun `the video permission is not seeded on an upgraded install`() {
+        simulateInstall(upgraded = true)
+        prefsManager.setRuntimePermissionRequested(Manifest.permission.READ_MEDIA_VIDEO, false)
+
+        PermissionHelper.seedPermissionRequestHistoryForUpgrade(context, prefsManager)
+
+        assertFalse(prefsManager.hasRequestedRuntimePermission(Manifest.permission.READ_MEDIA_VIDEO))
+    }
+
     /** A fresh install has an accurate (empty) history already; seeding it would only mislead. */
     @Test
     fun `a fresh install is left alone`() {
