@@ -162,6 +162,7 @@ While it records a video, Pixel Camera puts its pause control where its gallery 
   Its window stays added with the button's view hidden (`View.GONE`), and the secure session (SF-01) and the thumbnail's observer go on.
   The button comes back showing what that observer last found, which with video access can be a frame of the recording just made (PM-06).
   In the experimental focusable mode, a loss of input focus while the button is suppressed does not deactivate the overlay, because hiding the button may itself take the focus from its window; whether Android does so has not been seen on a device.
+  That loss is delivered some time after the button is hidden, so a suppression can be over before it arrives: when a suppression ends with no loss yet seen, the first loss in the next second is taken to be the suppression's, and does not deactivate the overlay either.
 - **VR-03** Pixel Camera is taken to be recording while the overlay is active and either signal holds:
   - **Microphone:** `AudioManager` reports an active recording whose client audio source is `CAMCORDER`.
     It needs no permission.
@@ -179,7 +180,8 @@ While it records a video, Pixel Camera puts its pause control where its gallery 
   The file of each tracked row is read every 0.5 s.
   A row whose file cannot be read is looked up again, and is tracked no longer if it is published or gone.
   Saving a recording renames its file, so the end of a recording is noticed within 0.5 s even if the notification of the publish is not delivered, which cannot be relied on, least of all on a locked device (the retry of SF-03 exists for the same reason).
-  Tracked and noted rows are forgotten when the overlay is hidden with every camera released, and when the last camera is released while it is inactive (DT-05), so a row that Pixel Camera leaves pending does not suppress the button on the next visit.
+  Rows are forgotten when the overlay is hidden with every camera released, and when the last camera is released while it is inactive (DT-05), so a row that Pixel Camera leaves pending with a recording in it does not suppress the button on the next visit.
+  The exception is a tracked row whose file is still empty at that moment, which is noted and looked up again at the next activation: Pixel Camera can insert its row on entering Video mode and record into it after a release that outlasts the debounce (DT-04).
   They are kept across a deactivation with a camera still held, such as a loss of focus in the focusable mode.
 - **VR-06** Known limits:
   - Without video read access only the microphone signal works, so a recording in Pan or Time Lapse mode is not detected and the button covers the pause control.

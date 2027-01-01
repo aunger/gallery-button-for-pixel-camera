@@ -20,7 +20,8 @@ import com.gb4pc.util.DebugLog
  *   learned from [onVideoRowChanged]. A row counts from its first reading above zero until it is
  *   found published or deleted; a pause writes nothing, so growth is not required.
  *
- * MediaStore and the files are read only while the overlay is active:
+ * MediaStore is read only while the overlay is active, and so are the files, but for one read of
+ * each tracked file when the cameras are released ([onCamerasReleased]):
  *
  * - A row that changes while the overlay is inactive is only noted, and looked up when the
  *   overlay activates. It has to be noted, because Pixel Camera can insert its row before the
@@ -52,11 +53,18 @@ class RecordingDetector(
 
     private var overlayActive = false
 
-    /** Pixel Camera's pending video rows, by MediaStore id, each with its file. */
-    private val pendingFiles = mutableMapOf<Long, String>()
+    /**
+     * One of Pixel Camera's pending video rows.
+     *
+     * @property written Whether the file has been read with space allocated.
+     */
+    private class TrackedRow(
+        var path: String,
+        var written: Boolean = false,
+    )
 
-    /** The rows of [pendingFiles] whose file has been read with space allocated. */
-    private val writtenRows = mutableSetOf<Long>()
+    /** Pixel Camera's pending video rows, by MediaStore id. */
+    private val trackedRows = mutableMapOf<Long, TrackedRow>()
 
     /**
      * The rows that changed while the overlay was inactive and have not been looked up, oldest
@@ -93,17 +101,27 @@ class RecordingDetector(
             if (notedRows.size > MAX_NOTED_ROWS) notedRows.remove(notedRows.first())
             return
         }
+        // Every video row that changes on the device arrives here. One that was not tracked and
+        // still is not changes nothing, so the files are not read again for it.
+        val wasTracked = rowId in trackedRows
         lookUp(rowId)
-        evaluate()
+        if (wasTracked || rowId in trackedRows) evaluate()
     }
 
     /**
-     * Every camera has been released, so nothing is recording. Forgetting the rows here keeps one
-     * that Pixel Camera leaves pending, after a crash for example, from hiding the button on a
-     * later visit.
+     * Every camera has been released, so nothing is recording.
+     *
+     * A row whose file has space allocated at this moment is one Pixel Camera left behind, after a
+     * crash for example, and forgetting it keeps it from hiding the button on a later visit. A row
+     * whose file is still empty is no leftover of a recording. Pixel Camera inserts one on entering
+     * Video mode and can record into it later, and a release can be as brief as a switch of
+     * cameras that outlasts the debounce. Such a row is noted, and looked up at the next
+     * activation like any row that changed while the overlay was inactive.
      */
     fun onCamerasReleased() {
+        val emptyRows = trackedRows.filterValues { !it.written && allocatedBlocks(it.path) == 0L }.keys
         forgetRows()
+        notedRows.addAll(emptyRows)
         if (overlayActive) evaluate()
     }
 
@@ -114,8 +132,7 @@ class RecordingDetector(
     }
 
     private fun forgetRows() {
-        pendingFiles.clear()
-        writtenRows.clear()
+        trackedRows.clear()
         notedRows.clear()
     }
 
@@ -123,10 +140,9 @@ class RecordingDetector(
     private fun lookUp(rowId: Long) {
         val path = pendingRecordingPath(rowId)
         if (path == null) {
-            pendingFiles.remove(rowId)
-            writtenRows.remove(rowId)
+            trackedRows.remove(rowId)
         } else {
-            pendingFiles[rowId] = path
+            trackedRows.getOrPut(rowId) { TrackedRow(path) }.path = path
         }
     }
 
@@ -137,17 +153,17 @@ class RecordingDetector(
             return
         }
         // A copy, because a look-up can remove the row.
-        for ((rowId, path) in pendingFiles.toList()) {
-            val blocks = allocatedBlocks(path)
+        for ((rowId, row) in trackedRows.toList()) {
+            val blocks = allocatedBlocks(row.path)
             if (blocks == null) {
                 lookUp(rowId)
             } else if (blocks > 0L) {
-                writtenRows.add(rowId)
+                row.written = true
             }
         }
-        if (pendingFiles.isNotEmpty()) schedulePoll()
+        if (trackedRows.isNotEmpty()) schedulePoll()
         val microphone = isCamcorderCaptureActive()
-        val file = writtenRows.isNotEmpty()
+        val file = trackedRows.values.any { it.written }
         report(recording = microphone || file, signal = "microphone=$microphone, file=$file")
     }
 

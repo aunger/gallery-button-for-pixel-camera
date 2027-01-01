@@ -14,8 +14,8 @@ import org.mockito.kotlin.whenever
 /**
  * Unit tests for [RecordingDetector] (issue #1500): each signal alone, a pause, activation while
  * a recording is already running, a row that is deleted, a row that is published with no
- * notification, rows that change while the overlay is inactive, and a row left behind after the
- * cameras are released.
+ * notification, rows that change while the overlay is inactive, and the rows forgotten and kept
+ * when the cameras are released.
  *
  * The microphone, the MediaStore rows, and the files' disk usage are plain fields the tests set,
  * and the handler is a mock that keeps what is posted to it, so the tests run on the plain JVM
@@ -282,6 +282,19 @@ class RecordingDetectorTest {
     }
 
     @Test
+    fun `another app's row changing does not read the tracked files again`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/a.mp4", allocated = 0)
+        val readsBefore = fileReads
+
+        detector.onVideoRowChanged(8)
+
+        assertEquals(listOf(7L, 8L), rowQueries)
+        assertEquals("A row that is not tracked must not cost a read of the tracked files", readsBefore, fileReads)
+        assertEquals("The poll of the tracked row must still be waiting", 1, posted.size)
+    }
+
+    @Test
     fun `a row inserted before the overlay activates is read on activation`() {
         insertPendingRow(7, "/dcim/a.mp4", allocated = 8)
         assertFalse(detector.isRecording)
@@ -352,6 +365,39 @@ class RecordingDetectorTest {
 
         detector.onOverlayActivated()
         assertFalse("A leftover row must not hide the button on a later visit", detector.isRecording)
+        assertTrue(posted.isEmpty())
+    }
+
+    @Test
+    fun `an empty row is kept across a release of the cameras, and counts once it is written`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/a.mp4", allocated = 0)
+
+        // The cameras are released for longer than the debounce, as in a slow switch of cameras.
+        detector.onOverlayDeactivated()
+        detector.onCamerasReleased()
+        detector.onOverlayActivated()
+
+        assertEquals("The row must be looked up again at the activation", listOf(7L, 7L), rowQueries)
+        assertFalse(detector.isRecording)
+        blocks["/dcim/a.mp4"] = 8
+        firePoll()
+        assertTrue("A recording into the row Pixel Camera already had must be found", detector.isRecording)
+    }
+
+    @Test
+    fun `a row written since it was last read is forgotten at the release`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/a.mp4", allocated = 0)
+
+        // Pixel Camera writes to the file and crashes before the next poll.
+        blocks["/dcim/a.mp4"] = 8
+        detector.onOverlayDeactivated()
+        detector.onCamerasReleased()
+        detector.onOverlayActivated()
+
+        assertEquals("A row left with data in it must not be looked up again", listOf(7L), rowQueries)
+        assertFalse(detector.isRecording)
         assertTrue(posted.isEmpty())
     }
 

@@ -198,7 +198,7 @@ class PixelCameraOverlayE2ETest {
         val bounds = launchCameraWithGalleryIconButton()
 
         fixture.startRecording(sound = true)
-        assertPauseControlUncovered(bounds, "recording")
+        assertPauseControlUncovered(bounds)
 
         fixture.tapOverlay()
         val tapped = fixture.captureScreenUntil { coverage(it, Rgb.PAUSED_CONTROL, bounds) >= CONTROL_MIN_COVERAGE }
@@ -233,7 +233,7 @@ class PixelCameraOverlayE2ETest {
         val bounds = launchCameraWithGalleryIconButton()
 
         fixture.startRecording(sound = false)
-        assertPauseControlUncovered(bounds, "recording")
+        assertPauseControlUncovered(bounds)
         assertTrue("The overlay must stay active while its button is suppressed", OverlayService.isOverlayActive)
 
         // Stopping publishes the row, which is what ends the file signal.
@@ -315,7 +315,7 @@ class PixelCameraOverlayE2ETest {
      */
     private fun launchCameraWithGalleryIconButton(): Rect {
         // With a gallery chosen and no photo to show, the button draws the gallery's icon.
-        fixture.seedGalleryPrefs(MOCK_GALLERY_PACKAGE)
+        fixture.seedGalleryPrefs(E2EFixture.MOCK_GALLERY_PACKAGE)
         fixture.clearCameraRoll()
         fixture.launchPixelCamera()
         fixture.waitForOverlayActive()
@@ -335,18 +335,15 @@ class PixelCameraOverlayE2ETest {
      * Asserts that GB4PC reports its button suppressed and that the screen shows the mock's whole
      * pause control in [bounds], with nothing of the button over it.
      */
-    private fun assertPauseControlUncovered(
-        bounds: Rect,
-        artifact: String,
-    ) {
+    private fun assertPauseControlUncovered(bounds: Rect) {
         fixture.waitForButtonSuppressed(true)
         val screen = fixture.captureScreenUntil { coverage(it, Rgb.PAUSE_CONTROL, bounds) >= CONTROL_MIN_COVERAGE }
-        Screenshot.saveForArtifact(screen, "$artifact.png")
+        Screenshot.saveForArtifact(screen, "recording.png")
         assertTrue(
             "The mock camera's pause control must show where GB4PC's button was. It covers " +
                 "${coverage(screen, Rgb.PAUSE_CONTROL, bounds) * 100f}% of the button's bounds " +
                 "(expected >= ${CONTROL_MIN_COVERAGE * 100f}%), and the button's blue covers " +
-                "${coverage(screen, Rgb.BLUE, bounds) * 100f}%. Check the $artifact.png artifact.",
+                "${coverage(screen, Rgb.BLUE, bounds) * 100f}%. Check the recording.png artifact.",
             coverage(screen, Rgb.PAUSE_CONTROL, bounds) >= CONTROL_MIN_COVERAGE,
         )
     }
@@ -381,8 +378,6 @@ class PixelCameraOverlayE2ETest {
     ): Float = ColorMatch.coverageFraction(ColorMatch.mask(screen, color), region)
 
     private companion object {
-        const val MOCK_GALLERY_PACKAGE = "com.gb4pc.mockgallery"
-
         /**
          * How much of the button's bounds the pause control must fill to count as uncovered. The
          * control fills them exactly, so the allowance is for the anti-aliased edge alone. GB4PC's

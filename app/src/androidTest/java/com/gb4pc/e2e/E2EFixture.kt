@@ -73,7 +73,7 @@ class E2EFixture(
         private const val TAG = "GB4PC_E2E"
 
         /** Package name of the mock gallery APK (see `:e2e-mock-gallery` module). */
-        private const val MOCK_GALLERY_PACKAGE = "com.gb4pc.mockgallery"
+        const val MOCK_GALLERY_PACKAGE = "com.gb4pc.mockgallery"
 
         // Issue #233: bounded relaunch for the first-launch teardown race in launchPixelCamera().
         //
@@ -628,24 +628,15 @@ class E2EFixture(
     /**
      * Taps the overlay button at its configured screen position.
      *
-     * Reads the active [com.gb4pc.data.OverlayPosition] from [PrefsManager], computes pixel
-     * coordinates from [android.view.WindowMetrics] (API 30+) or [android.util.DisplayMetrics]
-     * (API 26-29), then dispatches a tap via [UiDevice].
+     * Dispatches a tap via [UiDevice] at the center of [overlayBounds].
      *
      * If the overlay is not rendered (e.g. blocked in secure-camera mode) this call taps empty
      * screen space and has no visible effect; the plan requires this silent behaviour for
      * Tests 4a/5a's baseline-failure scenario.
      */
     fun tapOverlay() {
-        val (displayWidth, displayHeight) = displaySize()
-
-        val aspectRatio = AspectRatioUtil.quantize(displayWidth, displayHeight)
-        val pos = PrefsManager(context).getOverlayPosition(aspectRatio)
-
-        val x = (pos.xPercent / 100f * displayWidth).toInt()
-        val y = (pos.yPercent / 100f * displayHeight).toInt()
-
-        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).click(x, y)
+        val bounds = overlayBounds()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).click(bounds.centerX(), bounds.centerY())
     }
 
     /**

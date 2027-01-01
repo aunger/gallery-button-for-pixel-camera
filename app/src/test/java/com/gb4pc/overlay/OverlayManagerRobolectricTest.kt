@@ -19,7 +19,9 @@ import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.ShadowWindowManagerImpl
+import java.time.Duration
 
 /**
  * Robolectric integration tests for OverlayManager.
@@ -531,5 +533,43 @@ class OverlayManagerRobolectricTest {
 
         view.onWindowFocusChanged(false)
         assertEquals("A focus loss while the button is up is still reported", 1, focusLost)
+    }
+
+    /**
+     * The loss a suppression causes is delivered on a later message, so a suppression that ends
+     * at once is over before its loss arrives.
+     */
+    @Test
+    fun `a focus loss that arrives after its suppression has ended is not reported`() {
+        var focusLost = 0
+        val overlayManager = overlayManagerWith(focusable = true, onFocusLost = { focusLost++ })
+        overlayManager.show()
+        val view = overlayViews().single()
+        view.onWindowFocusChanged(true)
+
+        overlayManager.setSuppressed(true)
+        overlayManager.setSuppressed(false)
+        view.onWindowFocusChanged(false)
+        assertEquals("The loss belongs to the suppression, not to a system surface", 0, focusLost)
+
+        view.onWindowFocusChanged(true)
+        view.onWindowFocusChanged(false)
+        assertEquals("The next loss is a real one", 1, focusLost)
+    }
+
+    @Test
+    fun `a focus loss long after a suppression ended is reported`() {
+        var focusLost = 0
+        val overlayManager = overlayManagerWith(focusable = true, onFocusLost = { focusLost++ })
+        overlayManager.show()
+        val view = overlayViews().single()
+        view.onWindowFocusChanged(true)
+
+        overlayManager.setSuppressed(true)
+        overlayManager.setSuppressed(false)
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(2))
+        view.onWindowFocusChanged(false)
+
+        assertEquals("A loss this late cannot be the suppression's", 1, focusLost)
     }
 }
