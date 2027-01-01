@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# test_plugin_marketplace.sh: checks .claude/gb4pc-tools/.claude-plugin/marketplace.json,
-# the marketplace .claude/install-plugins.sh installs this repository's Claude Code
-# plugins from.
+# test_plugin_marketplace.sh: checks the .claude-plugin/marketplace.json of
+# .claude/gb4pc-tools and .claude/gb4pc-ersatz, the marketplaces
+# .claude/install-plugins.sh installs this repository's Claude Code plugins from.
 #
-# Every entry must be a git-subdir source in aunger/dot-and-tilde, at
+# Every entry must be a git-subdir source in the marketplace's one repository
+# (aunger/dot-and-tilde for gb4pc-tools, aunger/ersatz for gb4pc-ersatz), at
 # plugins/<entry name>, pinned by a full 40-character commit SHA, and every entry
-# must carry the same SHA: the plugins are tested together at one dot-and-tilde
-# commit, and orchestrate's dependency on github-supplement resolves in this
-# marketplace, so two pins would install a pair that was never tested together.
+# of a marketplace must carry the same SHA: dot-and-tilde's plugins are tested
+# together at one commit, and orchestrate's dependency on github-supplement
+# resolves in gb4pc-tools, so two pins would install a pair that was never tested
+# together.
 #
-# `claude plugin validate` checks the file against Claude Code's own schema.
+# `claude plugin validate` checks each file against Claude Code's own schema.
 # It runs only where the `claude` CLI is on PATH, as it is in every Claude Code
 # session and in build.yml's shell-tests job, which installs a pinned version;
 # elsewhere that case is skipped. Under GitHub Actions (GITHUB_ACTIONS=true, which
@@ -24,8 +26,6 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-MARKETPLACE_DIR="$REPO_ROOT/.claude/gb4pc-tools"
-MARKETPLACE_JSON="$MARKETPLACE_DIR/.claude-plugin/marketplace.json"
 
 PASS=0
 FAIL=0
@@ -33,7 +33,9 @@ pass() { echo "  PASS: $1"; PASS=$((PASS + 1)); }
 fail() { echo "  FAIL: $1"; FAIL=$((FAIL + 1)); }
 
 echo "=== (a) every entry is a git-subdir source pinned to the same full SHA ==="
-problems=$(python3 - "$MARKETPLACE_JSON" 2>&1 << 'PY'
+check_entries() { # <marketplace name> <repository>
+    local problems checker_rc
+    problems=$(python3 - "$REPO_ROOT/.claude/$1/.claude-plugin/marketplace.json" "$2" 2>&1 << 'PY'
 import json
 import re
 import sys
@@ -52,7 +54,7 @@ for entry in plugins:
         continue
     expected = {
         "source": "git-subdir",
-        "url": "aunger/dot-and-tilde",
+        "url": sys.argv[2],
         "path": f"plugins/{name}",
     }
     for key, value in expected.items():
@@ -65,28 +67,35 @@ for entry in plugins:
 if len(shas) > 1:
     print(f"the entries pin different commits: {sorted(map(str, shas))}")
 PY
-)
-checker_rc=$?
-if [[ "$checker_rc" -eq 0 && -z "$problems" ]]; then
-    pass "every entry is pinned to the same dot-and-tilde commit"
-else
-    fail "marketplace entries:
+    )
+    checker_rc=$?
+    if [[ "$checker_rc" -eq 0 && -z "$problems" ]]; then
+        pass "every $1 entry is pinned to the same $2 commit"
+    else
+        fail "$1 entries:
 $problems"
-fi
+    fi
+}
+check_entries gb4pc-tools aunger/dot-and-tilde
+check_entries gb4pc-ersatz aunger/ersatz
 
 echo ""
-echo "=== (b) claude plugin validate accepts the marketplace ==="
+echo "=== (b) claude plugin validate accepts each marketplace ==="
 if ! command -v claude > /dev/null 2>&1; then
     if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
         fail "the claude CLI is not on PATH, and GITHUB_ACTIONS=true says it must be"
     else
         echo "  SKIP: the claude CLI is not on PATH"
     fi
-elif output=$(claude plugin validate "$MARKETPLACE_DIR" 2>&1); then
-    pass "claude plugin validate passed"
 else
-    fail "claude plugin validate failed:
+    for marketplace in gb4pc-tools gb4pc-ersatz; do
+        if output=$(claude plugin validate "$REPO_ROOT/.claude/$marketplace" 2>&1); then
+            pass "claude plugin validate passed for $marketplace"
+        else
+            fail "claude plugin validate failed for $marketplace:
 $output"
+        fi
+    done
 fi
 
 # Case (c) reruns this script with a PATH that holds no `claude`, so it must not

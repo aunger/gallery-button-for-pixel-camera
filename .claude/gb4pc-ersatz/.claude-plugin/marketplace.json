@@ -1,0 +1,19 @@
+{
+  "name": "gb4pc-ersatz",
+  "description": "The ersatz plugin, pinned to one commit of aunger/ersatz. Apart from gb4pc-tools because dot-and-tilde's install script takes one repository and commit per marketplace.",
+  "owner": {
+    "name": "aunger"
+  },
+  "plugins": [
+    {
+      "name": "ersatz",
+      "description": "Lightly modified versions of tools built into the Claude Code harness.",
+      "source": {
+        "source": "git-subdir",
+        "url": "aunger/ersatz",
+        "path": "plugins/ersatz",
+        "sha": "9fa5ca90b483cadf694f708ce1a95af50e9edb6d"
+      }
+    }
+  ]
+}

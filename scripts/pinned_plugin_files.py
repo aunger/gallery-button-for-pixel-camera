@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """pinned_plugin_files.py: Read files at the commits this repository pins.
 
-This repository pins two others: aunger/dot-and-tilde's plugins through
-.claude/gb4pc-tools, and aunger/vcs-automation's actions through the `uses:`
-lines of .github/workflows. The tests that check this repository against either
+This module reads two of the repositories this one pins:
+aunger/dot-and-tilde's plugins through .claude/gb4pc-tools, and
+aunger/vcs-automation's actions through the `uses:` lines of .github/workflows.
+The tests that check this repository against either
 (test_orchestrate_config.py, test_session_byline_pins.py,
 test_shared_helper_copies.py, ci/test_label_existence_integration.py,
 ci/test_label_tables.py) read the files at the pinned commit, not at whatever

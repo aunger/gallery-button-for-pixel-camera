@@ -2,10 +2,10 @@
 
 - The development cycle for a GitHub issue or PR (Orchestrator, Programmer, Reviewer, Verification Planner, Verifier) is the `orchestrate` plugin from [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde); its `README.md` there describes it.
   The user starts it with `/orchestrate <issue-number>`.
-  The plugins come from `.claude/install-plugins.sh`, which fetches dot-and-tilde's install script at the commit `.claude/gb4pc-tools/.claude-plugin/marketplace.json` pins and runs it to install `orchestrate`, `github-supplement`, `bag-o-agents` and `agent-citizenship` at that commit; the session-start hook runs it in cloud sessions.
-  If `/orchestrate` or an `agent-citizenship` skill is missing and your primary working directory is outside this repository (a parent holding several checkouts), the plugins cannot load in this session; ask the user for one with only this repository attached.
-  Otherwise, run `.claude/install-plugins.sh` (it needs `github.com`), then ask the user for what its one line of output names: `/reload-skills`, a restart, or turning a plugin back on.
-  An agent that cannot load Claude Code plugins finds the agent-citizenship skills' text in [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde)'s `plugins/agent-citizenship/skills/`, at the commit the marketplace pins.
+  The plugins come from `.claude/install-plugins.sh`, which fetches dot-and-tilde's install script at the commit `.claude/gb4pc-tools/.claude-plugin/marketplace.json` pins and runs it to install `orchestrate`, `github-supplement`, `bag-o-agents` and `agent-citizenship` at that commit, and `ersatz` from [aunger/ersatz](https://github.com/aunger/ersatz) at the commit `.claude/gb4pc-ersatz/.claude-plugin/marketplace.json` pins; the session-start hook runs it in cloud sessions.
+  If `/orchestrate` or an `agent-citizenship` or `ersatz` skill is missing and your primary working directory is outside this repository (a parent holding several checkouts), the plugins cannot load in this session; ask the user for one with only this repository attached.
+  Otherwise, run `.claude/install-plugins.sh` (it needs `github.com`), then ask the user for what its output, one line per marketplace, names: `/reload-skills`, a restart, or turning a plugin back on.
+  An agent that cannot load Claude Code plugins finds the agent-citizenship skills' text in [aunger/dot-and-tilde](https://github.com/aunger/dot-and-tilde)'s `plugins/agent-citizenship/skills/`, at the commit `.claude/gb4pc-tools` pins.
   The cycle's project-specific settings (the repository, the named CI checks, the verification-plan marker, the CI Monitor's regexes) are in `.claude/orchestrate.json`; `scripts/test_orchestrate_config.py` checks that file.
 - If creating a PR, use the `agent-citizenship:pr-creation` skill.
 - If editing code, use the `agent-citizenship:code-edit` skill.
