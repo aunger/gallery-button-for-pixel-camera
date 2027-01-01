@@ -23,7 +23,7 @@ env:
   PROJECT: gb4pc-firebase
   PROVIDER: projects/944312118997/locations/global/workloadIdentityPools/github/providers/github
   # One test execution each, submitted separately, so that a spent quota fails only its own.
-  DEVICES: model=tokay,version=34 model=tokay,version=35 model=frankel,version=36
+  DEVICES: model=stallion,version=36 model=cubs,version=37
   WITH_MOCK: 'false'
 
 jobs:
@@ -80,7 +80,7 @@ jobs:
             gcloud firebase test android run --type=instrumentation \
               --app=app/build/outputs/apk/debug/app-debug.apk \
               --test=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
-              --test-targets="class com.gb4pc.probe.RealPixelCameraProbe#step1_unlocked" \
+              --test-targets="class com.gb4pc.probe.RealPixelCameraProbe" \
               --device="$device,locale=en,orientation=portrait" --timeout=15m \
               --no-record-video --no-performance-metrics --no-auto-google-login \
               --directories-to-pull=/data/local/tmp/probe \
