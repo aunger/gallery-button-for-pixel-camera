@@ -22,8 +22,8 @@ concurrency:
 env:
   PROJECT: gb4pc-firebase
   PROVIDER: projects/944312118997/locations/global/workloadIdentityPools/github/providers/github
-  # Pixel 10 and Pixel 10a. The pilot used model=MediumPhone.arm,version=36 with WITH_MOCK.
-  DEVICES: model=frankel,version=36 model=stallion,version=36
+  # One test execution each, submitted separately, so that a spent quota fails only its own.
+  DEVICES: model=tokay,version=34 model=tokay,version=35 model=frankel,version=36
   WITH_MOCK: 'false'
 
 jobs:
@@ -73,20 +73,21 @@ jobs:
       - name: Run the probe on Test Lab
         run: |
           extra=()
-          for device in $DEVICES; do
-            extra+=("--device=$device,locale=en,orientation=portrait")
-          done
           if [[ "$WITH_MOCK" == true ]]; then
             extra+=(--additional-apks=e2e-mock-camera/build/outputs/apk/debug/e2e-mock-camera-debug.apk)
           fi
-          gcloud firebase test android run --type=instrumentation \
-            --app=app/build/outputs/apk/debug/app-debug.apk \
-            --test=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
-            --test-targets="class com.gb4pc.probe.RealPixelCameraProbe" \
-            --timeout=15m \
-            --no-record-video --no-performance-metrics --no-auto-google-login \
-            --directories-to-pull=/data/local/tmp/probe \
-            --results-dir="run-$GITHUB_RUN_ID" "${extra[@]}" 2>&1 | tee run.txt
+          for device in $DEVICES; do
+            gcloud firebase test android run --type=instrumentation \
+              --app=app/build/outputs/apk/debug/app-debug.apk \
+              --test=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
+              --test-targets="class com.gb4pc.probe.RealPixelCameraProbe#step1_unlocked" \
+              --device="$device,locale=en,orientation=portrait" --timeout=15m \
+              --no-record-video --no-performance-metrics --no-auto-google-login \
+              --directories-to-pull=/data/local/tmp/probe \
+              --results-dir="run-$GITHUB_RUN_ID/${device//[=,]/-}" "${extra[@]}" > "part-$device.txt" 2>&1 &
+          done
+          wait
+          cat part-*.txt | tee run.txt
 
       - name: Fetch and print the results
         if: always() && hashFiles('run.txt') != ''
@@ -95,7 +96,7 @@ jobs:
           mkdir -p results
           gcloud storage cp -r "gs://$bucket/run-$GITHUB_RUN_ID/*" results/ > /dev/null
           find results -type f | grep -v '\.apk$'
-          for log in results/*/logcat; do
+          for log in results/*/*/logcat; do
             echo "######## $log"
             grep -hE ' (PROBE|GB4PC) *:|FATAL EXCEPTION' "$log" || true
           done

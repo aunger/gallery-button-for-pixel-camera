@@ -73,7 +73,7 @@ class RealPixelCameraProbe {
         launch("android.media.action.${if (mock) "STILL_IMAGE_CAMERA" else "VIDEO_CAMERA"}")
         dismissFirstRunScreens()
         placeButton()
-        for (mode in listOf("Video", "Pan", "Time Lapse", "Time Lapse")) {
+        for (mode in listOf("Time Lapse", "Time Lapse", "Pan", "Video")) {
             val chip = tapChip(mode)
             log("=== $mode, idle: $chip")
             if (chip == null && !mock) continue
@@ -296,6 +296,10 @@ class RealPixelCameraProbe {
                 pause(2.0)
             }
         }
+        if (chip(mode) == null) {
+            chip("Slow Motion")?.let { tapNode(it) }
+            pause(2.0)
+        }
         return chip(mode)?.let { tapNode(it) }
     }
 
@@ -324,6 +328,11 @@ class RealPixelCameraProbe {
         val labels =
             setOf("got it", "next", "skip", "continue", "ok", "done", "no thanks", "not now", "while using the app", "allow", "dismiss")
         repeat(8) {
+            if (nodes().any { it.viewIdResourceName.orEmpty().endsWith("sheet_title") }) {
+                log("dismiss: back, for an introduction sheet")
+                sh("input keyevent KEYCODE_BACK")
+                pause(1.5)
+            }
             val node = nodes().firstOrNull { it.text?.toString()?.lowercase() in labels } ?: return
             log("dismiss: ${tapNode(node)}")
             pause(1.5)
