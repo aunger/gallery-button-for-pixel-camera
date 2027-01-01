@@ -10,6 +10,7 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
@@ -105,11 +106,25 @@ class OverlayManager(
     // Issue #1500: kept here, not on the view, because reshow() replaces the view.
     private var suppressed = false
 
+    // The focus the window last reported, in the focusable mode.
+    private var windowHasFocus = false
+
+    // Until this uptime, the next focus loss is taken to be the one a suppression caused, which
+    // can be delivered after that suppression has ended. See setSuppressed().
+    private var staleFocusLossUntilMs = 0L
+
     private companion object {
         // Touch-routing diagnostic for Issue #230 / #397. These logs must reach logcat (not just
         // the in-memory DebugLog buffer) so a CI run records them; DebugLog.log writes only to an
         // in-process circular buffer that the instrumented test cannot observe.
         const val TAG = "GB4PC_Overlay"
+
+        /**
+         * How long after a suppression ends a focus loss can still be the suppression's own. The
+         * loss follows the view's next layout pass and a round trip to the window manager, which
+         * take tens of milliseconds.
+         */
+        const val STALE_FOCUS_LOSS_MS = 1000L
     }
 
     fun show() {
@@ -118,6 +133,7 @@ class OverlayManager(
         }
 
         val view = createOverlayView()
+        windowHasFocus = false
         view.visibility = visibilityFor(suppressed)
         val params = createLayoutParams()
 
@@ -159,6 +175,11 @@ class OverlayManager(
     fun setSuppressed(suppressed: Boolean) {
         if (this.suppressed == suppressed) return
         this.suppressed = suppressed
+        // A suppressed window loses the focus, and the loss is delivered later, on a message of
+        // its own. If this suppression ends before that loss has arrived, it arrives with the
+        // button up, where it would read as a system surface covering the camera.
+        staleFocusLossUntilMs =
+            if (!suppressed && windowHasFocus) SystemClock.uptimeMillis() + STALE_FOCUS_LOSS_MS else 0L
         overlayView?.visibility = visibilityFor(suppressed)
         DebugLog.log(if (suppressed) "Overlay button suppressed" else "Overlay button restored")
     }
@@ -287,13 +308,18 @@ class OverlayManager(
                     // onWindowFocusChanged(false) fires immediately after show(); calling
                     // onFocusLost() here would hide the overlay the instant it appears (Issue #66).
                     if (!prefsManager.focusableOverlay) return
-                    // Issue #1500: a suppressed button's window has nothing to draw, and may
-                    // lose the focus for that reason, without any system surface having covered
-                    // the camera. Whether Android takes it away has not been seen on a device; if
-                    // it does, reporting it would deactivate the overlay, which ends a locked
-                    // secure session.
+                    windowHasFocus = hasFocus
+                    // Issue #1500: a suppressed button's window has nothing to draw, and loses
+                    // the focus for that reason, without any system surface having covered the
+                    // camera. Reporting that loss would deactivate the overlay, which ends a
+                    // locked secure session.
                     if (suppressed) {
                         if (!hasFocus) DebugLog.log("Overlay lost window focus while its button is suppressed; ignored")
+                        return
+                    }
+                    if (!hasFocus && SystemClock.uptimeMillis() < staleFocusLossUntilMs) {
+                        staleFocusLossUntilMs = 0L
+                        DebugLog.log("Overlay lost window focus to a suppression that has ended; ignored")
                         return
                     }
                     if (hasFocus) {
