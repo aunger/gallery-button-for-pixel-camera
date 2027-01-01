@@ -30,6 +30,8 @@ import com.gb4pc.overlay.calculateOverlaySizePx
 import com.gb4pc.overlay.calculateOverlayXPx
 import com.gb4pc.overlay.calculateOverlayYPx
 import com.gb4pc.service.OverlayService
+import com.gb4pc.util.DebugLog
+import com.gb4pc.util.PermissionHelper
 import com.gb4pc.viewer.SessionTracker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
@@ -708,10 +710,21 @@ class E2EFixture(
         if (!waitForCondition(timeoutMs) { OverlayService.isButtonSuppressed == suppressed }) {
             fail(
                 "waitForButtonSuppressed: OverlayService.isButtonSuppressed did not become " +
-                    "$suppressed within $timeoutMs ms (isOverlayActive=${OverlayService.isOverlayActive}).",
+                    "$suppressed within $timeoutMs ms (isOverlayActive=${OverlayService.isOverlayActive}, " +
+                    "video read access=${PermissionHelper.hasVideoPermission(context)}). " +
+                    "GB4PC's debug log, newest last:\n${recentDebugLog()}",
             )
         }
     }
+
+    /**
+     * The last [count] entries of GB4PC's in-app debug log, one per line.
+     *
+     * The test runs in GB4PC's process, so it can read the log itself. A failure message is where
+     * these lines have to go: the log reaches logcat under the `GB4PC` tag, which
+     * `scripts/ci/test-support/filter_logcat.sh` does not keep in the CI artifact.
+     */
+    fun recentDebugLog(count: Int = 40): String = DebugLog.getEntries().takeLast(count).joinToString("\n") { it.message }
 
     /**
      * Taps the overlay, then polls screenshots until [expected] holds continuously for

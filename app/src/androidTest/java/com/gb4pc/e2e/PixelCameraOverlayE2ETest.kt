@@ -2,6 +2,7 @@ package com.gb4pc.e2e
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gb4pc.Constants
@@ -10,6 +11,7 @@ import com.gb4pc.e2e.visual.ColorMatch
 import com.gb4pc.e2e.visual.Rgb
 import com.gb4pc.e2e.visual.Screenshot
 import com.gb4pc.service.OverlayService
+import com.gb4pc.util.DebugLog
 import com.gb4pc.util.PermissionHelper
 import com.gb4pc.viewer.MediaItem
 import com.gb4pc.viewer.SessionTracker
@@ -264,10 +266,14 @@ class PixelCameraOverlayE2ETest {
 
     /**
      * In the experimental focusable mode the overlay deactivates when its window loses the input
-     * focus, and a hidden button's window loses it. That loss must not deactivate the overlay.
+     * focus. If hiding the button takes the focus from its window, that loss must not deactivate
+     * the overlay.
      *
      * The hold is what measures it: a deactivation by focus loss is immediate, so an overlay that
      * is still active after [FOCUS_LOSS_HOLD_MS] of suppression was not deactivated by one.
+     *
+     * Whether Android does take the focus from a window whose only view is hidden is not known,
+     * and the test passes either way; it writes which it saw to logcat.
      */
     @Test
     fun suppressionDoesNotDeactivateAFocusableOverlay() {
@@ -277,12 +283,20 @@ class PixelCameraOverlayE2ETest {
             fixture.launchPixelCamera()
             fixture.waitForOverlayActive()
 
+            val recordingStartedAt = System.currentTimeMillis()
             fixture.startRecording(sound = true)
             fixture.waitForButtonSuppressed(true)
             val stayedActive = !fixture.waitForCondition(FOCUS_LOSS_HOLD_MS) { !OverlayService.isOverlayActive }
+            // Under a tag the CI artifact keeps, so that a run tells.
+            val focusLossSeen =
+                DebugLog.getEntries().any {
+                    it.timestamp >= recordingStartedAt && it.message.startsWith(IGNORED_FOCUS_LOSS_LOG_PREFIX)
+                }
+            Log.i(E2E_LOG_TAG, "suppressionDoesNotDeactivateAFocusableOverlay: focus loss while suppressed seen=$focusLossSeen")
             assertTrue(
                 "A focusable overlay must stay active while its button is suppressed; it " +
-                    "deactivated within $FOCUS_LOSS_HOLD_MS ms",
+                    "deactivated within $FOCUS_LOSS_HOLD_MS ms (focus loss seen: $focusLossSeen). " +
+                    "GB4PC's debug log, newest last:\n${fixture.recentDebugLog()}",
                 stayedActive,
             )
 
@@ -378,5 +392,11 @@ class PixelCameraOverlayE2ETest {
 
         /** How long a suppressed focusable overlay is watched for a deactivation. */
         const val FOCUS_LOSS_HOLD_MS = 3_000L
+
+        /** How `OverlayManager` starts the debug-log line for a focus loss it ignored. */
+        const val IGNORED_FOCUS_LOSS_LOG_PREFIX = "Overlay lost window focus while its button is suppressed"
+
+        /** A logcat tag that `scripts/ci/test-support/filter_logcat.sh` keeps in the CI artifact. */
+        const val E2E_LOG_TAG = "GB4PC_E2E"
     }
 }
