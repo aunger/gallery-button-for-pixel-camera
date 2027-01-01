@@ -22,9 +22,9 @@ concurrency:
 env:
   PROJECT: gb4pc-firebase
   PROVIDER: projects/944312118997/locations/global/workloadIdentityPools/github/providers/github
-  # The physical run: model=frankel,version=36 (Pixel 10) and model=stallion,version=36 (Pixel 10a).
-  DEVICES: model=MediumPhone.arm,version=36
-  WITH_MOCK: 'true'
+  # Pixel 10 and Pixel 10a. The pilot used model=MediumPhone.arm,version=36 with WITH_MOCK.
+  DEVICES: model=frankel,version=36 model=stallion,version=36
+  WITH_MOCK: 'false'
 
 jobs:
   probe:
