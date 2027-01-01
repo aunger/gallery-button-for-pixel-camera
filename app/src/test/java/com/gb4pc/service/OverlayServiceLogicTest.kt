@@ -35,6 +35,7 @@ class OverlayServiceLogicTest {
     private var overlayLostCount = 0
     private var mediaObserverRegistered = false
     private var thumbnailObserverRegistered = false
+    private var camerasReleasedCount = 0
 
     // ── Subject under test ──────────────────────────────────────────────────
     private lateinit var logic: OverlayServiceLogic
@@ -54,6 +55,7 @@ class OverlayServiceLogicTest {
         overlayLostCount = 0
         mediaObserverRegistered = false
         thumbnailObserverRegistered = false
+        camerasReleasedCount = 0
 
         logic =
             OverlayServiceLogic(
@@ -72,7 +74,67 @@ class OverlayServiceLogicTest {
                 onUnregisterMediaObserver = { mediaObserverRegistered = false },
                 onRegisterThumbnailObserver = { thumbnailObserverRegistered = true },
                 onUnregisterThumbnailObserver = { thumbnailObserverRegistered = false },
+                onCamerasReleased = { camerasReleasedCount++ },
             )
+    }
+
+    // ── Issue #1500: the cameras-released signal ────────────────────────────
+
+    @Test
+    fun `cameras released is reported when the deactivation fires, not when it is scheduled`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        logic.onCameraUnavailable("0")
+
+        logic.onCameraAvailable("0")
+        assertEquals("The debounce has not run out yet", 0, camerasReleasedCount)
+
+        val runnableCaptor = argumentCaptor<Runnable>()
+        verify(handler).postDelayed(runnableCaptor.capture(), eq(0L))
+        runnableCaptor.firstValue.run()
+
+        assertEquals(1, camerasReleasedCount)
+    }
+
+    @Test
+    fun `a switch between cameras is not reported as cameras released`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        logic.onCameraUnavailable("0")
+
+        // The back camera is released and the front one acquired inside the debounce window.
+        logic.onCameraAvailable("0")
+        val runnableCaptor = argumentCaptor<Runnable>()
+        verify(handler).postDelayed(runnableCaptor.capture(), eq(0L))
+        logic.onCameraUnavailable("1")
+        verify(handler).removeCallbacks(runnableCaptor.firstValue)
+        // Even if the runnable had already been dequeued, it finds a camera in use.
+        runnableCaptor.firstValue.run()
+
+        assertEquals(0, camerasReleasedCount)
+        assertTrue(logic.isOverlayActive)
+    }
+
+    @Test
+    fun `cameras released is reported at once when the overlay is not active`() {
+        // Another app is in front, so the overlay never activates for this camera use.
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn("com.example.other")
+        logic.onCameraUnavailable("0")
+        assertFalse(logic.isOverlayActive)
+
+        logic.onCameraAvailable("0")
+
+        assertEquals(1, camerasReleasedCount)
+    }
+
+    @Test
+    fun `a deactivation by focus loss is not reported as cameras released`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        logic.onCameraUnavailable("0")
+
+        // The camera is still held, so a recording may be continuing behind the system surface.
+        logic.onOverlayFocusLost()
+
+        assertFalse(logic.isOverlayActive)
+        assertEquals(0, camerasReleasedCount)
     }
 
     // ── DT-05: multi-camera ─────────────────────────────────────────────────
