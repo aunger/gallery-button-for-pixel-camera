@@ -17,15 +17,18 @@ import com.gb4pc.util.DebugLog
  *   state is kept between reads: registering a recording callback does not deliver the current
  *   state, and two callbacks can arrive out of order.
  * - **File.** One of Pixel Camera's pending video rows has a file with space allocated. Rows are
- *   learned from [onVideoRowChanged], also while the overlay is inactive, because Pixel Camera
- *   can insert the row before the overlay activates. A row counts from its first reading above
- *   zero until it is found published or deleted; a pause writes nothing, so growth is not
- *   required.
+ *   learned from [onVideoRowChanged]. A row counts from its first reading above zero until it is
+ *   found published or deleted; a pause writes nothing, so growth is not required.
  *
- * Files are read only while the overlay is active: the file of each tracked row, every
- * [pollIntervalMs]. A row whose file cannot be read is looked up again, which is how the end of a
- * recording is noticed when the notification of the publish does not arrive: publishing renames
- * the file, so the pending file is gone.
+ * MediaStore and the files are read only while the overlay is active:
+ *
+ * - A row that changes while the overlay is inactive is only noted, and looked up when the
+ *   overlay activates. It has to be noted, because Pixel Camera can insert its row before the
+ *   overlay activates. It is not looked up then, because the service hears of every video row
+ *   that changes on the device for as long as it runs.
+ * - The file of each tracked row is read every [pollIntervalMs]. A row whose file cannot be read
+ *   is looked up again, which is how the end of a recording is noticed when the notification of
+ *   the publish does not arrive: publishing renames the file, so the pending file is gone.
  *
  * All Android access is behind the constructor's lambdas, so this class runs in plain JVM unit
  * tests, like [OverlayServiceLogic]. Every method is to be called on [handler]'s thread.
@@ -55,10 +58,19 @@ class RecordingDetector(
     /** The rows of [pendingFiles] whose file has been read with space allocated. */
     private val writtenRows = mutableSetOf<Long>()
 
+    /**
+     * The rows that changed while the overlay was inactive and have not been looked up, oldest
+     * first. Held to [MAX_NOTED_ROWS], so a folder of videos copied or deleted while the camera
+     * is closed costs nothing now and a bounded number of queries at the next activation.
+     */
+    private val notedRows = LinkedHashSet<Long>()
+
     private var pollRunnable: Runnable? = null
 
     fun onOverlayActivated() {
         overlayActive = true
+        notedRows.forEach(::lookUp)
+        notedRows.clear()
         evaluate()
     }
 
@@ -74,8 +86,15 @@ class RecordingDetector(
 
     /** MediaStore reported a change to video row [rowId]: an insert, an update, or a delete. */
     fun onVideoRowChanged(rowId: Long) {
+        if (!overlayActive) {
+            // Removed first, so that the row moves to the newest end.
+            notedRows.remove(rowId)
+            notedRows.add(rowId)
+            if (notedRows.size > MAX_NOTED_ROWS) notedRows.remove(notedRows.first())
+            return
+        }
         lookUp(rowId)
-        if (overlayActive) evaluate()
+        evaluate()
     }
 
     /**
@@ -97,6 +116,7 @@ class RecordingDetector(
     private fun forgetRows() {
         pendingFiles.clear()
         writtenRows.clear()
+        notedRows.clear()
     }
 
     /** Asks MediaStore about [rowId], and tracks the row or stops tracking it by the answer. */
@@ -154,5 +174,14 @@ class RecordingDetector(
     private fun cancelPoll() {
         pollRunnable?.let { handler.removeCallbacks(it) }
         pollRunnable = null
+    }
+
+    private companion object {
+        /**
+         * Pixel Camera inserts one row for a recording, or two for a time lapse, and the rows of
+         * the visit being opened are the newest to change. The rest is room for other apps' rows
+         * changing in the same moments.
+         */
+        const val MAX_NOTED_ROWS = 16
     }
 }

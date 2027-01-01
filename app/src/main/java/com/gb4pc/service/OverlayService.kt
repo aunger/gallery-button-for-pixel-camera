@@ -495,6 +495,9 @@ class OverlayService : Service() {
      * registered and the microphone signal works alone. The service does not prompt for it (the
      * permission-timing principle in SPEC section 2); the main screen does.
      *
+     * It hears of every video row that changes on the device, whichever app changed it. While the
+     * overlay is inactive the detector only notes the row, so that costs no MediaStore query.
+     *
      * Pending rows exist from API 29.
      */
     private fun registerVideoRowObserver() {

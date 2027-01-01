@@ -14,7 +14,8 @@ import org.mockito.kotlin.whenever
 /**
  * Unit tests for [RecordingDetector] (issue #1500): each signal alone, a pause, activation while
  * a recording is already running, a row that is deleted, a row that is published with no
- * notification, and a row left behind after the cameras are released.
+ * notification, rows that change while the overlay is inactive, and a row left behind after the
+ * cameras are released.
  *
  * The microphone, the MediaStore rows, and the files' disk usage are plain fields the tests set,
  * and the handler is a mock that keeps what is posted to it, so the tests run on the plain JVM
@@ -35,6 +36,7 @@ class RecordingDetectorTest {
     private val posted = mutableListOf<Runnable>()
     private val reported = mutableListOf<Boolean>()
     private var fileReads = 0
+    private val rowQueries = mutableListOf<Long>()
 
     private lateinit var detector: RecordingDetector
 
@@ -55,7 +57,10 @@ class RecordingDetectorTest {
             RecordingDetector(
                 handler = handler,
                 isCamcorderCaptureActive = { camcorderActive },
-                pendingRecordingPath = { pendingPaths[it] },
+                pendingRecordingPath = {
+                    rowQueries.add(it)
+                    pendingPaths[it]
+                },
                 allocatedBlocks = {
                     fileReads++
                     blocks[it]
@@ -281,10 +286,42 @@ class RecordingDetectorTest {
         insertPendingRow(7, "/dcim/a.mp4", allocated = 8)
         assertFalse(detector.isRecording)
         assertEquals("No file is read while the overlay is inactive", 0, fileReads)
+        assertTrue("MediaStore is not queried while the overlay is inactive", rowQueries.isEmpty())
 
         detector.onOverlayActivated()
 
         assertTrue(detector.isRecording)
+    }
+
+    /**
+     * The service hears of every video row that changes on the device, for as long as it runs. A
+     * folder of videos copied while the camera is closed must not cost a query for each.
+     */
+    @Test
+    fun `only the newest rows to change while the overlay is inactive are looked up at activation`() {
+        for (rowId in 1L..100L) detector.onVideoRowChanged(rowId)
+        insertPendingRow(101, "/dcim/a.mp4", allocated = 8)
+        assertTrue(rowQueries.isEmpty())
+
+        detector.onOverlayActivated()
+
+        assertTrue("Pixel Camera's row, the newest, must be among those looked up", detector.isRecording)
+        assertEquals((86L..101L).toList(), rowQueries)
+    }
+
+    @Test
+    fun `a row published while the overlay is inactive does not count at the next activation`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/a.mp4", allocated = 8)
+        // A focus loss in the focusable mode, with the recording still running.
+        detector.onOverlayDeactivated()
+
+        publishOrDeleteRow(7)
+        blocks.remove("/dcim/a.mp4")
+        detector.onOverlayActivated()
+
+        assertFalse(detector.isRecording)
+        assertTrue(posted.isEmpty())
     }
 
     @Test
