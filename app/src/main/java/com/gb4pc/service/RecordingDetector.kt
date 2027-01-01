@@ -52,11 +52,18 @@ class RecordingDetector(
 
     private var overlayActive = false
 
-    /** Pixel Camera's pending video rows, by MediaStore id, each with its file. */
-    private val pendingFiles = mutableMapOf<Long, String>()
+    /**
+     * One of Pixel Camera's pending video rows.
+     *
+     * @property written Whether the file has been read with space allocated.
+     */
+    private class TrackedRow(
+        var path: String,
+        var written: Boolean = false,
+    )
 
-    /** The rows of [pendingFiles] whose file has been read with space allocated. */
-    private val writtenRows = mutableSetOf<Long>()
+    /** Pixel Camera's pending video rows, by MediaStore id. */
+    private val trackedRows = mutableMapOf<Long, TrackedRow>()
 
     /**
      * The rows that changed while the overlay was inactive and have not been looked up, oldest
@@ -114,8 +121,7 @@ class RecordingDetector(
     }
 
     private fun forgetRows() {
-        pendingFiles.clear()
-        writtenRows.clear()
+        trackedRows.clear()
         notedRows.clear()
     }
 
@@ -123,10 +129,9 @@ class RecordingDetector(
     private fun lookUp(rowId: Long) {
         val path = pendingRecordingPath(rowId)
         if (path == null) {
-            pendingFiles.remove(rowId)
-            writtenRows.remove(rowId)
+            trackedRows.remove(rowId)
         } else {
-            pendingFiles[rowId] = path
+            trackedRows.getOrPut(rowId) { TrackedRow(path) }.path = path
         }
     }
 
@@ -137,17 +142,17 @@ class RecordingDetector(
             return
         }
         // A copy, because a look-up can remove the row.
-        for ((rowId, path) in pendingFiles.toList()) {
-            val blocks = allocatedBlocks(path)
+        for ((rowId, row) in trackedRows.toList()) {
+            val blocks = allocatedBlocks(row.path)
             if (blocks == null) {
                 lookUp(rowId)
             } else if (blocks > 0L) {
-                writtenRows.add(rowId)
+                row.written = true
             }
         }
-        if (pendingFiles.isNotEmpty()) schedulePoll()
+        if (trackedRows.isNotEmpty()) schedulePoll()
         val microphone = isCamcorderCaptureActive()
-        val file = writtenRows.isNotEmpty()
+        val file = trackedRows.values.any { it.written }
         report(recording = microphone || file, signal = "microphone=$microphone, file=$file")
     }
 
