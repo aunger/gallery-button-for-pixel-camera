@@ -9,13 +9,21 @@ import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.provider.MediaStore
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import java.io.FileOutputStream
 
 /**
  * Mock camera activity for E2E testing.
@@ -34,6 +42,11 @@ import android.util.Log
  * (Bitmap.createBitmap filled with #00C853), saves it to MediaStore, and broadcasts
  * ACTION_SHUTTER_DONE when the row is queryable.
  *
+ * Supports a mock video recording via ACTION_START_RECORDING and ACTION_STOP_RECORDING
+ * (GB4PC issue #1500). While one runs, a pause control is drawn where the test says GB4PC's
+ * button sits, as Pixel Camera draws its own in place of its gallery button, and the feed
+ * around it stays green. See [startRecording] for what a recording does.
+ *
  * Declared with showWhenLocked + turnScreenOn so it can appear over the lock screen
  * when launched via STILL_IMAGE_CAMERA_SECURE for Tests 4a/5a.
  */
@@ -50,8 +63,36 @@ class MockCameraActivity : Activity() {
         /** Intent extra: MediaStore URI of the captured image (Uri, may be absent on error). */
         const val EXTRA_IMAGE_URI = "com.gb4pc.mockcamera.EXTRA_IMAGE_URI"
 
+        /**
+         * Start a mock video recording. The three EXTRA_CONTROL_* extras are required; they place
+         * the pause control. [EXTRA_SOUND] chooses which of GB4PC's two signals it produces.
+         */
+        const val ACTION_START_RECORDING = "com.gb4pc.mockcamera.ACTION_START_RECORDING"
+
+        /** Stop the mock video recording and remove the pause control. */
+        const val ACTION_STOP_RECORDING = "com.gb4pc.mockcamera.ACTION_STOP_RECORDING"
+
+        /** Boolean extra, default false: record with sound. */
+        const val EXTRA_SOUND = "com.gb4pc.mockcamera.EXTRA_SOUND"
+
+        /** Int extras: the pause control's left edge, top edge, and side, in screen pixels. */
+        const val EXTRA_CONTROL_LEFT = "com.gb4pc.mockcamera.EXTRA_CONTROL_LEFT"
+        const val EXTRA_CONTROL_TOP = "com.gb4pc.mockcamera.EXTRA_CONTROL_TOP"
+        const val EXTRA_CONTROL_SIZE = "com.gb4pc.mockcamera.EXTRA_CONTROL_SIZE"
+
         /** GREEN color (#00C853) used for the background view and synthetic captures. */
         private const val GREEN_COLOR = 0xFF00C853.toInt()
+
+        /** The pause control while recording (#D500F9), and once a tap has paused it (#FF6D00). */
+        private const val PAUSE_CONTROL_COLOR = 0xFFD500F9.toInt()
+        private const val PAUSED_CONTROL_COLOR = 0xFFFF6D00.toInt()
+
+        private const val AUDIO_SAMPLE_RATE = 44100
+
+        /** Bytes written to the pending video file, so that it has space allocated. */
+        private const val RECORDING_BYTES = 256 * 1024
+
+        private const val RECORDING_NAME_PREFIX = "mock_recording_"
 
         private const val CAPTURE_WIDTH = 1920
         private const val CAPTURE_HEIGHT = 1080
@@ -70,7 +111,20 @@ class MockCameraActivity : Activity() {
     private var cameraDevice: CameraDevice? = null
 
     // -------------------------------------------------------------------------
-    // Shutter broadcast receiver
+    // Recording state
+    // -------------------------------------------------------------------------
+
+    /** The pause control, present exactly while a mock recording runs. */
+    private var pauseControl: View? = null
+
+    /** The capture of a recording with sound. */
+    private var audioRecord: AudioRecord? = null
+
+    /** The pending video row of a recording without sound. */
+    private var recordingUri: Uri? = null
+
+    // -------------------------------------------------------------------------
+    // Shutter and recording broadcast receiver
     // -------------------------------------------------------------------------
 
     private val shutterReceiver =
@@ -79,8 +133,10 @@ class MockCameraActivity : Activity() {
                 context: Context,
                 intent: Intent,
             ) {
-                if (intent.action == ACTION_SHUTTER) {
-                    triggerCapture()
+                when (intent.action) {
+                    ACTION_SHUTTER -> triggerCapture()
+                    ACTION_START_RECORDING -> startRecording(intent)
+                    ACTION_STOP_RECORDING -> stopRecording()
                 }
             }
         }
@@ -156,7 +212,10 @@ class MockCameraActivity : Activity() {
         try {
             registerReceiver(
                 shutterReceiver,
-                IntentFilter(ACTION_SHUTTER),
+                IntentFilter(ACTION_SHUTTER).apply {
+                    addAction(ACTION_START_RECORDING)
+                    addAction(ACTION_STOP_RECORDING)
+                },
                 Context.RECEIVER_EXPORTED,
             )
             shutterReceiverRegistered = true
@@ -171,6 +230,8 @@ class MockCameraActivity : Activity() {
             unregisterReceiver(shutterReceiver)
             shutterReceiverRegistered = false
         }
+        // A camera app stops recording when it leaves the foreground.
+        stopRecording()
         closeCamera()
         stopCameraThread()
     }
@@ -292,6 +353,160 @@ class MockCameraActivity : Activity() {
         } else {
             Log.w(TAG, "pollUntilQueryable: timed out waiting for $uri")
             broadcastShutterDone(uri) // still signal so callers don't hang forever
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Mock video recording (GB4PC issue #1500)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Starts a mock recording and draws the pause control.
+     *
+     * Each kind of recording produces exactly one of the two signals GB4PC detects a recording
+     * by, so that a test of one kind proves that signal on its own:
+     *
+     * - With sound ([EXTRA_SOUND] true): a real audio capture from the `CAMCORDER` source, and no
+     *   video row. It needs RECORD_AUDIO, which the E2E task grants.
+     * - Without sound: a pending video row in `DCIM/Camera` whose file has been written to, and
+     *   no audio capture. The row is inserted here, at the record tap, and not when the activity
+     *   opens: on the emulator images an empty pending file already occupies space, which GB4PC
+     *   would read as a recording from the moment the row appeared.
+     */
+    private fun startRecording(intent: Intent) {
+        if (pauseControl != null) {
+            Log.w(TAG, "startRecording: already recording")
+            return
+        }
+        val size = intent.getIntExtra(EXTRA_CONTROL_SIZE, 0)
+        if (size <= 0) {
+            Log.e(TAG, "startRecording: the EXTRA_CONTROL_* extras are missing")
+            return
+        }
+        showPauseControl(
+            left = intent.getIntExtra(EXTRA_CONTROL_LEFT, 0),
+            top = intent.getIntExtra(EXTRA_CONTROL_TOP, 0),
+            size = size,
+        )
+        if (intent.getBooleanExtra(EXTRA_SOUND, false)) {
+            startCamcorderCapture()
+        } else {
+            recordingUri = writePendingVideo()
+        }
+        Log.d(TAG, "startRecording: sound=${audioRecord != null}, row=$recordingUri")
+    }
+
+    private fun stopRecording() {
+        val control = pauseControl ?: return
+        audioRecord?.let {
+            it.stop()
+            it.release()
+        }
+        audioRecord = null
+        recordingUri?.let { uri ->
+            // Publishing the row is what a camera does when it saves a recording.
+            contentResolver.update(
+                uri,
+                ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) },
+                null,
+                null,
+            )
+            // The file is not a video, so it is not left in the shared collection, where a later
+            // test's GB4PC would offer it as the newest media.
+            contentResolver.delete(uri, null, null)
+        }
+        recordingUri = null
+        (control.parent as ViewGroup).removeView(control)
+        pauseControl = null
+        Log.d(TAG, "stopRecording: stopped")
+    }
+
+    /**
+     * Draws the pause control at the given place on the screen. A tap turns it from
+     * [PAUSE_CONTROL_COLOR] to [PAUSED_CONTROL_COLOR] and back, so a test can see that its tap
+     * reached this activity.
+     */
+    private fun showPauseControl(
+        left: Int,
+        top: Int,
+        size: Int,
+    ) {
+        val root = findViewById<FrameLayout>(R.id.feed)
+        val rootOnScreen = IntArray(2).also { root.getLocationOnScreen(it) }
+        var paused = false
+        val control =
+            View(this).apply {
+                setBackgroundColor(PAUSE_CONTROL_COLOR)
+                setOnClickListener {
+                    paused = !paused
+                    setBackgroundColor(if (paused) PAUSED_CONTROL_COLOR else PAUSE_CONTROL_COLOR)
+                    Log.d(TAG, "pause control tapped: paused=$paused")
+                }
+            }
+        root.addView(
+            control,
+            FrameLayout.LayoutParams(size, size).apply {
+                leftMargin = left - rootOnScreen[0]
+                topMargin = top - rootOnScreen[1]
+            },
+        )
+        pauseControl = control
+    }
+
+    private fun startCamcorderCapture() {
+        try {
+            val minBufferSize =
+                AudioRecord.getMinBufferSize(
+                    AUDIO_SAMPLE_RATE,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                )
+            val record =
+                AudioRecord(
+                    MediaRecorder.AudioSource.CAMCORDER,
+                    AUDIO_SAMPLE_RATE,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    maxOf(minBufferSize, 4096),
+                )
+            record.startRecording()
+            audioRecord = record
+        } catch (e: SecurityException) {
+            Log.e(TAG, "startCamcorderCapture: RECORD_AUDIO is not granted: ${e.message}", e)
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "startCamcorderCapture: the capture could not be set up: ${e.message}", e)
+        }
+    }
+
+    /** Inserts a pending video row and writes to its file. Returns the row, or null on failure. */
+    private fun writePendingVideo(): Uri? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            Log.e(TAG, "writePendingVideo: pending rows need API 29")
+            return null
+        }
+        val values =
+            ContentValues().apply {
+                put(MediaStore.Video.Media.DISPLAY_NAME, "$RECORDING_NAME_PREFIX${System.currentTimeMillis()}.mp4")
+                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                put(MediaStore.Video.Media.RELATIVE_PATH, "DCIM/Camera")
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+        return try {
+            val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+            if (uri == null) {
+                Log.e(TAG, "writePendingVideo: insert returned null URI")
+                return null
+            }
+            contentResolver.openFileDescriptor(uri, "w")?.use { descriptor ->
+                FileOutputStream(descriptor.fileDescriptor).use { out ->
+                    out.write(ByteArray(RECORDING_BYTES))
+                    out.fd.sync()
+                }
+            }
+            uri
+        } catch (e: Exception) {
+            Log.e(TAG, "writePendingVideo failed: ${e.message}", e)
+            null
         }
     }
 

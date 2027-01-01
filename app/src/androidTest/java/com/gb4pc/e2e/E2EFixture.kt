@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Rect
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
@@ -25,6 +26,9 @@ import com.gb4pc.data.PrefsManager
 import com.gb4pc.e2e.visual.ColorMatch
 import com.gb4pc.e2e.visual.Rgb
 import com.gb4pc.e2e.visual.Screenshot
+import com.gb4pc.overlay.calculateOverlaySizePx
+import com.gb4pc.overlay.calculateOverlayXPx
+import com.gb4pc.overlay.calculateOverlayYPx
 import com.gb4pc.service.OverlayService
 import com.gb4pc.viewer.SessionTracker
 import org.junit.Assert.assertEquals
@@ -640,6 +644,73 @@ class E2EFixture(
         val y = (pos.yPercent / 100f * displayHeight).toInt()
 
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).click(x, y)
+    }
+
+    /**
+     * The rectangle GB4PC's button occupies on screen, in pixels: the window that
+     * `OverlayManager` lays out for the position in [PrefsManager].
+     */
+    fun overlayBounds(): Rect {
+        val (displayWidth, displayHeight) = displaySize()
+        val position = PrefsManager(context).getOverlayPosition(AspectRatioUtil.quantize(displayWidth, displayHeight))
+        val size = calculateOverlaySizePx(position.sizePercent, displayWidth, displayHeight)
+        val left = calculateOverlayXPx(position.xPercent, displayWidth, size)
+        val top = calculateOverlayYPx(position.yPercent, displayHeight, size)
+        return Rect(left, top, left + size, top + size)
+    }
+
+    // ── Video recording (issue #1500) ─────────────────────────────────────────
+
+    /**
+     * Starts a mock video recording in the mock camera, which must be in front.
+     *
+     * The mock draws its pause control (in [Rgb.PAUSE_CONTROL]) over [overlayBounds], as Pixel
+     * Camera draws its own where its gallery button was. With [sound] it captures audio from the
+     * `CAMCORDER` source and writes no video row; without, it inserts a pending video row and
+     * writes to its file, and captures no audio. So each kind of recording gives GB4PC exactly one
+     * of the two signals it detects a recording by.
+     *
+     * The action and extra names are `MockCameraActivity`'s, repeated here as literals for the
+     * reason [captureOnePhoto] gives.
+     */
+    fun startRecording(sound: Boolean) {
+        val bounds = overlayBounds()
+        context.sendBroadcast(
+            Intent("com.gb4pc.mockcamera.ACTION_START_RECORDING").apply {
+                setPackage(pcPackage)
+                putExtra("com.gb4pc.mockcamera.EXTRA_SOUND", sound)
+                putExtra("com.gb4pc.mockcamera.EXTRA_CONTROL_LEFT", bounds.left)
+                putExtra("com.gb4pc.mockcamera.EXTRA_CONTROL_TOP", bounds.top)
+                putExtra("com.gb4pc.mockcamera.EXTRA_CONTROL_SIZE", bounds.width())
+            },
+        )
+    }
+
+    /** Stops the mock recording [startRecording] began; the mock removes its pause control. */
+    fun stopRecording() {
+        context.sendBroadcast(
+            Intent("com.gb4pc.mockcamera.ACTION_STOP_RECORDING").apply { setPackage(pcPackage) },
+        )
+    }
+
+    /**
+     * Polls [OverlayService.isButtonSuppressed] until it equals [suppressed] or [timeoutMs]
+     * elapses, and fails in the second case.
+     *
+     * The default timeout is far above what GB4PC needs, which is one audio callback or one
+     * MediaStore notification and at most a few 0.5 s polls of the file: what it allows for is a
+     * slow emulator starting the mock's audio capture or its write.
+     */
+    fun waitForButtonSuppressed(
+        suppressed: Boolean,
+        timeoutMs: Long = 10_000L,
+    ) {
+        if (!waitForCondition(timeoutMs) { OverlayService.isButtonSuppressed == suppressed }) {
+            fail(
+                "waitForButtonSuppressed: OverlayService.isButtonSuppressed did not become " +
+                    "$suppressed within $timeoutMs ms (isOverlayActive=${OverlayService.isOverlayActive}).",
+            )
+        }
     }
 
     /**

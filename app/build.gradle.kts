@@ -465,6 +465,19 @@ tasks.register("connectedE2EAndroidTest") {
                 "android.permission.CAMERA",
             )
         }
+        // RECORD_AUDIO lets the mock camera capture from the CAMCORDER source during a mock
+        // recording with sound, which is what OverlayService's microphone signal detects
+        // (issue #1500).
+        e2eExecOps.exec {
+            commandLine(
+                e2eAdb.get(),
+                "shell",
+                "pm",
+                "grant",
+                "com.google.android.GoogleCamera",
+                "android.permission.RECORD_AUDIO",
+            )
+        }
         // Install mock gallery so tapOverlay() can navigate to it in visual E2E tests.
         e2eExecOps.exec { commandLine(e2eAdb.get(), "install", "-r", e2eMockGalleryApk.get().asFile.absolutePath) }
         // READ_MEDIA_IMAGES lets mock gallery query MediaStore for the last captured photo.
