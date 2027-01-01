@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
+import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
 import androidx.test.core.app.ApplicationProvider
@@ -433,5 +434,102 @@ class OverlayManagerRobolectricTest {
             ImageView.ScaleType.CENTER_CROP,
             overlayView.scaleType,
         )
+    }
+
+    // ── Issue #1500: suppression while Pixel Camera records ───────────────────
+
+    private fun overlayManagerWith(
+        focusable: Boolean,
+        onFocusLost: () -> Unit = {},
+        onFocusGained: () -> Unit = {},
+    ): OverlayManager {
+        val prefsManager: PrefsManager =
+            mock {
+                on { galleryPackage } doReturn null
+                on { getOverlayPosition(any()) } doReturn OverlayPosition.default()
+                on { focusableOverlay } doReturn focusable
+            }
+        return OverlayManager(
+            context = ApplicationProvider.getApplicationContext(),
+            prefsManager = prefsManager,
+            onFocusLost = onFocusLost,
+            onFocusGained = onFocusGained,
+        )
+    }
+
+    /** The overlay views currently added to the WindowManager. */
+    private fun overlayViews(): List<View> {
+        val context: Application = ApplicationProvider.getApplicationContext()
+        val shadowWm = shadowOf(context.getSystemService(WindowManager::class.java)) as ShadowWindowManagerImpl
+        return shadowWm.views
+    }
+
+    @Test
+    fun `a suppressed button is GONE in a window that stays added, and comes back as the same view`() {
+        val overlayManager = overlayManagerWith(focusable = false)
+        overlayManager.show()
+        val view = overlayViews().single() as ImageView
+        val thumbnail = BitmapDrawable(view.resources, Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888))
+        view.setImageDrawable(thumbnail)
+
+        overlayManager.setSuppressed(true)
+
+        assertEquals("A suppressed button must give up its window surface", View.GONE, view.visibility)
+        assertSame("Suppressing must not remove the window", view, overlayViews().single())
+
+        overlayManager.setSuppressed(false)
+
+        assertEquals(View.VISIBLE, view.visibility)
+        assertSame("The thumbnail the button showed must survive suppression", thumbnail, view.drawable)
+    }
+
+    @Test
+    fun `reshow keeps a button suppressed`() {
+        val overlayManager = overlayManagerWith(focusable = false)
+        overlayManager.show()
+        overlayManager.setSuppressed(true)
+        val before = overlayViews().single()
+
+        overlayManager.reshow()
+
+        val after = overlayViews().single()
+        assertNotSame("Precondition: reshow() builds a new view", before, after)
+        assertEquals("The new view must start suppressed", View.GONE, after.visibility)
+    }
+
+    @Test
+    fun `an overlay shown while suppressed starts GONE`() {
+        val overlayManager = overlayManagerWith(focusable = false)
+        overlayManager.setSuppressed(true)
+
+        overlayManager.show()
+
+        assertEquals(View.GONE, overlayViews().single().visibility)
+    }
+
+    /**
+     * In the focusable mode a focus loss deactivates the overlay, which ends a locked secure
+     * session. A suppressed button's window loses the focus because it has no surface, not
+     * because a system surface covered the camera, so that loss must not be reported.
+     */
+    @Test
+    fun `a focus loss while suppressed is not reported in the focusable mode`() {
+        var focusLost = 0
+        var focusGained = 0
+        val overlayManager =
+            overlayManagerWith(focusable = true, onFocusLost = { focusLost++ }, onFocusGained = { focusGained++ })
+        overlayManager.show()
+        val view = overlayViews().single()
+
+        overlayManager.setSuppressed(true)
+        view.onWindowFocusChanged(false)
+        assertEquals("Suppression must not read as a system surface covering the camera", 0, focusLost)
+
+        overlayManager.setSuppressed(false)
+        view.onWindowFocusChanged(true)
+        assertEquals("The focus returning with the button is reported as before", 1, focusGained)
+
+        view.onWindowFocusChanged(false)
+        assertEquals("A focus loss while the button is up is still reported", 1, focusLost)
     }
 }

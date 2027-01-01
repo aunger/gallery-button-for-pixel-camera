@@ -49,14 +49,15 @@ class SetupActivity : ComponentActivity() {
     }
 
     /**
-     * One launcher serves every runtime permission this flow asks for: the permission is an
+     * One launcher serves every runtime permission this flow asks for: the permissions are an
      * argument to `launch()`, not a property of the launcher, and both steps handle their result
      * the same way (in `onResume`). A launcher per permission only creates the chance of handing
-     * a step the wrong one.
+     * a step the wrong one. It takes several permissions because the Photos & Media step asks for
+     * photo and video access together.
      */
     private val permissionLauncher =
         registerForActivityResult(
-            ActivityResultContracts.RequestPermission(),
+            ActivityResultContracts.RequestMultiplePermissions(),
         ) { /* Handled in onResume */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,7 +126,7 @@ class SetupActivity : ComponentActivity() {
             activity = this,
             permission = permission,
             prefsManager = prefsManager,
-        ) { permissionLauncher.launch(permission) }
+        ) { permissionLauncher.launch(arrayOf(permission)) }
 
     private fun handleGrant(step: SetupStep) {
         when (step) {
@@ -136,7 +137,7 @@ class SetupActivity : ComponentActivity() {
             }
 
             SetupStep.MEDIA -> {
-                requestRuntimePermission(PermissionHelper.mediaPermission)
+                PermissionHelper.requestMediaPermissions(this, prefsManager) { permissionLauncher.launch(it) }
             }
 
             SetupStep.USAGE_ACCESS -> {

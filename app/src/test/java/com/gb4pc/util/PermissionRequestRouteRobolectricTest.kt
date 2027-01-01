@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.provider.Settings
 import com.gb4pc.data.PrefsManager
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -150,6 +151,48 @@ class PermissionRequestRouteRobolectricTest {
         assertEquals(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             shadowOf(activity).nextStartedActivity.action,
+        )
+    }
+
+    // ── Issue #1500: photo and video access asked for together ────────────────
+
+    @Test
+    fun `requestMediaPermissions asks for both permissions in one request and records both`() {
+        setRationale(false)
+        var requested: Array<String>? = null
+
+        PermissionHelper.requestMediaPermissions(activity, prefsManager) { requested = it }
+
+        assertArrayEquals(
+            "Photo and video access must go into one request, so Android shows one dialog",
+            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO),
+            requested,
+        )
+        assertTrue(prefsManager.hasRequestedRuntimePermission(Manifest.permission.READ_MEDIA_IMAGES))
+        assertTrue(prefsManager.hasRequestedRuntimePermission(Manifest.permission.READ_MEDIA_VIDEO))
+    }
+
+    /**
+     * The video permission has never been asked for on an install that denied photo access before
+     * GB4PC declared it. Its empty history must not reopen the dialog route: the two share a
+     * permission group, so Android would show nothing, and the tap would do nothing.
+     */
+    @Test
+    fun `requestMediaPermissions opens the app details page when photo access is permanently denied`() {
+        prefsManager.setRuntimePermissionRequested(Manifest.permission.READ_MEDIA_IMAGES, true)
+        setRationale(false)
+        var launched = false
+
+        PermissionHelper.requestMediaPermissions(activity, prefsManager) { launched = true }
+
+        assertFalse(launched)
+        assertEquals(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            shadowOf(activity).nextStartedActivity.action,
+        )
+        assertFalse(
+            "Nothing was asked, so nothing may be recorded as asked",
+            prefsManager.hasRequestedRuntimePermission(Manifest.permission.READ_MEDIA_VIDEO),
         )
     }
 }

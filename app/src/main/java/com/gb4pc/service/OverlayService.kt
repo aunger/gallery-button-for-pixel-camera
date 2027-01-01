@@ -12,11 +12,17 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
 import android.hardware.camera2.CameraManager
+import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
+import android.media.MediaRecorder
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.MediaStore
+import android.system.ErrnoException
+import android.system.Os
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.gb4pc.Constants
@@ -57,6 +63,24 @@ class OverlayService : Service() {
     private var mediaPermissionNotified = false
     private lateinit var mediaChangeDispatcher: MediaObserverRetry<List<MediaItem>>
     private lateinit var thumbnailChangeDispatcher: MediaObserverRetry<MediaItem?>
+
+    // Issue #1500: the two signals that say Pixel Camera is recording a video. Both registrations
+    // last as long as the service, not as long as the overlay: Pixel Camera can insert its video
+    // row before the overlay activates, and RecordingDetector ignores either signal while the
+    // overlay is inactive.
+    private lateinit var audioManager: AudioManager
+    private lateinit var videoRows: PixelCameraVideoRows
+    private lateinit var recordingDetector: RecordingDetector
+    private var recordingCallbackRegistered = false
+    private var videoRowObserver: ContentObserver? = null
+
+    private val recordingCallback =
+        object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
+                // The detector reads the current list itself: two callbacks can arrive out of order.
+                recordingDetector.onRecordingConfigsChanged()
+            }
+        }
 
     private val cameraCallback =
         object : CameraManager.AvailabilityCallback() {
@@ -140,6 +164,20 @@ class OverlayService : Service() {
                 },
             )
 
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        videoRows = PixelCameraVideoRows(contentResolver)
+        recordingDetector =
+            RecordingDetector(
+                handler = handler,
+                isCamcorderCaptureActive = ::isCamcorderCaptureActive,
+                pendingRecordingPath = videoRows::pendingRecordingPath,
+                allocatedBlocks = ::allocatedBlocks,
+                onRecordingChanged = { recording ->
+                    overlayManager.setSuppressed(recording)
+                    isButtonSuppressed = recording
+                },
+            )
+
         logic =
             OverlayServiceLogic(
                 hasUsageStatsPermission = { PermissionHelper.hasUsageStatsPermission(this) },
@@ -167,7 +205,18 @@ class OverlayService : Service() {
                 onUnregisterMediaObserver = ::unregisterMediaObserver,
                 onRegisterThumbnailObserver = ::registerThumbnailObserver,
                 onUnregisterThumbnailObserver = ::unregisterThumbnailObserver,
-                onOverlayStateChanged = { active -> isOverlayActive = active },
+                onOverlayStateChanged = { active ->
+                    isOverlayActive = active
+                    if (active) {
+                        // Again on each activation: the video permission can be granted while
+                        // the service runs.
+                        registerVideoRowObserver()
+                        recordingDetector.onOverlayActivated()
+                    } else {
+                        recordingDetector.onOverlayDeactivated()
+                    }
+                },
+                onCamerasReleased = recordingDetector::onCamerasReleased,
             )
     }
 
@@ -204,6 +253,8 @@ class OverlayService : Service() {
         startForeground(Constants.NOTIFICATION_ID, buildNotification())
         registerCameraCallbacks()
         registerScreenEventReceiver()
+        registerRecordingCallback()
+        registerVideoRowObserver()
         DebugLog.log("Service started")
         return START_STICKY
     }
@@ -212,6 +263,10 @@ class OverlayService : Service() {
         DebugLog.log("Service destroyed")
         isOverlayActive = false
         logic.reset()
+        recordingDetector.reset()
+        isButtonSuppressed = false
+        unregisterRecordingCallback()
+        unregisterVideoRowObserver()
         if (callbackRegistered) {
             cameraManager.unregisterAvailabilityCallback(cameraCallback)
             callbackRegistered = false
@@ -406,6 +461,86 @@ class OverlayService : Service() {
         }
     }
 
+    // ── Issue #1500: recording signals ──────────────────────────────────────
+
+    private fun registerRecordingCallback() {
+        if (recordingCallbackRegistered) return
+        audioManager.registerAudioRecordingCallback(recordingCallback, handler)
+        recordingCallbackRegistered = true
+    }
+
+    private fun unregisterRecordingCallback() {
+        if (!recordingCallbackRegistered) return
+        audioManager.unregisterAudioRecordingCallback(recordingCallback)
+        recordingCallbackRegistered = false
+    }
+
+    /**
+     * Microphone signal: some app is capturing audio with the `CAMCORDER` source, silenced or not.
+     * Needs no permission. The list does not say which app is capturing, and the overlay is active
+     * only while Pixel Camera is in front.
+     */
+    private fun isCamcorderCaptureActive(): Boolean =
+        audioManager.activeRecordingConfigurations.any {
+            it.clientAudioSource == MediaRecorder.AudioSource.CAMCORDER
+        }
+
+    /**
+     * File signal, the row that changed: tells [recordingDetector] which video row it was.
+     *
+     * Registered apart from the thumbnail and secure-session observers on the same collection.
+     * Those ignore which row changed, last only as long as the overlay or the session, and are
+     * gated on the image permission; this one needs [PermissionHelper.hasVideoPermission], without
+     * which the query for another app's row returns nothing. Without that permission nothing is
+     * registered and the microphone signal works alone. The service does not prompt for it (the
+     * permission-timing principle in SPEC section 2); the main screen does.
+     *
+     * It hears of every video row that changes on the device, whichever app changed it. While the
+     * overlay is inactive the detector only notes the row, so that costs no MediaStore query.
+     *
+     * Pending rows exist from API 29.
+     */
+    private fun registerVideoRowObserver() {
+        if (videoRowObserver != null) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        if (!PermissionHelper.hasVideoPermission(this)) {
+            DebugLog.log("Video read permission not granted; a recording without sound cannot be detected (issue #1500)")
+            return
+        }
+        val observer =
+            object : ContentObserver(handler) {
+                override fun onChange(
+                    selfChange: Boolean,
+                    uri: Uri?,
+                ) {
+                    val rowId = videoRows.rowIdOf(uri) ?: return
+                    recordingDetector.onVideoRowChanged(rowId)
+                }
+            }
+        contentResolver.registerContentObserver(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, observer)
+        videoRowObserver = observer
+        DebugLog.log("Video row observer registered")
+    }
+
+    private fun unregisterVideoRowObserver() {
+        videoRowObserver?.let {
+            contentResolver.unregisterContentObserver(it)
+            videoRowObserver = null
+        }
+    }
+
+    /**
+     * File signal, the file: the space the file at [path] occupies, in 512-byte blocks, or null
+     * when it cannot be read. It is `st_blocks` and not the size, which was seen to lag behind or
+     * to stand still while a pending file grew.
+     */
+    private fun allocatedBlocks(path: String): Long? =
+        try {
+            Os.stat(path).st_blocks
+        } catch (_: ErrnoException) {
+            null
+        }
+
     // H4: Query for all committed media items added after session start.
     // Used by mediaChangeDispatcher to populate the secure session.
     private fun queryAllMedia(sessionStartMs: Long): List<MediaItem> {
@@ -539,12 +674,22 @@ class OverlayService : Service() {
         const val ACTION_RESHOW_OVERLAY = "com.gb4pc.RESHOW_OVERLAY"
 
         /**
-         * True while the overlay is currently visible. Updated by the running service instance;
+         * True while the overlay is active, whether or not its button is suppressed (see
+         * [isButtonSuppressed]). Updated by the running service instance;
          * resets to false when the service is destroyed. Observable by E2E tests without binding.
          */
         @Volatile
         @JvmField
         var isOverlayActive: Boolean = false
+
+        /**
+         * True while the button of an active overlay is hidden because Pixel Camera is recording a
+         * video (issue #1500). [isOverlayActive] stays true meanwhile. Observable by E2E tests
+         * without binding.
+         */
+        @Volatile
+        @JvmField
+        var isButtonSuppressed: Boolean = false
 
         fun start(context: Context) {
             val intent = Intent(context, OverlayService::class.java)

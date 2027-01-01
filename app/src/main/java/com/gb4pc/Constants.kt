@@ -74,6 +74,11 @@ object Constants {
     // of giving up after one attempt. Total retry budget = MEDIA_OBSERVER_RETRY_MS x this value.
     const val MEDIA_OBSERVER_RETRY_MAX_ATTEMPTS = 5
 
+    // How often the file of a pending Pixel Camera video row is checked for allocated space while
+    // the overlay is active (issue #1500). The measurements in docs/video-recording-detection.md
+    // read it at this interval, and the interval adds to the file-signal times recorded there.
+    const val RECORDING_FILE_POLL_MS = 500L
+
     // Snackbar undo timeout
     const val UNDO_TIMEOUT_MS = 5000L
 
