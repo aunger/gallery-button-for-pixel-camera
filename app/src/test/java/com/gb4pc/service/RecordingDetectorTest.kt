@@ -282,6 +282,19 @@ class RecordingDetectorTest {
     }
 
     @Test
+    fun `another app's row changing does not read the tracked files again`() {
+        detector.onOverlayActivated()
+        insertPendingRow(7, "/dcim/a.mp4", allocated = 0)
+        val readsBefore = fileReads
+
+        detector.onVideoRowChanged(8)
+
+        assertEquals(listOf(7L, 8L), rowQueries)
+        assertEquals("A row that is not tracked must not cost a read of the tracked files", readsBefore, fileReads)
+        assertEquals("The poll of the tracked row must still be waiting", 1, posted.size)
+    }
+
+    @Test
     fun `a row inserted before the overlay activates is read on activation`() {
         insertPendingRow(7, "/dcim/a.mp4", allocated = 8)
         assertFalse(detector.isRecording)

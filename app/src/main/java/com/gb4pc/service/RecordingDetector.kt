@@ -100,8 +100,11 @@ class RecordingDetector(
             if (notedRows.size > MAX_NOTED_ROWS) notedRows.remove(notedRows.first())
             return
         }
+        // Every video row that changes on the device arrives here. One that was not tracked and
+        // still is not changes nothing, so the files are not read again for it.
+        val wasTracked = rowId in trackedRows
         lookUp(rowId)
-        evaluate()
+        if (wasTracked || rowId in trackedRows) evaluate()
     }
 
     /**
