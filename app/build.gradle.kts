@@ -455,28 +455,20 @@ tasks.register("connectedE2EAndroidTest") {
         // CI also installs this APK explicitly before invoking the task (see build.yml) because
         // relying solely on this doLast install caused test failures in CI; kept here for local runs.
         e2eExecOps.exec { commandLine(e2eAdb.get(), "install", "-r", e2eMockCameraApk.get().asFile.absolutePath) }
-        e2eExecOps.exec {
-            commandLine(
-                e2eAdb.get(),
-                "shell",
-                "pm",
-                "grant",
-                "com.google.android.GoogleCamera",
-                "android.permission.CAMERA",
-            )
-        }
         // RECORD_AUDIO lets the mock camera capture from the CAMCORDER source during a mock
         // recording with sound, which is what OverlayService's microphone signal detects
         // (issue #1500).
-        e2eExecOps.exec {
-            commandLine(
-                e2eAdb.get(),
-                "shell",
-                "pm",
-                "grant",
-                "com.google.android.GoogleCamera",
-                "android.permission.RECORD_AUDIO",
-            )
+        listOf("android.permission.CAMERA", "android.permission.RECORD_AUDIO").forEach { permission ->
+            e2eExecOps.exec {
+                commandLine(
+                    e2eAdb.get(),
+                    "shell",
+                    "pm",
+                    "grant",
+                    "com.google.android.GoogleCamera",
+                    permission,
+                )
+            }
         }
         // Install mock gallery so tapOverlay() can navigate to it in visual E2E tests.
         e2eExecOps.exec { commandLine(e2eAdb.get(), "install", "-r", e2eMockGalleryApk.get().asFile.absolutePath) }
