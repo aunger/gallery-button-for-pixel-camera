@@ -1,6 +1,6 @@
 {
   "name": "gb4pc-ersatz",
-  "description": "The ersatz plugin, pinned to one commit of aunger/ersatz. Apart from gb4pc-tools because dot-and-tilde's install script takes one repository and commit per marketplace.",
+  "description": "The ersatz plugin, pinned to one commit of aunger/ersatz.",
   "owner": {
     "name": "aunger"
   },

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# test_plugin_marketplace.sh: checks the .claude-plugin/marketplace.json of
-# .claude/gb4pc-tools and .claude/gb4pc-ersatz, the marketplaces
-# .claude/install-plugins.sh installs this repository's Claude Code plugins from.
+# test_plugin_marketplace.sh: checks the .claude-plugin/marketplace.json of each
+# marketplace .claude/install-plugins.sh installs this repository's Claude Code plugins
+# from; MARKETPLACES below lists them, each with its repository.
 #
-# Every entry must be a git-subdir source in the marketplace's one repository
-# (aunger/dot-and-tilde for gb4pc-tools, aunger/ersatz for gb4pc-ersatz), at
+# Every entry must be a git-subdir source in the marketplace's repository, at
 # plugins/<entry name>, pinned by a full 40-character commit SHA, and every entry
 # of a marketplace must carry the same SHA: dot-and-tilde's plugins are tested
 # together at one commit, and orchestrate's dependency on github-supplement
@@ -26,6 +25,8 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# <directory under .claude>=<repository its entries must pin>
+MARKETPLACES=(gb4pc-tools=aunger/dot-and-tilde gb4pc-ersatz=aunger/ersatz)
 
 PASS=0
 FAIL=0
@@ -76,8 +77,9 @@ PY
 $problems"
     fi
 }
-check_entries gb4pc-tools aunger/dot-and-tilde
-check_entries gb4pc-ersatz aunger/ersatz
+for marketplace in "${MARKETPLACES[@]}"; do
+    check_entries "${marketplace%%=*}" "${marketplace#*=}"
+done
 
 echo ""
 echo "=== (b) claude plugin validate accepts each marketplace ==="
@@ -88,7 +90,7 @@ if ! command -v claude > /dev/null 2>&1; then
         echo "  SKIP: the claude CLI is not on PATH"
     fi
 else
-    for marketplace in gb4pc-tools gb4pc-ersatz; do
+    for marketplace in "${MARKETPLACES[@]%%=*}"; do
         if output=$(claude plugin validate "$REPO_ROOT/.claude/$marketplace" 2>&1); then
             pass "claude plugin validate passed for $marketplace"
         else

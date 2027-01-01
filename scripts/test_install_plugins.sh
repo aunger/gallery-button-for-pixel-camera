@@ -34,8 +34,8 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
 # The upstream: a fixture install script that prints its name and arguments at the
-# pinned commit, then a later commit whose script says so. The pinned one exits with
-# FIXTURE_EXIT when its marketplace directory's name is FIXTURE_FAIL.
+# pinned commit, then a later commit whose script says so. The pinned one exits 3
+# for the marketplace directory FIXTURE_FAIL names.
 UPSTREAM="$TMP/upstream"
 git init -q "$UPSTREAM"
 mkdir -p "$UPSTREAM/.claude"
@@ -46,7 +46,7 @@ commit_script() {
     git -C "$UPSTREAM" rev-parse HEAD
 }
 # shellcheck disable=SC2016
-PINNED=$(commit_script 'echo "[fixture] pinned 0=$0 args=$*"; [[ "${1##*/}" != "${FIXTURE_FAIL:-}" ]] || exit "$FIXTURE_EXIT"' pinned)
+PINNED=$(commit_script 'echo "[fixture] pinned 0=$0 args=$*"; [[ "${1##*/}" != "${FIXTURE_FAIL:-}" ]] || exit 3' pinned)
 # shellcheck disable=SC2016
 commit_script 'echo "[fixture] later 0=$0 args=$*"' later > /dev/null
 git -C "$UPSTREAM" config uploadpack.allowAnySHA1InWant true
@@ -102,7 +102,7 @@ echo "=== (b) a failure on either marketplace is the run's, and does not stop th
 CASE_B="$TMP/b"
 make_case "$CASE_B" "$PINNED"
 for failing in gb4pc-tools gb4pc-ersatz; do
-    run_case "$CASE_B" FIXTURE_FAIL="$failing" FIXTURE_EXIT=3
+    run_case "$CASE_B" FIXTURE_FAIL="$failing"
     status=$?
     if [[ "$status" -eq 3 && "$(cat "$CASE_B/stdout")" == "$(both_runs "$CASE_B")" ]]; then
         pass "exit 3 from the fetched script on $failing is the run's exit 3, and both marketplaces are run"

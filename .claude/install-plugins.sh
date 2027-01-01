@@ -8,19 +8,18 @@
 # for each marketplace directory. They are the lines of "Installing from a
 # `SessionStart` hook" in the orchestrate plugin's README, except that the marketplaces
 # are found beside this file rather than through $CLAUDE_PROJECT_DIR, so a person can run
-# it by hand without setting that, and that there are two: dot-and-tilde's script refuses
-# a marketplace that pins more than one repository, and ersatz is in aunger/ersatz. See
-# the comment at the top of dot-and-tilde's script for what it does and prints: stdout is
-# one line per marketplace, which the hook passes into the session's context.
+# it by hand without setting that. "Claude Code plugins" in .claude/environment.md says why
+# there are two. See the comment at the top of dot-and-tilde's script for what it does and
+# prints: stdout is one line per marketplace, which the hook passes into the session's
+# context.
 #
 # The session-start hook's Step 0a runs it in cloud sessions; anywhere else, or to retry,
 # run it by hand. Every run fetches the pinned commit from github.com, with git, because
 # a cloud environment may allow only github.com. scripts/test_install_plugins.sh checks
 # this wiring.
 #
-# Exit status: 0 when both runs of dot-and-tilde's script succeed, otherwise the last
-# failing run's, since a failed run does not stop the next; or non-zero with nothing
-# installed when gb4pc-tools cannot be read or the fetch fails.
+# Exit status: non-zero when the fetch or either run fails. A failed fetch installs
+# nothing; a failed run does not stop the next.
 
 set -euo pipefail
 

@@ -52,13 +52,10 @@ fi
 # ───────────────────────────────────────────────────────────────────────────────
 # STEP 0a: Claude Code plugins.
 #
-# .claude/install-plugins.sh fetches aunger/dot-and-tilde's install script at the
-# commit .claude/gb4pc-tools pins and runs it on that marketplace and on
-# .claude/gb4pc-ersatz, which installs the plugins each lists, or moves them to a
-# new pin; see that file and "Claude Code plugins" in .claude/environment.md.  Its
-# stdout, one line per marketplace, reaches the session's context and says whether
-# the user has to run /reload-skills or restart, or names the plugins turned off for
-# this checkout, in which case it changes nothing in that marketplace.
+# .claude/install-plugins.sh installs the plugins the marketplaces in .claude list,
+# or moves them to a new pin; see that file and "Claude Code plugins" in
+# .claude/environment.md.  Its stdout reaches the session's context and says what,
+# if anything, the user has to do.
 #
 # Its failure, including a failed fetch, is reported rather than left to end the
 # hook under set -e, which would skip the Android and lint setup below.  It runs

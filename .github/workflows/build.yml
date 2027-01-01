@@ -88,7 +88,7 @@ jobs:
       - name: Install Claude Code
         # scripts/test_plugin_marketplace.sh runs `claude plugin validate` over
         # the marketplaces in .claude only when the claude CLI is on PATH; under
-        # GitHub Actions it fails those cases, rather than skipping it, when this step's
+        # GitHub Actions it fails that case, rather than skipping it, when this step's
         # CLI is missing. The version is exact, in scripts/claude-code/package.json,
         # so a new Claude Code release cannot change the verdict unseen. It sits
         # in a manifest rather than in this run: line because Dependabot reads a
