@@ -69,6 +69,7 @@ class OverlayService : Service() {
     // row before the overlay activates, and RecordingDetector ignores either signal while the
     // overlay is inactive.
     private lateinit var audioManager: AudioManager
+    private lateinit var videoRows: PixelCameraVideoRows
     private lateinit var recordingDetector: RecordingDetector
     private var recordingCallbackRegistered = false
     private var videoRowObserver: ContentObserver? = null
@@ -164,11 +165,12 @@ class OverlayService : Service() {
             )
 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        videoRows = PixelCameraVideoRows(contentResolver)
         recordingDetector =
             RecordingDetector(
                 handler = handler,
                 isCamcorderCaptureActive = ::isCamcorderCaptureActive,
-                pendingRecordingPath = ::queryPendingRecordingPath,
+                pendingRecordingPath = videoRows::pendingRecordingPath,
                 allocatedBlocks = ::allocatedBlocks,
                 onRecordingChanged = { recording ->
                     overlayManager.setSuppressed(recording)
@@ -508,8 +510,7 @@ class OverlayService : Service() {
                     selfChange: Boolean,
                     uri: Uri?,
                 ) {
-                    // A change to one row names it; a change to the collection as a whole does not.
-                    val rowId = uri?.lastPathSegment?.toLongOrNull() ?: return
+                    val rowId = videoRows.rowIdOf(uri) ?: return
                     recordingDetector.onVideoRowChanged(rowId)
                 }
             }
@@ -522,38 +523,6 @@ class OverlayService : Service() {
         videoRowObserver?.let {
             contentResolver.unregisterContentObserver(it)
             videoRowObserver = null
-        }
-    }
-
-    /**
-     * File signal, the row: the file of video row [rowId] if the row is pending and Pixel
-     * Camera's, else null. A query for a row by its id returns a pending row, which a query for
-     * the collection leaves out by default.
-     */
-    private fun queryPendingRecordingPath(rowId: Long): String? {
-        // Pending rows, and the two columns that describe them, exist from API 29.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        // DATA is deprecated as a way to open a file. It is used here for the path alone, which
-        // is what Os.stat takes; MediaProvider refuses to open another app's pending file anyway.
-        @Suppress("DEPRECATION")
-        val projection =
-            arrayOf(
-                MediaStore.MediaColumns.DATA,
-                MediaStore.MediaColumns.IS_PENDING,
-                MediaStore.MediaColumns.OWNER_PACKAGE_NAME,
-            )
-        val uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, rowId)
-        return try {
-            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-                if (!cursor.moveToFirst()) return@use null
-                val pending = cursor.getInt(1) == 1
-                val owner = cursor.getString(2)
-                if (pending && owner == Constants.PIXEL_CAMERA_PACKAGE) cursor.getString(0) else null
-            }
-        } catch (e: SecurityException) {
-            // The video permission was revoked after the observer was registered.
-            DebugLog.log("Video row query refused: ${e.message}")
-            null
         }
     }
 
