@@ -20,7 +20,8 @@ import com.gb4pc.util.DebugLog
  *   learned from [onVideoRowChanged]. A row counts from its first reading above zero until it is
  *   found published or deleted; a pause writes nothing, so growth is not required.
  *
- * MediaStore and the files are read only while the overlay is active:
+ * MediaStore is read only while the overlay is active, and so are the files, but for one read of
+ * each tracked file when the cameras are released ([onCamerasReleased]):
  *
  * - A row that changes while the overlay is inactive is only noted, and looked up when the
  *   overlay activates. It has to be noted, because Pixel Camera can insert its row before the
@@ -108,12 +109,19 @@ class RecordingDetector(
     }
 
     /**
-     * Every camera has been released, so nothing is recording. Forgetting the rows here keeps one
-     * that Pixel Camera leaves pending, after a crash for example, from hiding the button on a
-     * later visit.
+     * Every camera has been released, so nothing is recording.
+     *
+     * A row whose file has space allocated at this moment is one Pixel Camera left behind, after a
+     * crash for example, and forgetting it keeps it from hiding the button on a later visit. A row
+     * whose file is still empty is no leftover of a recording. Pixel Camera inserts one on entering
+     * Video mode and can record into it later, and a release can be as brief as a switch of
+     * cameras that outlasts the debounce. Such a row is noted, and looked up at the next
+     * activation like any row that changed while the overlay was inactive.
      */
     fun onCamerasReleased() {
+        val emptyRows = trackedRows.filterValues { !it.written && allocatedBlocks(it.path) == 0L }.keys
         forgetRows()
+        notedRows.addAll(emptyRows)
         if (overlayActive) evaluate()
     }
 
