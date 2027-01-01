@@ -70,7 +70,7 @@ class RealPixelCameraProbe {
         setUpDevice()
         startGb4pc()
         val observer = Observer().apply { start() }
-        launch("android.media.action.VIDEO_CAMERA")
+        launch("android.media.action.${if (mock) "STILL_IMAGE_CAMERA" else "VIDEO_CAMERA"}")
         dismissFirstRunScreens()
         placeButton()
         for (mode in listOf("Video", "Pan", "Time Lapse", "Time Lapse")) {
@@ -194,10 +194,10 @@ class RealPixelCameraProbe {
         )
 
     private fun startGb4pc() {
-        PrefsManager(context).run {
-            isSetupCompleted = true
-            isServiceEnabled = true
-        }
+        // With no gallery chosen, a tap on the button while locked opens no viewer. Any installed
+        // app will do as the choice.
+        val photos = "com.google.android.apps.photos"
+        fixture.seedGalleryPrefs(if (PermissionHelper.isAppInstalled(context, photos)) photos else "com.android.settings")
         OverlayService.start(context)
         pause(2.0)
     }
