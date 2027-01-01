@@ -1,5 +1,6 @@
 package com.gb4pc.probe
 
+import android.app.KeyguardManager
 import android.app.UiAutomation
 import android.content.Context
 import android.database.ContentObserver
@@ -10,25 +11,39 @@ import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.system.Os
 import android.util.Log
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gb4pc.Constants
+import com.gb4pc.data.AspectRatioUtil
+import com.gb4pc.data.OverlayPosition
+import com.gb4pc.data.PrefsManager
+import com.gb4pc.e2e.E2EFixture
+import com.gb4pc.service.OverlayService
 import com.gb4pc.util.PermissionHelper
+import com.gb4pc.viewer.SessionTracker
 import org.junit.Assert.assertTrue
+import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
 
 /**
- * Temporary probe for issue #1500, for a physical Pixel with the genuine Pixel Camera. It drives
- * the camera through every recording mode and logs, under the tag PROBE, what GB4PC could see:
- * the pending video row, the disk space its file uses, and microphone use. Steps that do not
- * work are logged rather than failed, so that one run reports as much as it can.
+ * Temporary probe for PR #1505, for a physical Pixel with the genuine Pixel Camera. With GB4PC
+ * running and its button over Pixel Camera's gallery button, it records in each mode that has a
+ * signal of its own, and logs under the tag PROBE what issues #1507, #1508, #1506 and #1512 ask:
+ * whether the pause control is uncovered and can be tapped, when the button goes and returns,
+ * what an idle pending row occupies, what the microphone does while idle, and what the
+ * thumbnail and the secure viewer show after a recording. Steps that do not work are logged
+ * rather than failed, so that one run reports as much as it can.
  */
 @RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class RealPixelCameraProbe {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = instrumentation.targetContext
@@ -47,53 +62,171 @@ class RealPixelCameraProbe {
 
     private fun pause(seconds: Double) = Thread.sleep((seconds * 1000).toLong())
 
+    private val fixture = E2EFixture(context, automation)
+    private var mock = false
+
     @Test
-    fun signalsInEveryRecordingMode() {
+    fun step1_unlocked() {
         setUpDevice()
-        val observer = Observer()
-        observer.start()
-
-        launch("android.media.action.STILL_IMAGE_CAMERA")
-        dismissFirstRunScreens()
-        pause(4.0)
-        look("photo")
-        holdShutter()
-
+        startGb4pc()
+        val observer = Observer().apply { start() }
         launch("android.media.action.VIDEO_CAMERA")
         dismissFirstRunScreens()
-        for (mode in listOf("Video", "Blur", "Pan", "Slow Motion", "Time Lapse", "Time Lapse")) {
+        placeButton()
+        for (mode in listOf("Video", "Pan", "Time Lapse", "Time Lapse")) {
             val chip = tapChip(mode)
             log("=== $mode, idle: $chip")
-            if (chip == null) continue
+            if (chip == null && !mock) continue
             pause(3.0)
             dismissFirstRunScreens()
-            pause(4.0)
+            pause(7.0)
+            state("$mode idle")
             look("$mode-idle")
-            log("=== $mode: tap record: ${tapShutter()}")
-            pause(7.0)
-            look("$mode-recording")
-            log("=== $mode: tap pause: ${tapPause()}")
-            pause(4.0)
-            log("=== $mode: tap stop: ${tapShutter()}")
-            pause(7.0)
+            recordWithGb4pc(mode)
         }
-        look("end")
-
         observer.stop()
         sh("am force-stop $camera")
+        pause(2.0)
     }
 
-    /** Holds the shutter in Photo mode, which records a quick video for as long as it is held. */
-    private fun holdShutter() {
-        val b = bounds(shutter() ?: return log("hold: no shutter element"))
-        log("=== long press: hold")
-        automation.executeShellCommand("input swipe ${b.centerX()} ${b.centerY()} ${b.centerX()} ${b.centerY()} 7000").close()
-        pause(4.0)
-        look("long-press")
-        pause(5.0)
-        log("=== long press: released")
-        pause(5.0)
+    @Test
+    fun step2_fromTheLockScreen() {
+        setUpDevice()
+        startGb4pc()
+        val observer = Observer().apply { start() }
+        sh("settings put secure lock_screen_lock_after_timeout 0")
+        log("=== LOCK SCREEN: set-pin: ${sh("locksettings set-pin 1234")}")
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        log("device secure=${keyguard.isDeviceSecure}")
+        try {
+            fixture.lockScreen()
+            fixture.launchSecureCamera()
+            pause(3.0)
+            dismissFirstRunScreens()
+            state("locked, camera open")
+            look("locked-photo-mode")
+            log("take photo: ${if (mock) "mock".also { fixture.captureOnePhoto() } else tapShutter()}")
+            pause(8.0)
+            session("after the photo")
+            log("to Video: ${tapVideoMode()}")
+            pause(3.0)
+            dismissFirstRunScreens()
+            pause(3.0)
+            look("locked-video-idle")
+            recordWithGb4pc("Locked Video")
+            log("keyguard locked=${keyguard.isKeyguardLocked}")
+            session("after the recording")
+            fixture.tapOverlay()
+            pause(4.0)
+            log("after tapping the button: front=${fixture.foregroundPackage()}")
+            look("secure-viewer")
+            val metrics = context.resources.displayMetrics
+            val y = metrics.heightPixels / 2
+            sh("input swipe ${metrics.widthPixels * 9 / 10} $y ${metrics.widthPixels / 10} $y 200")
+            pause(3.0)
+            look("secure-viewer-next")
+        } catch (e: Throwable) {
+            log("LOCK SCREEN part failed: $e")
+            look("locked-failure")
+        } finally {
+            try {
+                fixture.dismissSecureKeyguard()
+            } catch (e: Throwable) {
+                log("dismissing the keyguard failed: $e")
+            }
+            log("clear pin: ${sh("locksettings clear --old 1234")}")
+            observer.stop()
+            sh("am force-stop $camera")
+            OverlayService.stop(context)
+        }
     }
+
+    /** Records, pauses, resumes and stops, timing GB4PC's button against each tap. */
+    private fun recordWithGb4pc(mode: String) {
+        val idle = pauseControl()
+        log("=== $mode: tap record: ${if (mock) "mock".also { fixture.startRecording(mode.endsWith("Video")) } else tapShutter()}")
+        log("RESULT $mode: suppressed after ${timeUntil(12_000) { OverlayService.isButtonSuppressed }}")
+        pause(4.0)
+        state("$mode recording")
+        look("$mode-recording")
+        val before = pauseControl()
+        log("=== $mode: tap pause: ${tapPause()}")
+        pause(1.5)
+        log("RESULT $mode: control before recording=$idle, before the tap=$before, after it=${pauseControl()}")
+        pause(3.0)
+        state("$mode paused")
+        look("$mode-paused")
+        log("=== $mode: tap resume: ${tapPause()}")
+        pause(3.0)
+        state("$mode resumed")
+        log("=== $mode: tap stop: ${if (mock) "mock".also { fixture.stopRecording() } else tapShutter()}")
+        log("RESULT $mode: restored after ${timeUntil(12_000) { !OverlayService.isButtonSuppressed }}")
+        pause(5.0)
+        state("$mode stopped")
+        look("$mode-stopped")
+    }
+
+    private fun pauseControl(): String? =
+        nodes().firstOrNull { it.viewIdResourceName.orEmpty().endsWith("pause_resume_button") }?.contentDescription?.toString()
+
+    private fun timeUntil(
+        limitMs: Long,
+        condition: () -> Boolean,
+    ): String {
+        val start = SystemClock.elapsedRealtime()
+        while (SystemClock.elapsedRealtime() - start < limitMs) {
+            if (condition()) return "${SystemClock.elapsedRealtime() - start} ms"
+            Thread.sleep(20)
+        }
+        return "NOT within $limitMs ms"
+    }
+
+    private fun state(name: String) =
+        log(
+            "STATE $name: overlayActive=${OverlayService.isOverlayActive} suppressed=${OverlayService.isButtonSuppressed} " +
+                "button=${fixture.overlayBounds().toShortString()}",
+        )
+
+    private fun session(name: String) =
+        log(
+            "SESSION $name: active=${SessionTracker.instance.isSessionActive} " +
+                SessionTracker.instance.getSessionMedia().map { "${it.uri} video=${it.isVideo}" },
+        )
+
+    private fun startGb4pc() {
+        PrefsManager(context).run {
+            isSetupCompleted = true
+            isServiceEnabled = true
+        }
+        OverlayService.start(context)
+        pause(2.0)
+    }
+
+    /** Puts GB4PC's button exactly over Pixel Camera's gallery button. */
+    private fun placeButton() {
+        val target = nodes().firstOrNull { it.viewIdResourceName.orEmpty().endsWith("thumbnail_button") }
+        if (target == null) return log("place: no gallery button found, keeping the default position")
+        val b = bounds(target)
+        val screen = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        val (w, h) = screen.width() to screen.height()
+        PrefsManager(context).saveOverlayPosition(
+            AspectRatioUtil.quantize(w, h),
+            OverlayPosition(
+                xPercent = 100f * b.exactCenterX() / w,
+                yPercent = 100f * b.exactCenterY() / h,
+                sizePercent = 100f * b.width() / w,
+            ),
+        )
+        OverlayService.reshowOverlay(context)
+        pause(1.0)
+        log("place: gallery button ${b.toShortString()}, GB4PC's button ${fixture.overlayBounds().toShortString()}")
+    }
+
+    private fun tapVideoMode(): String? =
+        nodes()
+            .firstOrNull { n ->
+                n.viewIdResourceName.orEmpty().endsWith("video_supermode") || n.contentDescription?.toString() == "Switch to Video Camera"
+            }?.let { tapNode(it) } ?: tapChip("Video")
 
     private fun setUpDevice() {
         val props = listOf("ro.product.model", "ro.build.version.sdk", "ro.build.fingerprint")
@@ -102,6 +235,7 @@ class RealPixelCameraProbe {
         log("camera path: $path")
         log("camera version: " + sh("dumpsys package $camera").lines().filter { "versionName" in it }.map { it.trim() })
         assertTrue("Pixel Camera is not installed on this device", path.startsWith("package:"))
+        mock = "versionName=1.0.test" in sh("dumpsys package $camera")
 
         sh("input keyevent KEYCODE_WAKEUP")
         sh("wm dismiss-keyguard")
@@ -115,7 +249,8 @@ class RealPixelCameraProbe {
         }
         log(
             "GB4PC grants: overlay=${PermissionHelper.hasOverlayPermission(context)} " +
-                "usage=${PermissionHelper.hasUsageStatsPermission(context)} media=${PermissionHelper.hasMediaPermission(context)}",
+                "usage=${PermissionHelper.hasUsageStatsPermission(context)} media=${PermissionHelper.hasMediaPermission(context)} " +
+                "video=${PermissionHelper.hasVideoPermission(context)}",
         )
     }
 
@@ -266,7 +401,8 @@ class RealPixelCameraProbe {
     }
 
     private companion object {
-        const val SHOT_DIR = "/sdcard/Download/probe"
+        // Outside shared storage, so that no screenshot reaches MediaStore and GB4PC's thumbnail.
+        const val SHOT_DIR = "/data/local/tmp/probe"
         const val POLL_MS = 500L
     }
 }

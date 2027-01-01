@@ -3,8 +3,8 @@ name: Probe for issue 1500
 # Temporary, and never meant for main: runs the real Pixel Camera probe (issue #1500) on Firebase
 # Test Lab. Google trusts this repository's token on this branch only, so no key is stored.
 #
-# Every run spends one of the day's few free Test Lab runs, hence the path filter. DEVICE picks
-# the phone; WITH_MOCK installs the mock camera, for virtual devices, which have no Pixel Camera.
+# Every run spends one of the day's few free Test Lab runs, hence the path filter. DEVICES lists
+# the phones, one run each; WITH_MOCK installs the mock camera, for virtual devices, which have no Pixel Camera.
 on:
   push:
     branches: [gcloud-test-lab]
@@ -22,8 +22,9 @@ concurrency:
 env:
   PROJECT: gb4pc-firebase
   PROVIDER: projects/944312118997/locations/global/workloadIdentityPools/github/providers/github
-  DEVICE: model=cubs,version=37,locale=en,orientation=portrait
-  WITH_MOCK: 'false'
+  # The physical run: model=frankel,version=36 (Pixel 10) and model=stallion,version=36 (Pixel 10a).
+  DEVICES: model=MediumPhone.arm,version=36
+  WITH_MOCK: 'true'
 
 jobs:
   probe:
@@ -72,6 +73,9 @@ jobs:
       - name: Run the probe on Test Lab
         run: |
           extra=()
+          for device in $DEVICES; do
+            extra+=("--device=$device,locale=en,orientation=portrait")
+          done
           if [[ "$WITH_MOCK" == true ]]; then
             extra+=(--additional-apks=e2e-mock-camera/build/outputs/apk/debug/e2e-mock-camera-debug.apk)
           fi
@@ -79,9 +83,9 @@ jobs:
             --app=app/build/outputs/apk/debug/app-debug.apk \
             --test=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
             --test-targets="class com.gb4pc.probe.RealPixelCameraProbe" \
-            --device="$DEVICE" --timeout=10m \
+            --timeout=15m \
             --no-record-video --no-performance-metrics --no-auto-google-login \
-            --directories-to-pull=/sdcard/Download/probe \
+            --directories-to-pull=/data/local/tmp/probe \
             --results-dir="run-$GITHUB_RUN_ID" "${extra[@]}" 2>&1 | tee run.txt
 
       - name: Fetch and print the results
@@ -91,7 +95,10 @@ jobs:
           mkdir -p results
           gcloud storage cp -r "gs://$bucket/run-$GITHUB_RUN_ID/*" results/ > /dev/null
           find results -type f | grep -v '\.apk$'
-          find results -name logcat -exec grep -hE ' PROBE *:|AndroidRuntime' {} +
+          for log in results/*/logcat; do
+            echo "######## $log"
+            grep -hE ' (PROBE|GB4PC) *:|FATAL EXCEPTION' "$log" || true
+          done
 
       - name: Upload the results
         if: always() && hashFiles('run.txt') != ''
