@@ -47,6 +47,7 @@ class OverlayServiceRecordingRobolectricTest {
     private val audioManager = shadowOf(app.getSystemService(Context.AUDIO_SERVICE) as AudioManager)
 
     private lateinit var controller: ServiceController<OverlayService>
+    private var destroyed = false
 
     @Before
     fun setUp() {
@@ -59,7 +60,12 @@ class OverlayServiceRecordingRobolectricTest {
     @After
     fun tearDown() {
         // onDestroy clears the companion-object flags these tests read.
+        if (!destroyed) destroyService()
+    }
+
+    private fun destroyService() {
         controller.destroy()
+        destroyed = true
     }
 
     /** Creates and starts the service through its real `onCreate` and `onStartCommand`. */
@@ -215,7 +221,7 @@ class OverlayServiceRecordingRobolectricTest {
         setActiveCapture(MediaRecorder.AudioSource.CAMCORDER)
         assertTrue(OverlayService.isButtonSuppressed)
 
-        controller.destroy()
+        destroyService()
 
         assertFalse(OverlayService.isButtonSuppressed)
         assertEquals(0, videoObserverCount())
