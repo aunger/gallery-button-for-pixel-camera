@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # test_install_plugins.sh: tests the wiring of .claude/install-plugins.sh, which
 # fetches aunger/dot-and-tilde's install script at the commit .claude/gb4pc-tools
-# pins and runs it. That script's own behaviour is tested in dot-and-tilde.
+# pins and runs it on that marketplace and on .claude/gb4pc-ersatz. That script's own
+# behaviour is tested in dot-and-tilde.
 #
 # No network: each case copies install-plugins.sh into a fixture checkout beside a
-# fixture marketplace, whose url a git insteadOf rule maps to a local repository
+# fixture gb4pc-tools marketplace, whose url a git insteadOf rule maps to a local repository
 # holding a fixture install script at two commits. GIT_ALLOW_PROTOCOL=file refuses
 # every other URL, so a fetch from anywhere but the marketplace's url fails here.
 #
@@ -32,8 +33,9 @@ export GIT_ALLOW_PROTOCOL=file
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
-# The upstream: a fixture install script that prints its name, arguments and status
-# at the pinned commit, then a later commit whose script says so.
+# The upstream: a fixture install script that prints its name and arguments at the
+# pinned commit, then a later commit whose script says so. The pinned one exits 3
+# for the marketplace directory FIXTURE_FAIL names.
 UPSTREAM="$TMP/upstream"
 git init -q "$UPSTREAM"
 mkdir -p "$UPSTREAM/.claude"
@@ -44,7 +46,7 @@ commit_script() {
     git -C "$UPSTREAM" rev-parse HEAD
 }
 # shellcheck disable=SC2016
-PINNED=$(commit_script 'echo "[fixture] pinned 0=$0 args=$*"; exit "${FIXTURE_EXIT:-0}"' pinned)
+PINNED=$(commit_script 'echo "[fixture] pinned 0=$0 args=$*"; [[ "${1##*/}" != "${FIXTURE_FAIL:-}" ]] || exit 3' pinned)
 # shellcheck disable=SC2016
 commit_script 'echo "[fixture] later 0=$0 args=$*"' later > /dev/null
 git -C "$UPSTREAM" config uploadpack.allowAnySHA1InWant true
@@ -78,9 +80,14 @@ if run_case "$CASE_A"; then
 else
     fail "the run should exit 0; stderr: $(cat "$CASE_A/stderr")"
 fi
-expected="[fixture] pinned 0=install-plugins.sh args=$CASE_A/repo/.claude/gb4pc-tools"
+# both_runs <case dir>: the stdout of a run that reaches both marketplaces.
+both_runs() {
+    printf '[fixture] pinned 0=install-plugins.sh args=%s\n' \
+        "$1/repo/.claude/gb4pc-tools" "$1/repo/.claude/gb4pc-ersatz"
+}
+expected=$(both_runs "$CASE_A")
 if [[ "$(cat "$CASE_A/stdout")" == "$expected" ]]; then
-    pass "stdout is the pinned script's one line, given the marketplace directory beside install-plugins.sh"
+    pass "stdout is the pinned script's line for gb4pc-tools, then for gb4pc-ersatz, each beside install-plugins.sh"
 else
     fail "stdout should be '$expected', got: $(cat "$CASE_A/stdout")"
 fi
@@ -91,16 +98,18 @@ else
 fi
 
 echo ""
-echo "=== (b) the fetched script's exit status is the run's ==="
+echo "=== (b) a failure on either marketplace is the run's, and does not stop the other ==="
 CASE_B="$TMP/b"
 make_case "$CASE_B" "$PINNED"
-run_case "$CASE_B" FIXTURE_EXIT=3
-status=$?
-if [[ "$status" -eq 3 ]]; then
-    pass "exit 3 from the fetched script is the run's exit 3"
-else
-    fail "the run should exit 3, got $status"
-fi
+for failing in gb4pc-tools gb4pc-ersatz; do
+    run_case "$CASE_B" FIXTURE_FAIL="$failing"
+    status=$?
+    if [[ "$status" -eq 3 && "$(cat "$CASE_B/stdout")" == "$(both_runs "$CASE_B")" ]]; then
+        pass "exit 3 from the fetched script on $failing is the run's exit 3, and both marketplaces are run"
+    else
+        fail "with $failing failing, the run should exit 3 after running both, got $status and: $(cat "$CASE_B/stdout")"
+    fi
+done
 
 echo ""
 echo "=== (c) a pin the url does not have fails the run, and runs nothing ==="
