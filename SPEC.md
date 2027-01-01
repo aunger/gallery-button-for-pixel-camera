@@ -162,6 +162,7 @@ While it records a video, Pixel Camera puts its pause control where its gallery 
   Its window stays added with the button's view hidden (`View.GONE`), and the secure session (SF-01) and the thumbnail's observer go on.
   The button comes back showing what that observer last found, which with video access can be a frame of the recording just made (PM-06).
   In the experimental focusable mode, a loss of input focus while the button is suppressed does not deactivate the overlay, because hiding the button may itself take the focus from its window; whether Android does so has not been seen on a device.
+  That loss is delivered some time after the button is hidden, so a suppression can be over before it arrives: when a suppression ends with no loss yet seen, the first loss in the next second is taken to be the suppression's, and does not deactivate the overlay either.
 - **VR-03** Pixel Camera is taken to be recording while the overlay is active and either signal holds:
   - **Microphone:** `AudioManager` reports an active recording whose client audio source is `CAMCORDER`.
     It needs no permission.
