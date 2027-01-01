@@ -38,9 +38,11 @@ class OverlayServiceLogic(
      */
     private val onOverlayStateChanged: (Boolean) -> Unit = {},
     /**
-     * Called once every camera has been released: after the DT-04 debounce while the overlay is
-     * active, so a switch between cameras does not count, and at once when it is not. Nothing is
-     * recording from then on (issue #1500).
+     * Called when no camera is held and the overlay is inactive, after which nothing is recording
+     * (issue #1500). That is when the overlay is hidden with every camera released, whether by the
+     * DT-04 deactivation or by something that hides it sooner, such as a loss of focus inside the
+     * debounce; and when the last camera is released while the overlay is already inactive. A
+     * switch between cameras leaves the overlay active, so it is not reported.
      */
     private val onCamerasReleased: () -> Unit = {},
 ) {
@@ -337,7 +339,6 @@ class OverlayServiceLogic(
                 val allAvailable = cameraState.areAllCamerasAvailable()
                 DebugLog.log("Logic: deactivation runnable fired; allCamerasAvailable=$allAvailable, overlayActive=$isOverlayActive")
                 if (allAvailable) {
-                    onCamerasReleased()
                     hideOverlayAndCleanup()
                 } else {
                     DebugLog.log("Logic: deactivation skipped; camera still in use")
@@ -357,6 +358,9 @@ class OverlayServiceLogic(
         overlayManager.hide()
         isOverlayActive = false
         onOverlayStateChanged(false)
+        // Here and not in the deactivation runnable: a hide that comes inside the debounce cancels
+        // that runnable, and no camera event follows it to report the release.
+        if (cameraState.areAllCamerasAvailable()) onCamerasReleased()
         onUnregisterThumbnailObserver() // unregister thumbnail observer on deactivation
         if (secureViewerLaunched) {
             // Issue #608: the overlay is being torn down only because launching the secure

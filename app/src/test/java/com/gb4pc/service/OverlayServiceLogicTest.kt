@@ -137,6 +137,23 @@ class OverlayServiceLogicTest {
         assertEquals(0, camerasReleasedCount)
     }
 
+    /**
+     * The focus loss cancels the pending deactivation, and the cameras are already released, so
+     * no later camera event would report it.
+     */
+    @Test
+    fun `a focus loss inside the debounce, after the cameras were released, is reported`() {
+        whenever(foregroundDetector.getForegroundPackage()).thenReturn(Constants.PIXEL_CAMERA_PACKAGE)
+        logic.onCameraUnavailable("0")
+        logic.onCameraAvailable("0")
+        assertEquals("The debounce has not run out yet", 0, camerasReleasedCount)
+
+        logic.onOverlayFocusLost()
+
+        assertFalse(logic.isOverlayActive)
+        assertEquals(1, camerasReleasedCount)
+    }
+
     // ── DT-05: multi-camera ─────────────────────────────────────────────────
 
     /**
